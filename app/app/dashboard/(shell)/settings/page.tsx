@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
+import Link from "next/link";
 import { initializePaddle, type Paddle } from "@paddle/paddle-js";
 import { useSession } from "@/lib/useSession";
 import { apiFetch } from "@/lib/api";
@@ -651,7 +652,7 @@ export default function SettingsPage() {
                 {etFormOn &&
                   (forms.length === 0 ? (
                     <div className="text-sm text-muted">
-                      You haven&apos;t created a form yet. <a href="/dashboard/forms" className="underline">Create one in Forms</a>, then come back.
+                      You haven&apos;t created a form yet. <Link href="/dashboard/forms" className="underline">Create one in Forms</Link>, then come back.
                     </div>
                   ) : (
                     <Select
@@ -868,7 +869,7 @@ export default function SettingsPage() {
             <div className="w-160 flex flex-col gap-6">
               {formList.length === 0 ? (
                 <p className="text-sm text-muted">
-                  You haven&apos;t created a form yet. <a href="/dashboard/forms" className="underline">Create one in Forms</a>.
+                  You haven&apos;t created a form yet. <Link href="/dashboard/forms" className="underline">Create one in Forms</Link>.
                 </p>
               ) : (
                 <>

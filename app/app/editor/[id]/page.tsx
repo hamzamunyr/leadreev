@@ -78,6 +78,7 @@ interface Page {
   seo_description: string | null;
   seo_image_url: string | null;
   ad_pixel_id: string | null;
+  ai_chat: string | null;
 }
 interface Website {
   id: string;
@@ -274,7 +275,11 @@ export default function WebsiteEditorPage({ params }: { params: Promise<{ id: st
     setPageId(page.id);
     setBlocks(JSON.parse(page.blocks));
     setPageHtml(page.html ?? null);
-    setAiMessages([]);
+    try {
+      setAiMessages(page.ai_chat ? JSON.parse(page.ai_chat) : []);
+    } catch {
+      setAiMessages([]);
+    }
     // The palette drawer defaults to open, but code-based pages have no palette to show — open
     // the AI chat instead, since it's the only way to edit one of these pages.
     setOpenDrawer(page.html ? "ai" : "add");
@@ -293,6 +298,21 @@ export default function WebsiteEditorPage({ params }: { params: Promise<{ id: st
       if (w.pages[0]) loadPage(w.pages[0]);
     });
   }, [session, id, loadPage]);
+
+  // A nav link clicked inside the preview can't really navigate (see withInertNav) — instead it
+  // posts the slug it would have gone to, and if that's one of this site's own pages, switch the
+  // editor to it. This is the only way page-to-page nav links in the preview do anything at all.
+  useEffect(() => {
+    if (!website) return;
+    const handler = (e: MessageEvent) => {
+      if (e.data?.type !== "leadreev-preview-nav") return;
+      const slug = String(e.data.slug ?? "");
+      const target = website.pages.find((p) => p.slug === slug);
+      if (target && target.id !== pageId) loadPage(target);
+    };
+    window.addEventListener("message", handler);
+    return () => window.removeEventListener("message", handler);
+  }, [website, pageId, loadPage]);
 
   // Autosave — the design's header shows a persistent "All changes saved" state rather than a
   // save button, so edits have to persist on their own.
@@ -474,12 +494,18 @@ export default function WebsiteEditorPage({ params }: { params: Promise<{ id: st
   }
 
   // Connect a form / booking page to a spot on the page (or empty it), then save and refresh the picture.
+  // itemId === "create" makes a brand new form / booking page first — it's a real row, so it also shows
+  // up in Forms / Bookings from then on, same as one made from those pages directly.
   async function setSlot(kind: SlotKind, itemId: string | null) {
     setSlotBusy(kind);
     setSlotError(null);
     try {
       const updated = await apiFetch(`/api/website-pages/${pageId}/slot`, { method: "POST", body: JSON.stringify({ kind, id: itemId }) });
       setPageHtml(updated.html ?? null);
+      if (itemId === "create") {
+        if (kind === "form") apiFetch("/api/forms").then(setForms).catch(() => {});
+        else apiFetch("/api/event-types").then(setEventTypes).catch(() => {});
+      }
     } catch (err) {
       setSlotError((err as Error).message);
     } finally {
@@ -488,6 +514,18 @@ export default function WebsiteEditorPage({ params }: { params: Promise<{ id: st
   }
 
   async function publish() {
+    if (pageHtml) {
+      const empty = (["form", "booking"] as const).filter((k) => slotState(pageHtml, k).present && !slotState(pageHtml, k).id);
+      if (
+        empty.length &&
+        !(await dialogs.confirm({
+          title: `This page still has an empty ${empty.map((k) => (k === "form" ? "form" : "booking calendar")).join(" and ")} spot`,
+          description: "Visitors will see a placeholder there instead of a real one. Connect it from Form & booking, or publish anyway.",
+          confirmLabel: "Publish anyway",
+        }))
+      )
+        return;
+    }
     await apiFetch(`/api/websites/${id}/publish`, { method: "POST" });
     setWebsite({ ...website!, status: "published" });
   }
@@ -941,6 +979,7 @@ export default function WebsiteEditorPage({ params }: { params: Promise<{ id: st
                       >
                         <option value="">{state.present ? "Empty spot" : "Not on this page yet"}</option>
                         {items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+                        <option value="create">+ Create new {kind === "form" ? "form" : "booking page"}</option>
                       </Select>
                       {items.length === 0 && (
                         <div className="text-[13px] text-muted">
@@ -1231,14 +1270,36 @@ function injectBase(html: string, baseHref: string): string {
 // *parent*), and even with a dead `<base>` domain, an absolute URL the AI wrote would still work
 // — so this is the real fix: block every click on an <a> and every form submit inside the preview
 // outright, rather than relying on the base URL alone to make navigation harmless.
+//
+// This has to be the FIRST thing the document runs, not the last: a page can be hundreds of KB, and
+// while the parser is still working through the rest of the body, its links are already clickable.
+// A script placed at the end of <body> (as this used to be) leaves a real window where a click lands
+// as a genuine navigation attempt before the blocking listener ever gets registered — the capturing
+// listener itself doesn't need any element to exist yet, so there's no reason to wait for one.
 function withInertNav(html: string): string {
   const script = `<script>
     document.addEventListener("click", function (e) {
-      if (e.target && e.target.closest && e.target.closest("a")) e.preventDefault();
+      var a = e.target && e.target.closest && e.target.closest("a");
+      if (!a) return;
+      var href = a.getAttribute("href") || "";
+      // A same-page "#section" link (nav, mobile menu, "Contact us \\u2192" etc.) is real content, not
+      // navigation away from the editor - scroll to it manually. The page has an injected <base>, so
+      // the browser's own default anchor handling would try to actually load that fake URL instead of
+      // just jumping within the document. A link to one of THIS site's own other pages (/w/slug) can't
+      // really navigate either, but tells the editor which page it was headed to, so clicking it does
+      // what a person testing the site expects: switch the editor over to that page.
+      e.preventDefault();
+      if (href.charAt(0) === "#" && href.length > 1) {
+        var target = document.getElementById(href.slice(1));
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      var m = href.match(/^\\/w\\/([^/#?]+)/);
+      if (m) window.parent.postMessage({ type: "leadreev-preview-nav", slug: m[1] }, "*");
     }, true);
     document.addEventListener("submit", function (e) { e.preventDefault(); }, true);
   </script>`;
-  return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${script}</body>`) : `${html}${script}`;
+  return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => `${m}${script}`) : `${script}${html}`;
 }
 
 function ColumnItemPreview({ item }: { item: ColumnItem }) {

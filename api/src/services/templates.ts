@@ -1,5 +1,5 @@
 import type { D1Database } from "@cloudflare/workers-types";
-import { createWebsite, updateWebsitePage, getWebsite } from "./websites";
+import { createWebsite, applyWebsiteTemplate, getWebsite } from "./websites";
 import { createAutomation } from "./automations";
 
 export async function listTemplates(db: D1Database, kind?: string, category?: string) {
@@ -42,10 +42,18 @@ export async function useTemplate(db: D1Database, organizationId: string, templa
 
   if (template.kind === "website") {
     const website = await createWebsite(db, organizationId, `${template.name} (copy)`);
-    const page = (website as { pages: { id: string }[] }).pages[0];
-    if (page && definition.blocks) {
-      await updateWebsitePage(db, organizationId, page.id, { blocks: definition.blocks });
-      return getWebsite(db, organizationId, (website as unknown as { id: string }).id);
+    const page = (website as { pages: { id: string; slug: string }[] }).pages[0];
+    const websiteId = (website as unknown as { id: string }).id;
+    // definition.html (+ optional definition.pages): a full static site (like the AI builder's own
+    // output, with data-slot="form"/"booking" placeholders the owner connects from the editor), one
+    // page per definition.pages entry. definition.blocks: the older structured-block editor.
+    if (page && (definition.html || definition.blocks)) {
+      const { results: subPages } = await db
+        .prepare("SELECT slug, title, position, html FROM template_pages WHERE template_id = ? ORDER BY position ASC")
+        .bind(templateId)
+        .all<{ slug: string; title: string; position: number; html: string }>();
+      await applyWebsiteTemplate(db, organizationId, websiteId, page.id, page.slug, definition, subPages);
+      return getWebsite(db, organizationId, websiteId);
     }
     return website;
   }

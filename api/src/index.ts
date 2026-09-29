@@ -24,6 +24,7 @@ const ALLOWED_ORIGINS = new Set([
   "https://www.leadreev.com",
   "https://leadreev-app.hamzamunyr.workers.dev", // kept during migration off workers.dev
   "http://localhost:3000",
+  "http://127.0.0.1:3000", // some local browser/preview setups load the app via 127.0.0.1 instead of localhost
 ]);
 
 const dashboardCors = cors({
