@@ -1,0 +1,1261 @@
+
+ ⛅️ wrangler 4.136.1 (update available 4.136.3)
+───────────────────────────────────────────────
+Using secrets defined in .dev.vars
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+Wrangler detected this dev session is running in an AI agent.
+The Local Explorer API is available at http://127.0.0.1:8788/cdn-cgi/local/explorer/api
+Useful routes:
+  GET http://127.0.0.1:8788/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings
+  GET http://127.0.0.1:8788/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces
+  GET http://127.0.0.1:8788/cdn-cgi/local/explorer/api/d1/database - D1 databases
+  GET http://127.0.0.1:8788/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets
+  GET http://127.0.0.1:8788/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces
+  GET http://127.0.0.1:8788/cdn-cgi/local/explorer/api/workflows - Workflows
+  POST http://127.0.0.1:8788/cdn-cgi/local/explorer/api/local/observability/query - run a read-only SQL query (SELECT/WITH only) over captured request traces and console logs. Tables: spans, logs (read attributes via json(attributes)). Example:
+    curl -X POST http://127.0.0.1:8788/cdn-cgi/local/explorer/api/local/observability/query -H 'Content-Type: application/json' -d '{"sql":"SELECT service, name, outcome, duration_ms FROM spans WHERE parent_id IS NULL LIMIT 20"}'
+  POST http://127.0.0.1:8788/cdn-cgi/local/explorer/api/local/observability/clear - clear all captured traces and logs
+If the routes above don't cover what you need, fetch the full OpenAPI schema (large - use only as a last resort):
+  GET http://127.0.0.1:8788/cdn-cgi/local/explorer/api - OpenAPI schema
+⎔ Starting local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+[wrangler:info] Ready on http://127.0.0.1:8788
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+[wrangler:warn] The Workers runtime crashed unexpectedly and is being restarted (crash #1). Any additional runtime output above may indicate the cause.
+[wrangler:warn] The Workers runtime crashed unexpectedly and is being restarted (crash #1). Any additional runtime output above may indicate the cause.
+[wrangler:info] Updated and ready on http://127.0.0.1:8788
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+ummary 404 Not Found (92ms)
+[wrangler:info] POST /api/websites 201 Created (81ms)
+[wrangler:info] GET /api/websites 200 OK (36ms)
+[wrangler:info] POST /api/websites/84226959-a8b1-41f7-b682-fe4fb3692084/publish 200 OK (38ms)
+[wrangler:info] GET /public/w/rename-smoke-test 200 OK (45ms)
+[wrangler:info] GET /api/websites/84226959-a8b1-41f7-b682-fe4fb3692084/analytics 200 OK (67ms)
+[wrangler:info] GET /api/templates 200 OK (34ms)
+[wrangler:info] GET /api/onboarding 200 OK (123ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (18ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (15ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (46ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (61ms)
+[wrangler:info] GET /auth/me 200 OK (69ms)
+[wrangler:info] GET /api/onboarding 200 OK (93ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (61ms)
+[wrangler:info] GET /auth/me 200 OK (87ms)
+[wrangler:info] GET /auth/me 200 OK (38ms)
+[wrangler:info] GET /api/websites 200 OK (65ms)
+[wrangler:info] GET /api/websites 200 OK (30ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (12ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (30ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (31ms)
+[wrangler:info] GET /auth/me 200 OK (22ms)
+[wrangler:info] GET /auth/me 200 OK (44ms)
+[wrangler:info] GET /api/onboarding 200 OK (106ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (24ms)
+[wrangler:info] GET /api/websites 200 OK (27ms)
+[wrangler:info] GET /auth/me 200 OK (18ms)
+[wrangler:info] GET /auth/me 200 OK (43ms)
+[wrangler:info] GET /api/onboarding 200 OK (104ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (85ms)
+[wrangler:info] GET /auth/me 200 OK (98ms)
+[wrangler:info] OPTIONS /api/activity 204 No Content (124ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (94ms)
+[wrangler:info] GET /api/activity 200 OK (66ms)
+[wrangler:info] OPTIONS /api/activity 204 No Content (105ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (78ms)
+[wrangler:info] GET /api/activity 200 OK (59ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (26ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (52ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (50ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (50ms)
+[wrangler:info] GET /auth/me 200 OK (73ms)
+[wrangler:info] GET /auth/me 200 OK (59ms)
+[wrangler:info] GET /api/onboarding 200 OK (125ms)
+[wrangler:info] OPTIONS /api/ai/log 204 No Content (122ms)
+[wrangler:info] OPTIONS /api/ai/log 204 No Content (89ms)
+[wrangler:info] GET /auth/me 200 OK (117ms)
+[wrangler:info] GET /api/ai/log 200 OK (57ms)
+[wrangler:info] GET /api/ai/log 200 OK (27ms)
+[wrangler:info] GET /auth/me 200 OK (29ms)
+[wrangler:info] GET /api/onboarding 200 OK (76ms)
+[wrangler:info] OPTIONS /api/pipeline-stages 204 No Content (27ms)
+[wrangler:info] GET /auth/me 200 OK (95ms)
+[wrangler:info] OPTIONS /api/tags 204 No Content (82ms)
+[wrangler:info] OPTIONS /api/contacts 204 No Content (81ms)
+[wrangler:info] GET /api/pipeline-stages 200 OK (80ms)
+[wrangler:info] OPTIONS /api/contacts/duplicates 204 No Content (159ms)
+[wrangler:info] GET /auth/me 200 OK (152ms)
+[wrangler:info] GET /api/contacts 200 OK (152ms)
+[wrangler:info] GET /api/tags 200 OK (156ms)
+[wrangler:info] GET /api/contacts/duplicates 404 Not Found (96ms)
+[wrangler:info] GET /api/tags 200 OK (102ms)
+[wrangler:info] GET /api/contacts 200 OK (105ms)
+[wrangler:info] GET /api/pipeline-stages 200 OK (112ms)
+[wrangler:info] GET /api/contacts/duplicates 404 Not Found (96ms)
+[wrangler:info] GET /auth/me 200 OK (27ms)
+[wrangler:info] GET /api/onboarding 200 OK (79ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (56ms)
+[wrangler:info] GET /auth/me 200 OK (114ms)
+[wrangler:info] GET /api/websites 200 OK (46ms)
+[wrangler:info] GET /auth/me 200 OK (40ms)
+[wrangler:info] GET /api/websites 200 OK (21ms)
+[wrangler:info] POST /auth/login 200 OK (120ms)
+[wrangler:info] POST /api/websites 201 Created (241ms)
+[wrangler:info] POST /api/websites 402 Payment Required (29ms)
+[wrangler:info] POST /auth/login 200 OK (124ms)
+[wrangler:info] POST /api/websites 201 Created (99ms)
+[wrangler:info] POST /api/websites 201 Created (117ms)
+[wrangler:info] POST /api/websites 201 Created (113ms)
+[wrangler:info] GET /api/websites 200 OK (79ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (15ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (12ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (40ms)
+[wrangler:info] GET /auth/me 200 OK (59ms)
+[wrangler:info] GET /auth/me 200 OK (39ms)
+[wrangler:info] GET /api/onboarding 200 OK (133ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (77ms)
+[wrangler:info] GET /api/websites 200 OK (24ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (11ms)
+[wrangler:info] POST /api/websites 201 Created (117ms)
+[wrangler:info] GET /api/websites 200 OK (26ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (15ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (22ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (32ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (56ms)
+[wrangler:info] GET /auth/me 200 OK (73ms)
+[wrangler:info] GET /api/onboarding 200 OK (101ms)
+[wrangler:info] OPTIONS /api/websites/0fa1703e-b118-4d51-818d-35104b92e68c 204 No Content (68ms)
+[wrangler:info] GET /auth/me 200 OK (93ms)
+[wrangler:info] GET /auth/me 200 OK (52ms)
+[wrangler:info] GET /api/websites/0fa1703e-b118-4d51-818d-35104b92e68c 200 OK (84ms)
+[wrangler:info] GET /api/websites/0fa1703e-b118-4d51-818d-35104b92e68c 200 OK (38ms)
+[wrangler:info] GET /auth/me 200 OK (29ms)
+[wrangler:info] GET /auth/me 200 OK (38ms)
+[wrangler:info] GET /api/onboarding 200 OK (89ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (56ms)
+[wrangler:info] GET /auth/me 200 OK (90ms)
+[wrangler:info] GET /api/websites 200 OK (41ms)
+[wrangler:info] GET /api/websites 200 OK (39ms)
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+[wrangler:info] OPTIONS /auth/me 204 No Content (56ms)
+[wrangler:info] GET /auth/me 200 OK (41ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (10ms)
+[wrangler:info] GET /api/websites 200 OK (26ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (50ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (60ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (43ms)
+[wrangler:info] GET /auth/me 200 OK (232ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (373ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (374ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (172ms)
+[wrangler:info] GET /auth/me 200 OK (186ms)
+[wrangler:info] GET /api/onboarding 200 OK (389ms)
+[wrangler:info] GET /api/websites 200 OK (362ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (597ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (209ms)
+[wrangler:info] POST /auth/login 200 OK (130ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (54ms)
+[wrangler:info] POST /api/websites 201 Created (204ms)
+[wrangler:info] POST /api/websites/ab6cdbe7-ccdc-49e1-88de-c936d3d07013/publish 200 OK (102ms)
+[wrangler:info] GET /public/w/design-check 200 OK (44ms)
+[wrangler:info] GET /public/w/design-check 200 OK (59ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (75ms)
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+[wrangler:info] OPTIONS /auth/me 204 No Content (112ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (139ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (136ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (134ms)
+[wrangler:info] GET /auth/me 200 OK (102ms)
+[wrangler:info] GET /api/onboarding 200 OK (134ms)
+[wrangler:info] OPTIONS /api/websites/0fa1703e-b118-4d51-818d-35104b92e68c 204 No Content (92ms)
+[wrangler:info] GET /auth/me 200 OK (129ms)
+[wrangler:info] GET /api/websites/0fa1703e-b118-4d51-818d-35104b92e68c 200 OK (57ms)
+[wrangler:info] GET /auth/me 200 OK (54ms)
+[wrangler:info] GET /api/websites/0fa1703e-b118-4d51-818d-35104b92e68c 200 OK (37ms)
+[wrangler:info] GET /auth/me 200 OK (25ms)
+[wrangler:info] GET /api/onboarding 200 OK (72ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (87ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (81ms)
+[wrangler:info] GET /auth/me 200 OK (131ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (99ms)
+[wrangler:info] GET /api/websites 200 OK (102ms)
+[wrangler:info] GET /auth/me 200 OK (113ms)
+[wrangler:info] GET /api/websites 200 OK (59ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (122ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (15ms)
+[wrangler:info] GET /auth/me 200 OK (38ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (21ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (33ms)
+[wrangler:info] GET /api/websites 200 OK (31ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (91ms)
+[wrangler:info] POST /auth/login 200 OK (307ms)
+[wrangler:info] GET /api/templates 200 OK (27ms)
+[wrangler:info] POST /api/templates/tmpl-webinar/use 201 Created (129ms)
+[wrangler:info] POST /api/websites/generate 502 Bad Gateway (93ms)
+[wrangler:info] POST /api/websites/generate 400 Bad Request (68ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (31ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (53ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (56ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (51ms)
+[wrangler:info] GET /auth/me 200 OK (94ms)
+[wrangler:info] GET /api/onboarding 200 OK (105ms)
+[wrangler:info] GET /auth/me 200 OK (75ms)
+[wrangler:info] GET /auth/me 200 OK (22ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (10ms)
+[wrangler:info] POST /api/websites 201 Created (79ms)
+[wrangler:info] GET /auth/me 200 OK (29ms)
+[wrangler:info] GET /api/onboarding 200 OK (71ms)
+[wrangler:info] OPTIONS /api/websites/7a6f0900-435b-453e-8f72-7e6a3e86ee87 204 No Content (31ms)
+[wrangler:info] GET /auth/me 200 OK (85ms)
+[wrangler:info] GET /api/websites/7a6f0900-435b-453e-8f72-7e6a3e86ee87 200 OK (47ms)
+[wrangler:info] GET /auth/me 200 OK (67ms)
+[wrangler:info] GET /api/websites/7a6f0900-435b-453e-8f72-7e6a3e86ee87 200 OK (42ms)
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+[wrangler:info] OPTIONS /auth/me 204 No Content (97ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (97ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (57ms)
+[wrangler:info] GET /auth/me 200 OK (78ms)
+[wrangler:info] GET /api/onboarding 200 OK (130ms)
+[wrangler:info] GET /auth/me 200 OK (90ms)
+[wrangler:info] OPTIONS /api/websites/7a6f0900-435b-453e-8f72-7e6a3e86ee87 204 No Content (14ms)
+[wrangler:info] GET /api/websites/7a6f0900-435b-453e-8f72-7e6a3e86ee87 200 OK (56ms)
+[wrangler:info] POST /auth/login 200 OK (201ms)
+[wrangler:info] POST /api/forms 201 Created (33ms)
+[wrangler:info] GET /api/forms 200 OK (37ms)
+[wrangler:info] GET /public/forms/285c4471-7a66-4777-96b3-8733b1357875 404 Not Found (26ms)
+[wrangler:info] PATCH /api/forms/285c4471-7a66-4777-96b3-8733b1357875 200 OK (39ms)
+[wrangler:info] GET /public/forms/285c4471-7a66-4777-96b3-8733b1357875 200 OK (17ms)
+[wrangler:info] POST /public/forms/285c4471-7a66-4777-96b3-8733b1357875/submit 400 Bad Request (21ms)
+[wrangler:info] POST /public/forms/285c4471-7a66-4777-96b3-8733b1357875/submit 200 OK (87ms)
+[wrangler:info] GET /api/forms/285c4471-7a66-4777-96b3-8733b1357875/responses 200 OK (25ms)
+[wrangler:info] GET /api/contacts 200 OK (26ms)
+[wrangler:info] GET /api/forms 200 OK (23ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (19ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (31ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (24ms)
+[wrangler:info] GET /api/onboarding 200 OK (61ms)
+[wrangler:info] GET /auth/me 200 OK (20ms)
+[wrangler:info] GET /auth/me 200 OK (26ms)
+[wrangler:info] OPTIONS /api/websites/7a6f0900-435b-453e-8f72-7e6a3e86ee87 204 No Content (34ms)
+[wrangler:info] GET /api/websites/7a6f0900-435b-453e-8f72-7e6a3e86ee87 200 OK (36ms)
+[wrangler:info] GET /auth/me 200 OK (29ms)
+[wrangler:info] GET /auth/me 200 OK (46ms)
+[wrangler:info] GET /api/onboarding 200 OK (113ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (85ms)
+[wrangler:info] GET /auth/me 200 OK (84ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (112ms)
+[wrangler:info] GET /api/websites 200 OK (30ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (120ms)
+[wrangler:info] GET /api/websites 200 OK (91ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (58ms)
+[wrangler:info] GET /auth/me 200 OK (28ms)
+[wrangler:info] GET /api/onboarding 200 OK (80ms)
+[wrangler:info] GET /auth/me 200 OK (83ms)
+[wrangler:info] GET /auth/me 200 OK (34ms)
+[wrangler:info] POST /api/websites 201 Created (92ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (17ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (49ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (49ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (46ms)
+[wrangler:info] GET /auth/me 200 OK (80ms)
+[wrangler:info] GET /api/onboarding 200 OK (93ms)
+[wrangler:info] OPTIONS /api/websites/4b9983f3-35f2-47d5-b3b3-0fc905d8dc14 204 No Content (60ms)
+[wrangler:info] GET /auth/me 200 OK (81ms)
+[wrangler:info] GET /api/websites/4b9983f3-35f2-47d5-b3b3-0fc905d8dc14 200 OK (39ms)
+[wrangler:info] GET /auth/me 200 OK (59ms)
+[wrangler:info] GET /api/websites/4b9983f3-35f2-47d5-b3b3-0fc905d8dc14 200 OK (36ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (20ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (47ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (46ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (47ms)
+[wrangler:info] GET /auth/me 200 OK (81ms)
+[wrangler:info] GET /api/onboarding 200 OK (112ms)
+[wrangler:info] OPTIONS /api/availability 204 No Content (96ms)
+[wrangler:info] OPTIONS /api/event-types 204 No Content (101ms)
+[wrangler:info] GET /auth/me 200 OK (156ms)
+[wrangler:info] OPTIONS /api/bookings 204 No Content (142ms)
+[wrangler:info] GET /api/event-types 200 OK (96ms)
+[wrangler:info] GET /api/availability 200 OK (98ms)
+[wrangler:info] GET /api/bookings 200 OK (74ms)
+[wrangler:info] GET /auth/me 200 OK (132ms)
+[wrangler:info] GET /api/event-types 200 OK (30ms)
+[wrangler:info] GET /api/availability 200 OK (79ms)
+[wrangler:info] GET /api/bookings 200 OK (80ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (80ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (74ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (74ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (75ms)
+[wrangler:info] GET /auth/me 200 OK (72ms)
+[wrangler:info] GET /api/onboarding 200 OK (165ms)
+[wrangler:info] OPTIONS /api/forms 204 No Content (96ms)
+[wrangler:info] GET /auth/me 200 OK (127ms)
+[wrangler:info] GET /auth/me 200 OK (44ms)
+[wrangler:info] GET /api/forms 200 OK (83ms)
+[wrangler:info] GET /api/forms 200 OK (22ms)
+[wrangler:info] POST /auth/login 200 OK (133ms)
+[wrangler:info] POST /api/templates/tmpl-webinar/use 201 Created (140ms)
+[wrangler:info] GET /api/websites/e7cac597-011d-4f59-ae49-e997e6cdbd69 200 OK (32ms)
+[wrangler:info] PATCH /api/website-pages/d4417350-6b2e-468d-b262-c491438044ea 200 OK (39ms)
+[wrangler:info] POST /api/websites/e7cac597-011d-4f59-ae49-e997e6cdbd69/pages 201 Created (241ms)
+[wrangler:info] GET /api/websites/e7cac597-011d-4f59-ae49-e997e6cdbd69 200 OK (36ms)
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+[wrangler:info] OPTIONS /auth/me 204 No Content (103ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (130ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (131ms)
+[wrangler:info] GET /auth/me 200 OK (118ms)
+[wrangler:info] GET /api/onboarding 200 OK (159ms)
+[wrangler:info] GET /auth/me 200 OK (98ms)
+[wrangler:info] OPTIONS /api/forms 204 No Content (25ms)
+[wrangler:info] GET /api/forms 200 OK (38ms)
+[wrangler:info] POST /auth/login 200 OK (161ms)
+[wrangler:info] GET /api/google/status 200 OK (58ms)
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mError: D1_ERROR: no such column: c.stage at offset 75: SQLITE_ERROR[0m
+
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:188:19)
+      at null.<anonymous> (async cloudflare-internal:d1-api:497:19)
+      ... 7 lines matching cause stack trace ...
+      at null.<anonymous> (async file:///D:/leadreev/api/.wrangler/tmp/dev-Ew9gBF/index.js:2373:26) {
+    [cause]: Error: no such column: c.stage at offset 75: SQLITE_ERROR
+        at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:189:24)
+        at null.<anonymous> (async cloudflare-internal:d1-api:497:19)
+        at async listBookings (file:///D:/leadreev/api/src/services/booking.ts:168:23)
+        at null.<anonymous> (async file:///D:/leadreev/api/.wrangler/tmp/dev-Ew9gBF/index.js:4532:17)
+        at async dispatch2 (file:///D:/leadreev/api/node_modules/hono/dist/compose.js:22:17)
+        at async requireAuth (file:///D:/leadreev/api/src/middleware/auth.ts:17:3)
+        at async dispatch2 (file:///D:/leadreev/api/node_modules/hono/dist/compose.js:22:17)
+        at async cors2 (file:///D:/leadreev/api/node_modules/hono/dist/middleware/cors/index.js:79:5)
+        at async dispatch2 (file:///D:/leadreev/api/node_modules/hono/dist/compose.js:22:17)
+        at null.<anonymous> (async file:///D:/leadreev/api/.wrangler/tmp/dev-Ew9gBF/index.js:2373:26)
+  }
+
+
+[wrangler:info] GET /api/bookings 500 Internal Server Error (114ms)
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+[wrangler:info] GET /api/bookings 200 OK (116ms)
+[wrangler:info] POST /api/event-types 201 Created (70ms)
+[wrangler:info] POST /public/book/0144e6a5-da08-4451-8803-840878effc45 201 Created (351ms)
+[wrangler:info] QUEUE leadreev-automation-queue 1/1 (43ms)
+[wrangler:info] GET /api/bookings 200 OK (36ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (53ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (95ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (300ms)
+[wrangler:info] GET /auth/me 200 OK (310ms)
+[wrangler:info] GET /api/onboarding 200 OK (112ms)
+[wrangler:info] OPTIONS /api/forms 204 No Content (83ms)
+[wrangler:info] GET /auth/me 200 OK (219ms)
+[wrangler:info] GET /api/forms 200 OK (169ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (54ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (64ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (61ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (91ms)
+[wrangler:info] GET /auth/me 200 OK (36ms)
+[wrangler:info] GET /api/onboarding 200 OK (100ms)
+[wrangler:info] GET /auth/me 200 OK (42ms)
+[wrangler:info] GET /auth/me 200 OK (21ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (22ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (32ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (25ms)
+[wrangler:info] GET /api/websites 200 OK (52ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (96ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (88ms)
+[wrangler:info] GET /api/websites 200 OK (147ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (28ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (32ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (52ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (52ms)
+[wrangler:info] GET /auth/me 200 OK (101ms)
+[wrangler:info] GET /api/onboarding 200 OK (122ms)
+[wrangler:info] GET /auth/me 200 OK (63ms)
+[wrangler:info] GET /auth/me 200 OK (29ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (15ms)
+[wrangler:info] POST /api/websites 201 Created (101ms)
+[wrangler:info] GET /auth/me 200 OK (25ms)
+[wrangler:info] GET /api/onboarding 200 OK (66ms)
+[wrangler:info] OPTIONS /api/websites/a7f1c063-3264-4fbe-9d50-b176886a7818 204 No Content (75ms)
+[wrangler:info] GET /auth/me 200 OK (98ms)
+[wrangler:info] GET /api/websites/a7f1c063-3264-4fbe-9d50-b176886a7818 200 OK (60ms)
+[wrangler:info] GET /auth/me 200 OK (69ms)
+[wrangler:info] GET /api/websites/a7f1c063-3264-4fbe-9d50-b176886a7818 200 OK (38ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (25ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (44ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (46ms)
+[wrangler:info] GET /auth/me 200 OK (41ms)
+[wrangler:info] GET /api/onboarding 200 OK (84ms)
+[wrangler:info] OPTIONS /api/websites/a7f1c063-3264-4fbe-9d50-b176886a7818 204 No Content (66ms)
+[wrangler:info] GET /auth/me 200 OK (88ms)
+[wrangler:info] GET /api/websites/a7f1c063-3264-4fbe-9d50-b176886a7818 200 OK (39ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (81ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (78ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (120ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (120ms)
+[wrangler:info] GET /auth/me 200 OK (81ms)
+[wrangler:info] GET /api/onboarding 200 OK (97ms)
+[wrangler:info] GET /auth/me 200 OK (51ms)
+[wrangler:info] GET /auth/me 200 OK (35ms)
+[wrangler:info] GET /api/onboarding 200 OK (88ms)
+[wrangler:info] GET /api/onboarding 200 OK (65ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (25ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (47ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (44ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (45ms)
+[wrangler:info] GET /auth/me 200 OK (87ms)
+[wrangler:info] GET /api/onboarding 200 OK (67ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (58ms)
+[wrangler:info] OPTIONS /api/activity 204 No Content (54ms)
+[wrangler:info] GET /auth/me 200 OK (114ms)
+[wrangler:info] GET /api/activity 200 OK (105ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (112ms)
+[wrangler:info] GET /auth/me 200 OK (133ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (62ms)
+[wrangler:info] GET /api/activity 200 OK (90ms)
+[wrangler:info] GET /auth/me 200 OK (27ms)
+[wrangler:info] GET /auth/me 200 OK (50ms)
+[wrangler:info] GET /api/onboarding 200 OK (115ms)
+[wrangler:info] OPTIONS /api/ai/log 204 No Content (51ms)
+[wrangler:info] GET /auth/me 200 OK (78ms)
+[wrangler:info] GET /api/ai/log 200 OK (49ms)
+[wrangler:info] GET /api/ai/log 200 OK (46ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (18ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (51ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (48ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (48ms)
+[wrangler:info] GET /auth/me 200 OK (92ms)
+[wrangler:info] GET /api/onboarding 200 OK (109ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (52ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (59ms)
+[wrangler:info] GET /auth/me 200 OK (93ms)
+[wrangler:info] GET /api/websites 200 OK (90ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (99ms)
+[wrangler:info] GET /auth/me 200 OK (127ms)
+[wrangler:info] GET /api/websites 200 OK (25ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (73ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (22ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (28ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (39ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (86ms)
+[wrangler:info] GET /auth/me 200 OK (102ms)
+[wrangler:info] GET /api/onboarding 200 OK (119ms)
+[wrangler:info] GET /auth/me 200 OK (63ms)
+[wrangler:info] GET /auth/me 200 OK (22ms)
+[wrangler:info] GET /auth/me 200 OK (99ms)
+[wrangler:info] GET /auth/me 200 OK (41ms)
+[wrangler:info] GET /api/onboarding 200 OK (185ms)
+[wrangler:info] GET /auth/me 200 OK (73ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (12ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (27ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (29ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (53ms)
+[wrangler:info] GET /auth/me 200 OK (54ms)
+[wrangler:info] GET /auth/me 200 OK (42ms)
+[wrangler:info] GET /api/onboarding 200 OK (145ms)
+[wrangler:info] GET /auth/me 200 OK (75ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (9ms)
+[wrangler:info] POST /api/websites 201 Created (90ms)
+[wrangler:info] GET /auth/me 200 OK (56ms)
+[wrangler:info] GET /api/onboarding 200 OK (84ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (58ms)
+[wrangler:info] GET /auth/me 200 OK (94ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (80ms)
+[wrangler:info] GET /auth/me 200 OK (23ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (44ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (13ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (65ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (21ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (35ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (33ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (56ms)
+[wrangler:info] GET /auth/me 200 OK (46ms)
+[wrangler:info] GET /auth/me 200 OK (47ms)
+[wrangler:info] GET /api/onboarding 200 OK (128ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (57ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (61ms)
+[wrangler:info] GET /auth/me 200 OK (82ms)
+[wrangler:info] GET /api/websites 200 OK (89ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (100ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (76ms)
+[wrangler:info] GET /api/websites 200 OK (80ms)
+[wrangler:info] GET /auth/me 200 OK (19ms)
+[wrangler:info] GET /auth/me 200 OK (40ms)
+[wrangler:info] GET /api/onboarding 200 OK (88ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (99ms)
+[wrangler:info] GET /auth/me 200 OK (77ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (59ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (36ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (9ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (36ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (177ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (20ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (54ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (54ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (51ms)
+[wrangler:info] GET /auth/me 200 OK (72ms)
+[wrangler:info] GET /api/onboarding 200 OK (62ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (73ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (70ms)
+[wrangler:info] GET /auth/me 200 OK (103ms)
+[wrangler:info] GET /auth/me 200 OK (47ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (105ms)
+[wrangler:info] GET /api/websites 200 OK (109ms)
+[wrangler:info] GET /api/websites 200 OK (80ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (84ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (28ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (28ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (47ms)
+[wrangler:info] GET /auth/me 200 OK (53ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (92ms)
+[wrangler:info] GET /auth/me 200 OK (63ms)
+[wrangler:info] GET /api/onboarding 200 OK (133ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (92ms)
+[wrangler:info] GET /auth/me 200 OK (47ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (62ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (43ms)
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+[wrangler:info] POST /auth/login 200 OK (1395ms)
+[wrangler:info] POST /api/websites 201 Created (198ms)
+[wrangler:info] PATCH /api/websites/0611f824-97e9-413e-a170-6072df4a8cca 200 OK (131ms)
+[wrangler:info] GET /api/websites/0611f824-97e9-413e-a170-6072df4a8cca 200 OK (47ms)
+[wrangler:info] POST /api/websites/0611f824-97e9-413e-a170-6072df4a8cca/publish 200 OK (83ms)
+[wrangler:info] GET /api/websites 200 OK (45ms)
+[wrangler:info] GET /public/w/x 404 Not Found (21ms)
+[wrangler:info] GET /api/websites/0611f824-97e9-413e-a170-6072df4a8cca 200 OK (32ms)
+[wrangler:info] GET /public/w/original-name 200 OK (73ms)
+[wrangler:info] DELETE /api/websites/0611f824-97e9-413e-a170-6072df4a8cca 200 OK (85ms)
+[wrangler:info] GET /api/websites 200 OK (177ms)
+[wrangler:info] GET /public/w/original-name 404 Not Found (77ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (45ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (32ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (94ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (99ms)
+[wrangler:info] GET /auth/me 200 OK (67ms)
+[wrangler:info] GET /api/onboarding 200 OK (63ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (43ms)
+[wrangler:info] GET /auth/me 200 OK (97ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (76ms)
+[wrangler:info] GET /auth/me 200 OK (51ms)
+[wrangler:info] GET /api/websites 200 OK (78ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (77ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (114ms)
+[wrangler:info] GET /api/websites 200 OK (100ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (91ms)
+[wrangler:info] GET /auth/me 200 OK (23ms)
+[wrangler:info] GET /api/onboarding 200 OK (117ms)
+[wrangler:info] GET /auth/me 200 OK (32ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (42ms)
+[wrangler:info] GET /auth/me 200 OK (50ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (69ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (43ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (44ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (40ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (40ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (59ms)
+[wrangler:info] GET /auth/me 200 OK (53ms)
+[wrangler:info] GET /api/onboarding 200 OK (100ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (76ms)
+[wrangler:info] GET /auth/me 200 OK (107ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (112ms)
+[wrangler:info] GET /auth/me 200 OK (59ms)
+[wrangler:info] GET /api/websites 200 OK (129ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (91ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (106ms)
+[wrangler:info] GET /api/websites 200 OK (119ms)
+[wrangler:info] GET /auth/me 200 OK (25ms)
+[wrangler:info] GET /api/onboarding 200 OK (65ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (58ms)
+[wrangler:info] GET /auth/me 200 OK (92ms)
+[wrangler:info] GET /auth/me 200 OK (20ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (64ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (45ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (67ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (197ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (74ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (103ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (43ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (35ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (74ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (30ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (37ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (16ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (75ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (16ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (48ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (32ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (313ms)
+[wrangler:info] POST /auth/login 200 OK (205ms)
+[wrangler:info] POST /api/websites 201 Created (161ms)
+[wrangler:info] PATCH /api/website-pages/e8a21aae-114a-40f6-af3b-5cff2fb11ecb 200 OK (130ms)
+[wrangler:info] POST /api/websites/f5e0ce33-dc13-4dc0-8e02-def6bb279596/publish 200 OK (267ms)
+[wrangler:info] GET /public/w/block-test 200 OK (207ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (38ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (33ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (40ms)
+[wrangler:info] GET /auth/me 200 OK (81ms)
+[wrangler:info] GET /api/onboarding 200 OK (142ms)
+[wrangler:info] GET /auth/me 200 OK (48ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (33ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (38ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (31ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (73ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (16ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (39ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (36ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (14ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (61ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (30ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (50ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (34ms)
+[wrangler:info] GET /auth/me 200 OK (77ms)
+[wrangler:info] GET /api/onboarding 200 OK (97ms)
+[wrangler:info] GET /auth/me 200 OK (80ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (26ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (47ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (27ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (23ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (47ms)
+[wrangler:info] GET /auth/me 200 OK (43ms)
+[wrangler:info] GET /api/onboarding 200 OK (126ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (48ms)
+[wrangler:info] GET /auth/me 200 OK (123ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (54ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (35ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (51ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (49ms)
+[wrangler:info] GET /auth/me 200 OK (71ms)
+[wrangler:info] GET /api/onboarding 200 OK (93ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (54ms)
+[wrangler:info] GET /auth/me 200 OK (75ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (44ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (96ms)
+[wrangler:info] GET /auth/me 200 OK (149ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (150ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (364ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (366ms)
+[wrangler:info] GET /auth/me 200 OK (244ms)
+[wrangler:info] GET /api/onboarding 200 OK (469ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (569ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (18ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (67ms)
+[wrangler:info] POST /auth/login 200 OK (170ms)
+[wrangler:info] POST /api/websites 201 Created (135ms)
+[wrangler:info] PATCH /api/website-pages/c0aa54a2-cb79-41f6-b43d-094163802a1c 200 OK (70ms)
+[wrangler:info] POST /api/websites/d805c5ff-1c26-4945-a9e9-2cd5b0c2e609/publish 200 OK (34ms)
+[wrangler:info] GET /public/w/row-test 200 OK (61ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (13ms)
+[wrangler:info] GET /auth/me 200 OK (59ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (12ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (41ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (82ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (47ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (28ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (63ms)
+[wrangler:info] POST /auth/login 200 OK (182ms)
+[wrangler:info] POST /api/websites 201 Created (168ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (13ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (72ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (42ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (10ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (43ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (19ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (31ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (31ms)
+[wrangler:info] GET /api/onboarding 200 OK (61ms)
+[wrangler:info] GET /auth/me 200 OK (57ms)
+[wrangler:info] GET /auth/me 200 OK (23ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (33ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (44ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (27ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (54ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (44ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (16ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (53ms)
+[wrangler:info] POST /auth/login 200 OK (162ms)
+[wrangler:info] POST /api/websites 201 Created (122ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (61ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (48ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (95ms)
+[wrangler:info] GET /auth/me 200 OK (82ms)
+[wrangler:info] GET /auth/me 200 OK (31ms)
+[wrangler:info] GET /api/onboarding 200 OK (119ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (76ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (42ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (14ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (43ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (36ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (39ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (46ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (51ms)
+[wrangler:info] GET /auth/me 200 OK (75ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (10ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (47ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (12ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (45ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (97ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (39ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (38ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (75ms)
+[wrangler:info] POST /auth/login 200 OK (170ms)
+[wrangler:info] POST /api/websites 201 Created (242ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (134ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (203ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (124ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (86ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (120ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (28ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (87ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (50ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (39ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (52ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (174ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (66ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (191ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (1288ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (46ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (250ms)
+[wrangler:info] POST /auth/login 200 OK (390ms)
+[wrangler:info] POST /api/websites 201 Created (233ms)
+[wrangler:info] PATCH /api/website-pages/694c5ab4-249e-4b63-bf54-cd064f5f24cc 200 OK (94ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (18ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (76ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (43ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (16ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (66ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (12ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (133ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (24ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (50ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (14ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (67ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (62ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (95ms)
+[wrangler:info] POST /auth/login 200 OK (188ms)
+[wrangler:info] POST /api/websites 201 Created (484ms)
+[wrangler:info] PATCH /api/website-pages/baca8de1-6bde-4fed-aba0-f63bc096e8f1 200 OK (60ms)
+[wrangler:info] POST /api/websites/d25a17cf-e160-4ef0-a588-e13aaa8b1840/publish 200 OK (47ms)
+[wrangler:info] GET /public/w/spacing-test 200 OK (71ms)
+[wrangler:info] PATCH /api/website-pages/baca8de1-6bde-4fed-aba0-f63bc096e8f1 200 OK (63ms)
+[wrangler:info] GET /public/w/spacing-test 200 OK (46ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (36ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (86ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (11ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (64ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (40ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (206ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (38ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (51ms)
+[wrangler:info] GET /auth/me 200 OK (55ms)
+[wrangler:info] GET /api/onboarding 200 OK (132ms)
+[wrangler:info] GET /auth/me 200 OK (26ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (19ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (48ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (136ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (148ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (123ms)
+[wrangler:info] GET /auth/me 200 OK (152ms)
+[wrangler:info] GET /api/onboarding 200 OK (196ms)
+[wrangler:info] GET /auth/me 200 OK (31ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (58ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (54ms)
+[wrangler:info] POST /auth/login 200 OK (204ms)
+[wrangler:info] POST /api/websites 201 Created (256ms)
+[wrangler:info] PATCH /api/website-pages/0acf69aa-427a-4e6a-a1a7-fcbab3064b05 200 OK (172ms)
+[wrangler:info] GET /api/websites/0acf69aa-427a-4e6a-a1a7-fcbab3064b05 404 Not Found (299ms)
+[wrangler:info] GET /api/websites/130e58eb-4a03-463b-b0cb-23ec41f90e0e 200 OK (48ms)
+[wrangler:info] POST /api/websites/130e58eb-4a03-463b-b0cb-23ec41f90e0e/publish 200 OK (70ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (20ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (40ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (43ms)
+[wrangler:info] GET /auth/me 200 OK (155ms)
+[wrangler:info] GET /api/onboarding 200 OK (356ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (259ms)
+[wrangler:info] GET /auth/me 200 OK (285ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (48ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (11ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (79ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (50ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (12ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (39ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (40ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (24ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (65ms)
+[wrangler:info] POST /auth/login 200 OK (204ms)
+[wrangler:info] POST /api/websites 201 Created (131ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (25ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (61ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (78ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (45ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (44ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (13ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (47ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (115ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (13ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (47ms)
+[wrangler:info] POST /auth/login 200 OK (199ms)
+[wrangler:info] POST /api/websites 201 Created (191ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (23ms)
+[wrangler:info] GET /auth/me 200 OK (55ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (13ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (163ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (177ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (47ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (17ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (39ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (12ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (54ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (16ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (40ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (43ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (150ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (83ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (115ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (10ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (52ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (21ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (62ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (14ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (56ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (38ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (50ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (18ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (55ms)
+[wrangler:info] POST /auth/login 200 OK (201ms)
+[wrangler:info] POST /api/websites 201 Created (174ms)
+[wrangler:info] PATCH /api/website-pages/e1dc1702-ade4-46aa-9173-4ccdb0700147 200 OK (67ms)
+[wrangler:info] POST /api/websites/b510df28-b621-4bea-88ba-5536ce897b2e/publish 200 OK (55ms)
+[wrangler:info] GET /public/w/text-blocks-test 200 OK (63ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (13ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (49ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (11ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (34ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (11ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (38ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (12ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (34ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (10ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (47ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (18ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (68ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (14ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (59ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (15ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (39ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (20ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (67ms)
+[wrangler:info] POST /auth/login 200 OK (107ms)
+[wrangler:info] POST /api/websites 201 Created (127ms)
+[wrangler:info] PATCH /api/website-pages/541813e5-973b-4377-bfc5-dd598004093f 200 OK (41ms)
+[wrangler:info] POST /api/websites/c4288f4e-4260-4722-80b4-993f8fcb0c60/publish 200 OK (69ms)
+[wrangler:info] GET /public/w/custom-blocks-test 200 OK (47ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (24ms)
+[wrangler:info] GET /auth/me 200 OK (102ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (11ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (34ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (14ms)
+[wrangler:info] GET /auth/me 200 OK (21ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (30ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (38ms)
+[wrangler:info] GET /auth/me 200 OK (22ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (32ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (25ms)
+[wrangler:info] GET /auth/me 200 OK (35ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (24ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (45ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (1065ms)
+[wrangler:info] GET /auth/me 200 OK (54ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (12ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (47ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (19ms)
+[wrangler:info] GET /auth/me 200 OK (35ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (60ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (51ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (15ms)
+[wrangler:info] GET /auth/me 200 OK (28ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (10ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (30ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (35ms)
+[wrangler:info] POST /auth/login 200 OK (191ms)
+[wrangler:info] POST /api/websites 201 Created (247ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (36ms)
+[wrangler:info] GET /auth/me 200 OK (226ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (14ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (63ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (85ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (53ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (56ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (23ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (79ms)
+[wrangler:info] OPTIONS /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 204 No Content (23ms)
+[wrangler:info] PATCH /api/website-pages/abb51e7c-6dd4-4608-ad61-9386cc1134d6 200 OK (143ms)
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+[wrangler:info] OPTIONS /auth/me 204 No Content (414ms)
+[wrangler:info] GET /auth/me 200 OK (183ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (26ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (83ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (151ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (105ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (333ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (114ms)
+[wrangler:info] GET /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (230ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (172ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (144ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (194ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (202ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (203ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (204ms)
+[wrangler:info] GET /auth/me 200 OK (99ms)
+[wrangler:info] GET /api/onboarding 200 OK (146ms)
+[wrangler:info] GET /auth/me 200 OK (52ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (167ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (157ms)
+[wrangler:info] GET /api/onboarding 200 OK (316ms)
+[wrangler:info] GET /auth/me 200 OK (396ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (570ms)
+[wrangler:info] GET /api/websites 200 OK (605ms)
+[wrangler:info] GET /auth/me 200 OK (339ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (57ms)
+[wrangler:info] GET /api/websites 200 OK (92ms)
+[wrangler:info] OPTIONS /api/websites/c4288f4e-4260-4722-80b4-993f8fcb0c60 204 No Content (20ms)
+[wrangler:info] DELETE /api/websites/c4288f4e-4260-4722-80b4-993f8fcb0c60 200 OK (143ms)
+[wrangler:info] GET /api/websites 200 OK (39ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (89ms)
+[wrangler:info] OPTIONS /api/websites/b510df28-b621-4bea-88ba-5536ce897b2e 204 No Content (16ms)
+[wrangler:info] DELETE /api/websites/b510df28-b621-4bea-88ba-5536ce897b2e 200 OK (53ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (16ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (39ms)
+[wrangler:info] GET /api/websites 200 OK (47ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (77ms)
+[wrangler:info] OPTIONS /api/websites/d25a17cf-e160-4ef0-a588-e13aaa8b1840 204 No Content (35ms)
+[wrangler:info] DELETE /api/websites/d25a17cf-e160-4ef0-a588-e13aaa8b1840 200 OK (66ms)
+[wrangler:info] GET /api/websites 200 OK (61ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (156ms)
+[wrangler:info] OPTIONS /api/websites/a7f1c063-3264-4fbe-9d50-b176886a7818 204 No Content (42ms)
+[wrangler:info] DELETE /api/websites/a7f1c063-3264-4fbe-9d50-b176886a7818 200 OK (99ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (21ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (37ms)
+[wrangler:info] GET /api/websites 200 OK (56ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (117ms)
+[wrangler:info] OPTIONS /api/websites/7a6f0900-435b-453e-8f72-7e6a3e86ee87 204 No Content (15ms)
+[wrangler:info] DELETE /api/websites/7a6f0900-435b-453e-8f72-7e6a3e86ee87 200 OK (93ms)
+[wrangler:info] GET /api/websites 200 OK (66ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (120ms)
+[wrangler:info] OPTIONS /api/websites/4b9983f3-35f2-47d5-b3b3-0fc905d8dc14 204 No Content (14ms)
+[wrangler:info] DELETE /api/websites/4b9983f3-35f2-47d5-b3b3-0fc905d8dc14 200 OK (57ms)
+[wrangler:info] OPTIONS /api/websites 204 No Content (16ms)
+[wrangler:info] OPTIONS /api/dashboard-summary 204 No Content (28ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (87ms)
+[wrangler:info] GET /api/websites 200 OK (104ms)
+[wrangler:info] OPTIONS /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 204 No Content (23ms)
+[wrangler:info] DELETE /api/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 OK (63ms)
+[wrangler:info] GET /api/websites 200 OK (31ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (95ms)
+[wrangler:info] OPTIONS /api/websites/0fa1703e-b118-4d51-818d-35104b92e68c 204 No Content (19ms)
+[wrangler:info] DELETE /api/websites/0fa1703e-b118-4d51-818d-35104b92e68c 200 OK (64ms)
+[wrangler:info] GET /api/websites 200 OK (28ms)
+[wrangler:info] GET /api/dashboard-summary 200 OK (114ms)
+[wrangler:info] GET /health 404 Not Found (4ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (9ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (20ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (24ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (38ms)
+[wrangler:info] GET /api/onboarding 200 OK (89ms)
+[wrangler:info] GET /auth/me 200 OK (32ms)
+[wrangler:info] GET /auth/me 200 OK (25ms)
+[wrangler:info] GET /auth/me 200 OK (19ms)
+[wrangler:info] POST /auth/login 401 Unauthorized (161ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (43ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (79ms)
+[wrangler:info] OPTIONS /auth/me 204 No Content (81ms)
+[wrangler:info] OPTIONS /api/onboarding 204 No Content (83ms)
+[wrangler:info] GET /auth/me 200 OK (59ms)
+[wrangler:info] GET /api/onboarding 200 OK (192ms)
+[wrangler:info] GET /auth/me 200 OK (211ms)
+[wrangler:info] GET /auth/me 200 OK (53ms)
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Local server updated and ready
+[wrangler:info] GET /websites 404 Not Found (44ms)
+[wrangler:info] GET /api/websites 200 OK (180ms)
+[wrangler:info] POST /api/websites/generate 502 Bad Gateway (50ms)
+[wrangler:warn] The Workers runtime crashed unexpectedly and is being restarted (crash #1). Any additional runtime output above may indicate the cause.
+[wrangler:info] Updated and ready on http://127.0.0.1:8787
+[wrangler:warn] The Workers runtime crashed unexpectedly and is being restarted (crash #2). Any additional runtime output above may indicate the cause.
+[wrangler:info] Updated and ready on http://127.0.0.1:8787
+[wrangler:warn] The Workers runtime crashed unexpectedly and is being restarted (crash #1). Any additional runtime output above may indicate the cause.
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+⎔ Connection status updated
+Your Worker has access to the following bindings:
+Binding                                               Resource                  Mode
+env.AUTOMATION_QUEUE (leadreev-automation-queue)      Queue                     local
+env.DB (leadreev-db)                                  D1 Database               local
+env.LOCAL_DEV ("(hidden)")                            Environment Variable      local
+
+[wrangler:warn] The Workers runtime crashed unexpectedly and is being restarted (crash #3). Any additional runtime output above may indicate the cause.
+[wrangler:info] Updated and ready on http://127.0.0.1:8787

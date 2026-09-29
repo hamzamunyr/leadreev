@@ -1,0 +1,25 @@
+name = "leadreev-api"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+workers_dev = true
+
+[[routes]]
+pattern = "api.leadreev.com"
+custom_domain = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "leadreev-db"
+database_id = "9b5566f3-4905-460c-829b-61cc30eb4fb2"
+migrations_dir = "src/db/migrations"
+
+[[queues.producers]]
+queue = "leadreev-automation-queue"
+binding = "AUTOMATION_QUEUE"
+
+[[queues.consumers]]
+queue = "leadreev-automation-queue"
+max_batch_size = 10
+max_retries = 3

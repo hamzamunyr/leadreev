@@ -1,0 +1,944 @@
+
+> leadreev-app@0.1.0 dev
+> next dev
+
+   ▲ Next.js 15.5.25
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.100.10:3000
+
+ ✓ Starting...
+ ✓ Ready in 11.8s
+ ○ Compiling /login ...
+ ✓ Compiled /login in 15.8s (682 modules)
+ GET /login 200 in 95ms
+ ○ Compiling /dashboard ...
+ ✓ Compiled /dashboard in 1528ms (748 modules)
+ GET /dashboard 200 in 1988ms
+ ✓ Compiled /dashboard/ai in 410ms (741 modules)
+ GET /dashboard/ai 200 in 777ms
+ ✓ Compiled /dashboard/analytics in 509ms (748 modules)
+ GET /dashboard/analytics 200 in 732ms
+ ✓ Compiled /dashboard/automations in 526ms (755 modules)
+ GET /dashboard/automations 200 in 833ms
+ ○ Compiling /dashboard/bookings ...
+ ✓ Compiled /dashboard/bookings in 756ms (762 modules)
+ GET /dashboard/bookings 200 in 1093ms
+ ○ Compiling /dashboard/crm ...
+ ✓ Compiled /dashboard/crm in 689ms (769 modules)
+ GET /dashboard/crm 200 in 1060ms
+ ○ Compiling /dashboard/forms ...
+ ✓ Compiled /dashboard/forms in 702ms (776 modules)
+ GET /dashboard/forms 200 in 1078ms
+ ○ Compiling /dashboard/onboarding ...
+ ✓ Compiled /dashboard/onboarding in 774ms (783 modules)
+ GET /dashboard/onboarding 200 in 1151ms
+ ○ Compiling /dashboard/settings ...
+ ✓ Compiled /dashboard/settings in 3.8s (934 modules)
+ GET /dashboard/settings 200 in 4647ms
+ ○ Compiling /dashboard/templates ...
+ ✓ Compiled /dashboard/templates in 2.6s (941 modules)
+ GET /dashboard/templates 200 in 3030ms
+ ○ Compiling /dashboard/websites ...
+ ✓ Compiled /dashboard/websites in 943ms (948 modules)
+ GET /dashboard/websites 200 in 1325ms
+ ○ Compiling /dashboard/websites/new ...
+ ✓ Compiled /dashboard/websites/new in 922ms (955 modules)
+ GET /dashboard/websites/new 200 in 1299ms
+ ○ Compiling /dashboard/websites/new/describe ...
+ ✓ Compiled /dashboard/websites/new/describe in 985ms (962 modules)
+ GET /dashboard/websites/new/describe 200 in 1454ms
+ ○ Compiling /dashboard/websites/new/templates ...
+ ✓ Compiled /dashboard/websites/new/templates in 1385ms (969 modules)
+ GET /dashboard/websites/new/templates 200 in 1979ms
+ ○ Compiling /dashboard/websites/[id] ...
+ ✓ Compiled /dashboard/websites/[id] in 1071ms (976 modules)
+ GET /dashboard/websites/272a53e2-cda7-430b-9d48-01785dd40b31 200 in 3471ms
+ GET /dashboard/websites/272a53e2-cda7-430b-9d48-01785dd40b31 200 in 126ms
+ GET /dashboard/websites/272a53e2-cda7-430b-9d48-01785dd40b31 200 in 106ms
+ GET /dashboard/websites 200 in 109ms
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 151ms
+ ○ Compiling /favicon.ico ...
+ ✓ Compiled /favicon.ico in 1028ms (555 modules)
+ GET /favicon.ico 200 in 1367ms
+ ✓ Compiled in 4.4s (844 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 286ms
+ ✓ Compiled in 1439ms (827 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 326ms
+ ✓ Compiled in 1860ms (827 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 641ms
+ ✓ Compiled in 2.1s (827 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 241ms
+ ✓ Compiled in 893ms (827 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 254ms
+ ✓ Compiled in 936ms (827 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 295ms
+ ✓ Compiled in 1556ms (827 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 199ms
+ ✓ Compiled in 946ms (827 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 445ms
+ ✓ Compiled in 1743ms (827 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 305ms
+ ✓ Compiled in 1620ms (827 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 204ms
+ ✓ Compiled in 1499ms (827 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 271ms
+ ✓ Compiled in 657ms (396 modules)
+ ✓ Compiled in 975ms (396 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 961ms
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 90ms
+ ✓ Compiled in 519ms (396 modules)
+ ✓ Compiled in 849ms (396 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 633ms
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 84ms
+ ✓ Compiled in 618ms (396 modules)
+ ✓ Compiled in 409ms (396 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 384ms
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 68ms
+ GET /dashboard/websites/b510df28-b621-4bea-88ba-5536ce897b2e 200 in 390ms
+ ○ Compiling /w/[slug] ...
+ ✓ Compiled /w/[slug] in 1206ms (820 modules)
+ GET /w/text-blocks-test 200 in 2854ms
+ ✓ Compiled in 2s (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 199ms
+ ✓ Compiled in 1037ms (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 262ms
+ ✓ Compiled in 1443ms (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 161ms
+ ✓ Compiled in 1468ms (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 170ms
+ ✓ Compiled in 2.1s (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 240ms
+ ✓ Compiled in 1271ms (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 217ms
+ ✓ Compiled in 1432ms (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 256ms
+ ✓ Compiled in 1279ms (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 398ms
+ ✓ Compiled in 1598ms (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 192ms
+ ✓ Compiled in 971ms (398 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 292ms
+ ✓ Compiled in 479ms (398 modules)
+ ✓ Compiled in 487ms (398 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 371ms
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 93ms
+ ✓ Compiled in 569ms (398 modules)
+ ✓ Compiled in 503ms (398 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 392ms
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 154ms
+ GET /dashboard/websites/c4288f4e-4260-4722-80b4-993f8fcb0c60 200 in 287ms
+ ○ Compiling /w/[slug] ...
+ ✓ Compiled /w/[slug] in 689ms (436 modules)
+ GET /w/custom-blocks-test 200 in 1199ms
+ ✓ Compiled in 2.3s (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 152ms
+ ✓ Compiled in 1671ms (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 191ms
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ✓ Compiled in 1407ms (829 modules)
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 1406ms
+ ○ Compiling /favicon.ico ...
+ ✓ Compiled /favicon.ico in 649ms (448 modules)
+ GET /favicon.ico 200 in 916ms
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ✓ Compiled in 1717ms (846 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 1865ms
+ GET /favicon.ico 200 in 60ms
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ✓ Compiled in 1933ms (846 modules)
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 1750ms
+ GET /favicon.ico 200 in 46ms
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ✓ Compiled in 1892ms (846 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 1509ms
+ GET /favicon.ico 200 in 49ms
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ✓ Compiled in 1740ms (846 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 919ms
+ GET /favicon.ico 200 in 45ms
+ ✓ Compiled in 1032ms (846 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 213ms
+ GET /dashboard/websites/ddf086bf-7b22-4186-be0d-45f315a39a89 200 in 257ms
+ GET /dashboard/websites/ddf086bf-7b22-4186-be0d-45f315a39a89 200 in 102ms
+ GET /dashboard/websites/ddf086bf-7b22-4186-be0d-45f315a39a89 200 in 122ms
+ ✓ Compiled in 4.8s (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 1315ms
+ ✓ Compiled in 1699ms (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 544ms
+ ✓ Compiled in 1573ms (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 208ms
+ ✓ Compiled in 3.7s (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 584ms
+ ✓ Compiled in 1858ms (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 207ms
+ ✓ Compiled in 11.4s (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 627ms
+ ✓ Compiled in 3.1s (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 737ms
+ ✓ Compiled in 2.9s (829 modules)
+ GET /dashboard/websites/c93eea25-253b-4503-bb5a-19f65a41eaed 200 in 505ms
+ ○ Compiling /dashboard/websites ...
+ ✓ Compiled /dashboard/websites in 1503ms (441 modules)
+ GET /dashboard/websites 200 in 1851ms
+ GET /dashboard/websites 200 in 176ms
+ ○ Compiling /dashboard/websites/new ...
+ ✓ Compiled /dashboard/websites/new in 1707ms (446 modules)
+ GET /dashboard/websites/new 200 in 2296ms
+ GET /dashboard/websites/new 200 in 313ms
+ ○ Compiling /dashboard/websites/new/describe ...
+ ✓ Compiled /dashboard/websites/new/describe in 883ms (451 modules)
+ GET /dashboard/websites/new/describe 200 in 1852ms
+ ✓ Compiled in 3.2s (849 modules)
+ GET /dashboard/websites/new/describe 200 in 358ms
+ ✓ Compiled in 1906ms (849 modules)
+ GET /dashboard/websites/new/describe 200 in 375ms
+ ✓ Compiled in 3s (849 modules)
+ GET /dashboard/websites/new/describe 200 in 280ms
+ ✓ Compiled in 2.5s (849 modules)
+ GET /dashboard/websites/new/describe 200 in 205ms
+ ✓ Compiled in 2.3s (849 modules)
+ GET /dashboard/websites/new/describe 200 in 712ms
+ ✓ Compiled in 2.2s (849 modules)
+ GET /dashboard/websites/new/describe 200 in 411ms
+ ✓ Compiled in 3s (849 modules)
+ GET /dashboard/websites/new/describe 200 in 331ms
+ ✓ Compiled in 2.2s (849 modules)
+ GET /dashboard/websites/new/describe 200 in 392ms
+ ✓ Compiled in 2.1s (849 modules)
+ GET /dashboard/websites/new/describe 200 in 1165ms
+ ✓ Compiled in 7.4s (849 modules)
+ GET /dashboard/websites/new/describe 200 in 406ms
+ ✓ Compiled in 2s (849 modules)
+ GET /dashboard/websites/new/describe 200 in 171ms
+ GET /dashboard/websites/new/describe 200 in 4163ms
+ ○ Compiling /favicon.ico ...
+ ✓ Compiled /login in 5.8s (468 modules)
+ ✓ Compiled (484 modules)
+ GET /favicon.ico 200 in 7163ms
+ GET /login 200 in 7085ms
+ GET /login 200 in 300ms
+ GET /favicon.ico 200 in 42ms
+ ○ Compiling /signup ...
+ ✓ Compiled /signup in 2.7s (889 modules)
+ GET /signup 200 in 3355ms
+ GET /login 200 in 129ms
+ ○ Compiling /dashboard ...
+ ✓ Compiled /dashboard in 762ms (472 modules)
+ GET /dashboard 200 in 1682ms
+ ○ Compiling /dashboard/ai ...
+ ✓ Compiled /dashboard/ai in 624ms (477 modules)
+ GET /dashboard/ai 200 in 884ms
+ ✓ Compiled /dashboard/crm in 513ms (482 modules)
+ GET /dashboard/crm 200 in 685ms
+ GET /dashboard/websites 200 in 134ms
+ GET /dashboard/websites/new 200 in 81ms
+ GET /dashboard/websites/new/describe 200 in 87ms
+ ○ Compiling /dashboard/websites/[id] ...
+ ✓ Compiled /dashboard/websites/[id] in 695ms (487 modules)
+ GET /dashboard/websites/f66af234-95b7-41b5-853d-affec17642fd 200 in 1010ms
+ GET /dashboard/websites 200 in 111ms
+ GET /dashboard/websites/new 200 in 74ms
+ GET /dashboard/websites/new/describe 200 in 77ms
+ GET /dashboard/websites/new 200 in 55ms
+ GET /dashboard/websites/b5b64385-6711-4da7-aae4-10d8a0ea3fba 200 in 73ms
+ GET /dashboard/websites 200 in 56ms
+ GET /dashboard/websites/new 200 in 53ms
+ GET /dashboard/websites/e988492e-2784-4dd9-9b5c-c2ec1b32f36d 200 in 70ms
+ GET /dashboard/websites 200 in 62ms
+ GET /dashboard/websites/new 200 in 150ms
+ ✓ Compiled in 3.9s (867 modules)
+ GET /dashboard/websites/new 200 in 350ms
+ ✓ Compiled in 2.2s (867 modules)
+ GET /dashboard/websites/new 200 in 207ms
+ ✓ Compiled in 2.4s (867 modules)
+ GET /dashboard/websites/new 200 in 398ms
+ GET /dashboard/websites/37067e1b-3e29-4847-8973-fb87726b8a95 200 in 357ms
+ ✓ Compiled in 1775ms (867 modules)
+ GET /dashboard/websites/new 200 in 550ms
+ GET /dashboard/websites/new 200 in 497ms
+ ○ Compiling /favicon.ico ...
+ ✓ Compiled /favicon.ico in 1286ms (484 modules)
+ GET /favicon.ico 200 in 1696ms
+ GET /dashboard/websites/45bbceec-4c4a-4372-b143-4f0c9aa934d0 200 in 195ms
+ GET /dashboard/websites 200 in 125ms
+ ✓ Compiled in 3.3s (884 modules)
+ GET /dashboard/websites 200 in 551ms
+ ✓ Compiled in 1134ms (884 modules)
+ GET /dashboard/websites 200 in 355ms
+ GET /dashboard/websites/new/describe 200 in 100ms
+ GET /dashboard/websites/new 200 in 91ms
+ GET /dashboard/websites/new/describe 200 in 201ms
+ GET /dashboard/websites/new/describe 200 in 105ms
+ GET /dashboard/websites/a44b443c-e025-4fff-8ae5-17c01ef9c9ee 200 in 76ms
+ GET /dashboard/websites 200 in 73ms
+ ✓ Compiled in 4.9s (867 modules)
+ GET /dashboard/websites 200 in 541ms
+ ✓ Compiled in 1496ms (867 modules)
+ GET /dashboard/websites 200 in 263ms
+ ✓ Compiled in 3.7s (867 modules)
+ GET /dashboard/websites 200 in 402ms
+ ✓ Compiled in 3.8s (867 modules)
+ GET /dashboard/websites 200 in 451ms
+ GET /dashboard/websites/new/describe 200 in 113ms
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1756ms (472 modules)
+ GET /login 200 in 2430ms
+ GET /login 200 in 118ms
+ ○ Compiling /dashboard ...
+ ✓ Compiled /dashboard in 843ms (472 modules)
+ GET /dashboard 200 in 1547ms
+ GET /dashboard/websites 200 in 73ms
+ GET /dashboard/websites/new/describe 200 in 65ms
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 108ms
+ ✓ Compiled in 6.6s (867 modules)
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 597ms
+ ✓ Compiled in 9.3s (867 modules)
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 499ms
+ ✓ Compiled in 2.5s (867 modules)
+ ✓ Compiled in 890ms (400 modules)
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 888ms
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 213ms
+ ✓ Compiled in 3.8s (867 modules)
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 389ms
+ ✓ Compiled in 2.2s (867 modules)
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 7955ms
+ ✓ Compiled in 5s (867 modules)
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 228ms
+ ⨯ ./app/dashboard/websites/[id]/page.tsx
+Error:   [31mx[0m Unterminated regexp literal
+     ,-[[36;1;4mD:\leadreev\app\app\dashboard\websites\[id]\page.tsx[0m:629:1]
+ [2m626[0m |               </div>
+ [2m627[0m |             )}
+ [2m628[0m |           </div>
+ [2m629[0m |         </div>
+     : [35;1m         ^^^^^[0m
+ [2m630[0m | 
+ [2m631[0m |         {(block || openDrawer) && (
+ [2m631[0m |           <div className="w-80 shrink-0 border-l border-hairline p-6 flex flex-col gap-6 overflow-y-auto">
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./app/dashboard/websites/[id]/page.tsx
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 10.9s (1202 modules)
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 500 in 24131ms
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 1403ms
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 108ms
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 88ms
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 2202ms
+ ✓ Compiled in 2.1s (1216 modules)
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 478ms
+ ✓ Compiled in 1805ms (554 modules)
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 65ms
+ ✓ Compiled in 503ms (554 modules)
+ ✓ Compiled in 681ms (554 modules)
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 664ms
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 81ms
+ ✓ Compiled in 477ms (554 modules)
+ ✓ Compiled in 586ms (554 modules)
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 509ms
+ GET /dashboard/websites/d6360714-b650-453f-81f1-3107769f1c1f 200 in 105ms
+ GET /dashboard/websites 200 in 218ms
+ GET /login 200 in 225ms
+ GET /login 200 in 120ms
+ ○ Compiling /dashboard ...
+ ✓ Compiled /dashboard in 1312ms (571 modules)
+ GET /dashboard 200 in 1894ms
+ GET /dashboard/websites 200 in 98ms
+ GET /dashboard/websites/new/describe 200 in 248ms
+ GET /dashboard/websites/3f6c1e66-14df-44e2-b71a-044bca5bc435 200 in 268ms
+ GET /dashboard/websites/3f6c1e66-14df-44e2-b71a-044bca5bc435 200 in 245ms
+ GET /dashboard/websites 200 in 85ms
+ GET /dashboard/websites 200 in 147ms
+ GET /dashboard/websites/3f6c1e66-14df-44e2-b71a-044bca5bc435 200 in 112ms
+ ✓ Compiled in 155.1s (1120 modules)
+ GET /dashboard/websites/3f6c1e66-14df-44e2-b71a-044bca5bc435 200 in 54284ms
+ ○ Compiling /favicon.ico ...
+ ✓ Compiled /favicon.ico in 5.7s (583 modules)
+ GET /favicon.ico 200 in 8009ms
+ GET /login 200 in 6459ms
+ ○ Compiling /dashboard ...
+ ✓ Compiled /dashboard in 51.1s (571 modules)
+ GET /login 200 in 19500ms
+ ○ Compiling /favicon.ico ...
+ ✓ Compiled /favicon.ico in 873ms (588 modules)
+ GET /favicon.ico 200 in 1356ms
+ GET /dashboard 200 in 369ms
+ GET /dashboard/websites 200 in 169ms
+ GET /dashboard/websites/new/describe 200 in 90ms
+ GET /dashboard/websites/3b114795-3eac-40cb-804f-08f81121ebaf 200 in 144ms
+ GET /dashboard/websites/3b114795-3eac-40cb-804f-08f81121ebaf 200 in 260ms
+ GET /favicon.ico 200 in 63ms
+ GET /dashboard/websites/3b114795-3eac-40cb-804f-08f81121ebaf 200 in 291ms
+ GET /favicon.ico 200 in 61ms
+ ✓ Compiled in 32s (1137 modules)
+ GET /dashboard/websites/3b114795-3eac-40cb-804f-08f81121ebaf 200 in 1999ms
+ GET /dashboard/websites/3b114795-3eac-40cb-804f-08f81121ebaf 200 in 827ms
+ GET /favicon.ico 200 in 458ms
+ GET /dashboard/websites/3b114795-3eac-40cb-804f-08f81121ebaf 200 in 159ms
+ GET /favicon.ico 200 in 50ms
+ GET /dashboard/websites 200 in 229ms
+ GET /dashboard/websites/new/describe 200 in 544ms
+ ○ Compiling /dashboard/ai ...
+ ✓ Compiled /dashboard/ai in 17.8s (571 modules)
+ GET /dashboard/ai 200 in 31009ms
+ GET /dashboard/ai 200 in 1067ms
+ GET /dashboard/websites 200 in 183ms
+ ○ Compiling /dashboard ...
+ ✓ Compiled /dashboard in 1233ms (571 modules)
+ GET /dashboard 200 in 1844ms
+ GET /dashboard 200 in 84ms
+ GET /dashboard/ai 200 in 71ms
+ GET /dashboard/websites 200 in 218ms
+ GET /dashboard/websites/new/describe 200 in 99ms
+ ○ Compiling /dashboard/websites/[id] ...
+ ✓ Compiled /dashboard/websites/[id] in 1035ms (576 modules)
+ GET /dashboard/websites/7ab1bc27-e61d-4bc1-84ba-6edfd0f26507 200 in 1291ms
+ GET /dashboard/websites 200 in 70ms
+ ○ Compiling /dashboard/forms ...
+ ✓ Compiled /dashboard/forms in 1119ms (576 modules)
+ GET /dashboard/forms 200 in 1373ms
+ GET /dashboard/forms 200 in 46ms
+ ○ Compiling /dashboard/forms/[id] ...
+ ✓ Compiled /dashboard/forms/[id] in 2.6s (1137 modules)
+ GET /dashboard/forms/36c0f30b-81b3-4cf2-83d4-5c6d823977fa 200 in 3238ms
+ GET /dashboard/forms/6c66e878-0319-42ef-8a45-04d624d11c0b 200 in 5430ms
+ GET /dashboard/forms/f169aff0-c0e3-4d52-b18c-be6ff9b56b16 200 in 2228ms
+ GET /dashboard/forms/7b532dc0-973e-44f7-b366-fa9eddd5c07f 200 in 2134ms
+ GET /dashboard/forms/b53ac8d5-ffee-48fe-9625-b88c0de867b9 200 in 2240ms
+ ✓ Compiled /dashboard/bookings in 463ms (565 modules)
+ GET /dashboard/bookings 200 in 733ms
+ ✓ Compiled in 88.5s (1111 modules)
+ ✓ Compiled in 2.3s (1111 modules)
+ ✓ Compiled in 4.9s (556 modules)
+ ✓ Compiled in 885ms (556 modules)
+ ○ Compiling /dashboard/crm ...
+ ✓ Compiled /dashboard/crm in 2.4s (560 modules)
+ GET /dashboard/crm 200 in 4009ms
+ GET /dashboard/forms 200 in 338ms
+ ✓ Compiled in 31.8s (556 modules)
+ ✓ Compiled in 29.8s (556 modules)
+ ✓ Compiled in 58.1s (1111 modules)
+ ✓ Compiled in 13.8s (556 modules)
+ ✓ Compiled in 5.2s (556 modules)
+ ✓ Compiled in 38.9s (1111 modules)
+ ⨯ [Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/dashboard/forms'
+}
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 11s (1207 modules)
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\pages\_document.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/dashboard/forms'
+}
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\pages\_document.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json'
+}
+ GET /dashboard/forms 500 in 21389ms
+ GET /dashboard/forms 500 in 1079ms
+ ⨯ [Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/dashboard/forms'
+}
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\pages\_document.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/dashboard/forms'
+}
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\pages\_document.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json'
+}
+ GET /dashboard/forms 500 in 73129ms
+ GET /dashboard/forms 500 in 1101ms
+ ○ Compiling /favicon.ico ...
+ ✓ Compiled /favicon.ico in 51.3s (667 modules)
+ ⨯ [Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/favicon.ico'
+}
+ GET /favicon.ico 500 in 87509ms
+ ⨯ [Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/dashboard/forms'
+}
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\app\favicon.ico\route.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/dashboard/forms'
+}
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\app\favicon.ico\route.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json'
+}
+ GET /dashboard/forms 500 in 9984ms
+ GET /dashboard/forms 500 in 93ms
+ ⨯ [Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/favicon.ico'
+}
+ GET /favicon.ico 500 in 162ms
+ ⨯ [Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/dashboard/forms'
+}
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\app\favicon.ico\route.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/dashboard/forms'
+}
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\app\favicon.ico\route.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json'
+}
+ GET /dashboard/forms 500 in 33855ms
+ GET /dashboard/forms 500 in 6634ms
+ ⨯ [Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/favicon.ico'
+}
+ GET /favicon.ico 500 in 7488ms
+ ⨯ [Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/dashboard/forms'
+}
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\app\favicon.ico\route.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/dashboard/forms'
+}
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\app\favicon.ico\route.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json'
+}
+ GET /dashboard/forms 500 in 2995ms
+ GET /dashboard/forms 500 in 169ms
+ ⨯ [Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/favicon.ico'
+}
+ GET /favicon.ico 500 in 225ms
+ ⨯ [Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/dashboard/forms'
+}
+ ✓ Compiled in 25s (1227 modules)
+ ✓ Compiled (1213 modules)
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\pages\_document.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/dashboard/forms'
+}
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\pages\_document.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json'
+}
+ GET /dashboard/forms 500 in 26528ms
+ GET /dashboard/forms 500 in 801ms
+ ⨯ [Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/favicon.ico'
+}
+ GET /favicon.ico 500 in 4026ms
+ ○ Compiling /login ...
+ ✓ Compiled /login in 659ms (685 modules)
+ ⨯ [Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/login'
+}
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\app\(marketing)\login\page.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/login'
+}
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\app\(marketing)\login\page.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json'
+}
+ GET /login 500 in 4944ms
+ GET /login 500 in 1695ms
+ ⨯ [Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/login'
+}
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\app\(marketing)\login\page.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json',
+  page: '/login'
+}
+ ⨯ Error: Cannot find module './611.js'
+Require stack:
+- D:\leadreev\app\.next\server\webpack-runtime.js
+- D:\leadreev\app\.next\server\app\(marketing)\login\page.js
+- D:\leadreev\app\node_modules\next\dist\server\require.js
+- D:\leadreev\app\node_modules\next\dist\server\load-components.js
+- D:\leadreev\app\node_modules\next\dist\build\utils.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\options.js
+- D:\leadreev\app\node_modules\next\dist\build\swc\index.js
+- D:\leadreev\app\node_modules\next\dist\build\next-config-ts\transpile-config.js
+- D:\leadreev\app\node_modules\next\dist\server\config.js
+- D:\leadreev\app\node_modules\next\dist\server\next.js
+- D:\leadreev\app\node_modules\next\dist\server\lib\start-server.js
+    at <unknown> (D:\leadreev\app\.next\server\pages\_document.js:1:325)
+    at Object.<anonymous> (D:\leadreev\app\.next\server\pages\_document.js:1:371) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array]
+}
+[Error: ENOENT: no such file or directory, open 'D:\leadreev\app\.next\routes-manifest.json'] {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'D:\\leadreev\\app\\.next\\routes-manifest.json'
+}
+ GET /login 500 in 1579ms
+ GET /login 500 in 625ms

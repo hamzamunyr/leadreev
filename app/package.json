@@ -1,0 +1,40 @@
+{
+  "name": "leadreev-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.8.0",
+    "@number-flow/react": "^0.6.2",
+    "@paddle/paddle-js": "^1.6.5",
+    "@radix-ui/react-switch": "^1.3.7",
+    "class-variance-authority": "^0.7.1",
+    "html2canvas": "^1.4.1",
+    "lucide-react": "^1.47.0",
+    "next": "^15.5.25",
+    "posthog-js": "^1.434.7",
+    "react": "19.2.8",
+    "react-colorful": "^5.8.1",
+    "react-day-picker": "^10.0.1",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.6",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.5",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "wrangler": "^4.136.1"
+  }
+}

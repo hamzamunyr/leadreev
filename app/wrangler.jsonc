@@ -1,0 +1,25 @@
+{
+  "name": "leadreev-app",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "app.leadreev.com", "custom_domain": true },
+    // Path-scoped routes (not custom_domain) so these coexist with leadreev-site's existing
+    // Custom Domain claim on leadreev.com — leadreev.com/ and its legal pages stay served by
+    // leadreev-site untouched; only these specific paths are handled by this app instead, so
+    // Paddle checkout can launch from the domain that's actually approved. See prd.md /
+    // architecture notes: leadreev.com is the permanent home for pricing/signup/checkout,
+    // app.leadreev.com is the authenticated app only.
+    { "pattern": "leadreev.com/pricing*", "zone_name": "leadreev.com" },
+    { "pattern": "leadreev.com/signup*", "zone_name": "leadreev.com" },
+    { "pattern": "leadreev.com/login*", "zone_name": "leadreev.com" },
+    { "pattern": "leadreev.com/welcome*", "zone_name": "leadreev.com" },
+    { "pattern": "leadreev.com/_next/*", "zone_name": "leadreev.com" }
+  ]
+}

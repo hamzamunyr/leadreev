@@ -1,0 +1,13 @@
+{
+  "name": "leadreev-site",
+  "compatibility_date": "2025-01-01",
+  "assets": {
+    "directory": "public",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "www.leadreev.com", "custom_domain": true },
+    { "pattern": "leadreev.com", "custom_domain": true }
+  ]
+}
