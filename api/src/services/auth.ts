@@ -108,6 +108,65 @@ export async function verifySignupOtp(db: D1Database, email: string, code: strin
   await db.prepare("DELETE FROM signup_otps WHERE email = ?").bind(email).run();
 }
 
+// Generates and emails a password-reset code, mirroring startSignupOtp. Silently no-ops
+// (returns null) for an unregistered email so the route can respond identically either way
+// and avoid leaking which emails have accounts.
+export async function startPasswordResetOtp(db: D1Database, email: string): Promise<string | null> {
+  const user = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+  if (!user) return null;
+
+  const previous = await db.prepare("SELECT created_at FROM password_reset_otps WHERE email = ?").bind(email).first<{ created_at: number }>();
+  if (previous && previous.created_at > Date.now() - OTP_RESEND_COOLDOWN_MS) throw new Error("please wait before requesting another code");
+
+  const code = (crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).toString().padStart(6, "0");
+  const now = Date.now();
+  await db
+    .prepare(
+      `INSERT INTO password_reset_otps (email, code_hash, attempts, expires_at, created_at) VALUES (?, ?, 0, ?, ?)
+       ON CONFLICT(email) DO UPDATE SET code_hash = excluded.code_hash, attempts = 0, expires_at = excluded.expires_at, created_at = excluded.created_at`
+    )
+    .bind(email, await sha256Hex(code), now + OTP_TTL_MS, now)
+    .run();
+
+  return code;
+}
+
+// Verifies the code, sets the new password, and invalidates every existing session for the
+// account so a leaked old session can't outlive the reset.
+export async function resetPassword(db: D1Database, email: string, code: string, newPassword: string): Promise<void> {
+  if (newPassword.length < 8) throw new Error("password must be at least 8 characters");
+
+  const row = await db
+    .prepare("SELECT code_hash, attempts, expires_at FROM password_reset_otps WHERE email = ?")
+    .bind(email)
+    .first<{ code_hash: string; attempts: number; expires_at: number }>();
+
+  if (!row || row.expires_at < Date.now()) {
+    await db.prepare("DELETE FROM password_reset_otps WHERE email = ?").bind(email).run();
+    throw new Error("code expired, request a new one");
+  }
+  if (row.attempts >= OTP_MAX_ATTEMPTS) {
+    await db.prepare("DELETE FROM password_reset_otps WHERE email = ?").bind(email).run();
+    throw new Error("too many attempts, request a new code");
+  }
+
+  const hash = await sha256Hex(code);
+  if (hash !== row.code_hash) {
+    await db.prepare("UPDATE password_reset_otps SET attempts = attempts + 1 WHERE email = ?").bind(email).run();
+    throw new Error("invalid code");
+  }
+
+  const user = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first<{ id: string }>();
+  if (!user) throw new Error("invalid code");
+
+  const passwordHash = await hashPassword(newPassword);
+  await db.batch([
+    db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").bind(passwordHash, user.id),
+    db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id),
+    db.prepare("DELETE FROM password_reset_otps WHERE email = ?").bind(email),
+  ]);
+}
+
 export async function signUp(
   db: D1Database,
   email: string,

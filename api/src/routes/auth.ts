@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { setCookie, deleteCookie, getCookie } from "hono/cookie";
-import { signUp, logIn, logOut, startSignupOtp, verifySignupOtp } from "../services/auth";
+import { signUp, logIn, logOut, startSignupOtp, verifySignupOtp, startPasswordResetOtp, resetPassword } from "../services/auth";
 import { sendTransactionalEmail } from "../services/email";
 import { requireAuth } from "../middleware/auth";
 import type { Env } from "../env";
@@ -97,6 +97,39 @@ auth.post("/login", async (c) => {
     return c.json({ ok: true });
   } catch (err) {
     return c.json({ error: (err as Error).message }, 401);
+  }
+});
+
+// Always responds { ok: true } whether or not the email has an account, so a caller can't
+// use this to discover which emails are registered.
+auth.post("/password-reset/start", async (c) => {
+  const { email } = await c.req.json<{ email?: string }>();
+  if (!email) return c.json({ error: "email required" }, 400);
+
+  try {
+    const code = await startPasswordResetOtp(c.env.DB, email);
+    if (code) {
+      await sendTransactionalEmail(c.env.RESEND_API_KEY, {
+        to: email,
+        subject: `${code} is your Leadreev password reset code`,
+        html: `<p>Your Leadreev password reset code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:4px;">${code}</p><p>This code expires in 10 minutes. If you didn't request this, you can ignore this email.</p>`,
+      });
+    }
+    return c.json({ ok: true });
+  } catch (err) {
+    return c.json({ error: (err as Error).message }, 400);
+  }
+});
+
+auth.post("/password-reset/verify", async (c) => {
+  const { email, code, password } = await c.req.json<{ email?: string; code?: string; password?: string }>();
+  if (!email || !code || !password) return c.json({ error: "email, code, password required" }, 400);
+
+  try {
+    await resetPassword(c.env.DB, email, code, password);
+    return c.json({ ok: true });
+  } catch (err) {
+    return c.json({ error: (err as Error).message }, 400);
   }
 });
 
