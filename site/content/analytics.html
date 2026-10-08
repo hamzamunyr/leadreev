@@ -3,6 +3,7 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied'});
   gtag('js', new Date());
   gtag('config', 'G-3RZ9MB5PD7');
 </script>
@@ -12,5 +13,6 @@
     posthog.init('phc_stJVX2MLeYW8fUJ8heFiW2RU5o7mrgUfbCsZf8CFqrtT', {
         api_host: 'https://us.i.posthog.com',
         defaults: '2026-05-30',
+        opt_out_capturing_by_default: true,
     })
 </script>

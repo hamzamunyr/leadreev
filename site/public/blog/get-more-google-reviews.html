@@ -11,11 +11,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lead Reev">
 <meta name="application-name" content="Lead Reev">
+<meta property="og:image" content="https://leadreev.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://leadreev.com/og-image.png">
 <meta property="og:url" content="https://leadreev.com/blog/get-more-google-reviews">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Inter-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/InterDisplay-500.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Google tag (gtag.js) -->
@@ -23,6 +27,7 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied'});
   gtag('js', new Date());
   gtag('config', 'G-3RZ9MB5PD7');
 </script>
@@ -32,6 +37,7 @@
     posthog.init('phc_stJVX2MLeYW8fUJ8heFiW2RU5o7mrgUfbCsZf8CFqrtT', {
         api_host: 'https://us.i.posthog.com',
         defaults: '2026-05-30',
+        opt_out_capturing_by_default: true,
     })
 </script>
 <link rel="stylesheet" href="/assets/site.css">
@@ -153,5 +159,6 @@
   </form>
 </dialog>
 <script src="/assets/home.js" defer></script>
+<script src="/assets/consent.js" defer></script>
 </body>
 </html>

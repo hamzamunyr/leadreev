@@ -101,7 +101,7 @@ const demoGrid = `
         (d, i) => `<article class="demo rv">
       ${
         d.image
-          ? `<div class="shot has-img"><div class="browser"><i></i><i></i><i></i></div><img src="${esc(d.image)}" alt="Screenshot of the ${esc(d.trade)} demo website" width="1280" height="960" loading="lazy" decoding="async"></div>`
+          ? `<div class="shot has-img"><div class="browser"><i></i><i></i><i></i></div><img src="${esc(d.image)}" alt="Screenshot of the ${esc(d.trade)} demo website" width="720" height="540" ${i === 0 ? "fetchpriority=\"high\"" : "loading=\"lazy\""} decoding="async"></div>`
           : `<div class="shot ${demoTones[i % 3]}" role="img" aria-label="Placeholder screenshot of a ${esc(d.trade)} website">
         <div class="browser"><i></i><i></i><i></i></div>
         <div class="shot-body"><div class="sb-h"></div><div class="sb-p"></div><div class="sb-p s"></div><div class="sb-btn"></div></div>
@@ -230,11 +230,15 @@ ${url ? `<link rel="canonical" href="${esc(url)}">` : ""}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(brand)}">
 <meta name="application-name" content="${esc(brand)}">
+<meta property="og:image" content="https://leadreev.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://leadreev.com/og-image.png">
 ${url ? `<meta property="og:url" content="${esc(url)}">` : ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Inter-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/InterDisplay-500.woff2" as="font" type="font/woff2" crossorigin>
 ${analytics}
@@ -249,6 +253,7 @@ ${renderFooter(prefix)}
 ${sticky}
 ${modal}
 <script src="/assets/home.js" defer></script>
+<script src="/assets/consent.js" defer></script>
 </body>
 </html>
 `;
