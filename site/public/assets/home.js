@@ -31,7 +31,7 @@
   // Final band: build the screenshot tiles in rows (CSS makes the rows drift left and right), in a
   // random order each visit. A tile never matches its neighbour, the row above, or the other end of its row.
   var gallery = document.querySelector(".band-gallery");
-  if (gallery) {
+  function buildGallery() {
     var pool = (gallery.getAttribute("data-images") || "").split("|").filter(Boolean);
     var alts = (gallery.getAttribute("data-alts") || "").split("|");
     var rowCount = parseInt(gallery.getAttribute("data-rows"), 10) || 8;
@@ -65,6 +65,15 @@
       gallery.appendChild(rowEl);
       previousRow = row;
     }
+  }
+  // Built only when the band is close to the screen, so it costs nothing on first paint.
+  if (gallery) {
+    if ("IntersectionObserver" in window) {
+      var gio = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { gio.disconnect(); buildGallery(); }
+      }, { rootMargin: "800px 0px" });
+      gio.observe(gallery);
+    } else buildGallery();
   }
 
   // FAQ accordion

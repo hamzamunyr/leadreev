@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 const root = dirname(fileURLToPath(import.meta.url));
 const c = JSON.parse(readFileSync(join(root, "content/home.json"), "utf8"));
 // Google tag + PostHog snippets live in their own file so the page can be rebuilt from scratch.
+// CSS is inlined into every page: no render-blocking request, which matters most on slow mobile.
+const css = ["site.css", "home.css"].map((f) => readFileSync(join(root, "public/assets", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim()).join("");
 const analytics = readFileSync(join(root, "content/analytics.html"), "utf8").trim();
 
 const esc = (s) =>
@@ -242,8 +244,7 @@ ${url ? `<meta property="og:url" content="${esc(url)}">` : ""}
 <link rel="preload" href="/assets/fonts/Inter-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/InterDisplay-500.woff2" as="font" type="font/woff2" crossorigin>
 ${analytics}
-<link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/home.css">
+<style>${css}</style>
 ${extraHead}
 </head>
 <body class="${bodyClass}" data-cal="${esc(c.settings.calUrl)}" data-api="${esc(c.settings.apiUrl)}">
@@ -335,7 +336,7 @@ const pages = [
       title: c.meta.title,
       description: c.meta.description,
       url: c.meta.url,
-      main: `<main>${hero}${what}${how}${blogSection}${guarantee}${faq}${final}\n</main>`,
+      main: `<main>${hero}${what}${how}${guarantee}${faq}${final}\n</main>`,
       prefix: "",
       bodyClass: "home",
       extraHead: `<script type="application/ld+json">${siteSchema}</script>\n<script type="application/ld+json">${faqSchema}</script>`,
