@@ -1,4 +1,4 @@
-// Builds the home page, the demo sites page, the blog (index + posts) and the sitemap.
+// Builds the home page, the demo sites page, the blog (index + posts), the sitemap and llms.txt.
 // Text lives in site/content/home.json, blog.json and blog/*.json.
 // Run from the repo root: node site/build-home.mjs
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -228,7 +228,7 @@ const sticky = `
   ${ctaBtn(c.nav.cta, "btn-dark")}
 </div>`;
 
-const renderPage = ({ title, description, url, main, prefix, bodyClass, extraHead = "" }) => `<!doctype html>
+const renderPage = ({ title, description, url, main, prefix, bodyClass, extraHead = "", brand = c.brand }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -239,6 +239,8 @@ const renderPage = ({ title, description, url, main, prefix, bodyClass, extraHea
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(brand)}">
+<meta name="application-name" content="${esc(brand)}">
 <meta property="og:url" content="${esc(url)}">
 ${analytics}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -259,6 +261,29 @@ ${modal}
 </html>
 `;
 
+// Tells Google the site name. The alternate names cover the other ways people write the brand.
+const siteSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://leadreev.com/#website",
+      name: c.brand,
+      alternateName: ["Leadreev", "LeadReev"],
+      url: "https://leadreev.com/",
+      inLanguage: "en-US",
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://leadreev.com/#organization",
+      name: c.brand,
+      url: "https://leadreev.com/",
+      email: "hello@leadreev.com",
+      description: c.meta.description,
+    },
+  ],
+}).replace(/</g, "\\u003c");
+
 const pages = [
   {
     file: "public/index.html",
@@ -269,6 +294,7 @@ const pages = [
       main: `<main>${hero}${what}${how}${guarantee}${faq}${final}\n</main>`,
       prefix: "",
       bodyClass: "home",
+      extraHead: `<script type="application/ld+json">${siteSchema}</script>`,
     }),
   },
   {
@@ -302,3 +328,28 @@ for (const { file, html } of pages) {
 
 writeFileSync(join(root, "public/sitemap.xml"), sitemapXml(blog.posts));
 console.log("Wrote site/public/sitemap.xml (" + (blog.posts.length + 9) + " urls)");
+
+const llms = [
+  "# " + c.brand,
+  "",
+  "> " + c.meta.description,
+  "",
+  "## Pages",
+  "- [Home](https://leadreev.com/): " + c.hero.title,
+  "- [Demo sites](https://leadreev.com/demos): " + c.demos.subtitle,
+  "- [Pricing](https://leadreev.com/pricing): " + c.pricing.planName + " for " + c.pricing.price + c.pricing.per + ", " + c.pricing.setup + ".",
+  "- [Blog](https://leadreev.com/blog): " + blog.index.subtitle,
+  "",
+  "## Blog posts",
+  ...blog.posts.map((p) => "- [" + p.title + "](https://leadreev.com/blog/" + p.slug + "): " + p.description),
+  "",
+  "## Legal",
+  "- [Service Terms](https://leadreev.com/service-terms)",
+  "- [Privacy](https://leadreev.com/privacy)",
+  "- [Terms](https://leadreev.com/terms)",
+  "- [Cookies](https://leadreev.com/cookies)",
+  "- [Refunds](https://leadreev.com/refund)",
+  "",
+].join("\n");
+writeFileSync(join(root, "public/llms.txt"), llms);
+console.log("Wrote site/public/llms.txt");
