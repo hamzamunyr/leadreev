@@ -15,7 +15,7 @@
     "links": [
       {
         "label": "Demo Sites",
-        "href": "#demos"
+        "href": "/demos"
       },
       {
         "label": "What You Get",
@@ -300,7 +300,7 @@
         "links": [
           {
             "label": "Demo Sites",
-            "href": "#demos"
+            "href": "/demos"
           },
           {
             "label": "What You Get",
@@ -354,5 +354,10 @@
     "copyright": "Lead Reev. All rights reserved."
   },
   "brand": "Lead Reev",
-  "_help_demo": "Demo items: url (optional) shows a View demo link; image (optional) is a screenshot under public/assets/demos/."
+  "_help_demo": "Demo items: url (optional) shows a View demo link; image (optional) is a screenshot under public/assets/demos/.",
+  "demosPage": {
+    "title": "Demo Sites | Free Website Examples for Local Service Businesses | Lead Reev",
+    "description": "See example websites for roofing, HVAC and plumbing businesses. We build yours free, then Lead Reev catches your leads for $167 a month.",
+    "url": "https://leadreev.com/demos"
+  }
 }

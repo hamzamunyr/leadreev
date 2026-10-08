@@ -1,4 +1,5 @@
-// Builds the home page (site/public/index.html) from site/content/home.json.
+// Builds the home page (site/public/index.html) and the demo sites page (site/public/demos.html)
+// from site/content/home.json.
 // Run from the repo root: node site/build-home.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -29,14 +30,16 @@ const icons = {
 const ctaBtn = (label, cls = "btn-dark btn-lg") =>
   `<button type="button" class="btn ${cls}" data-open-form>${esc(label)}</button>`;
 
-const nav = `
+const hrefFor = (href, prefix) => (href.startsWith("#") ? prefix + href : href);
+
+const renderNav = (p) => `
 <div class="blur" aria-hidden="true"></div>
 <header>
   <nav class="nav wide" id="nav">
     <div class="nav-row">
       <a class="brand" href="/"><span class="mark"><span></span></span><b>${esc(c.brand)}</b></a>
       <div class="links">
-        ${c.nav.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join("\n        ")}
+        ${c.nav.links.map((l) => `<a href="${esc(hrefFor(l.href, p))}">${esc(l.label)}</a>`).join("\n        ")}
       </div>
       <div class="nav-cta">
         ${ctaBtn(c.nav.cta, "btn-dark")}
@@ -47,7 +50,7 @@ const nav = `
       </button>
     </div>
     <div class="mlinks">
-      ${c.nav.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join("\n      ")}
+      ${c.nav.links.map((l) => `<a href="${esc(hrefFor(l.href, p))}">${esc(l.label)}</a>`).join("\n      ")}
     </div>
   </nav>
 </header>`;
@@ -90,8 +93,7 @@ const head = (s) => `
     </div>`;
 
 const demoTones = ["a", "b", "c"];
-const demos = `
-<section class="wrap section" id="demos">${head(c.demos)}
+const demoGrid = `
   <div class="demo-grid">
     ${c.demos.items
       .map(
@@ -110,8 +112,12 @@ const demos = `
     </article>`,
       )
       .join("\n    ")}
-  </div>
-</section>`;
+  </div>`;
+
+const renderDemosMain = () => `<main>
+<section class="wrap section page-top" id="demos">${head(c.demos).replace("<h2", "<h1").replace("</h2>", "</h1>")}${demoGrid}
+</section>${final}
+</main>`;
 
 const what = `
 <section class="wrap section" id="what-you-get">${head(c.whatYouGet)}
@@ -158,7 +164,7 @@ const final = `
   </div></div>
 </section>`;
 
-const footer = `
+const renderFooter = (p) => `
 <footer>
   <div class="ft">
     <div>
@@ -166,7 +172,7 @@ const footer = `
       <p>${esc(c.footer.tagline)}</p>
     </div>
     ${c.footer.columns
-      .map((col) => `<div><h4>${esc(col.title)}</h4><ul>${col.links.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join("")}</ul></div>`)
+      .map((col) => `<div><h4>${esc(col.title)}</h4><ul>${col.links.map((l) => `<li><a href="${esc(hrefFor(l.href, p))}">${esc(l.label)}</a></li>`).join("")}</ul></div>`)
       .join("\n    ")}
   </div>
   <div class="fb">© <span data-year>2026</span> ${esc(c.footer.copyright)}</div>
@@ -198,18 +204,18 @@ const sticky = `
   ${ctaBtn(c.nav.cta, "btn-dark")}
 </div>`;
 
-const page = `<!doctype html>
+const renderPage = ({ title, description, url, main, prefix, bodyClass }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(c.meta.title)}</title>
-<meta name="description" content="${esc(c.meta.description)}">
-<link rel="canonical" href="${esc(c.meta.url)}">
-<meta property="og:title" content="${esc(c.meta.title)}">
-<meta property="og:description" content="${esc(c.meta.description)}">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${esc(url)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="${esc(c.meta.url)}">
+<meta property="og:url" content="${esc(url)}">
 ${analytics}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -217,11 +223,10 @@ ${analytics}
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/home.css">
 </head>
-<body class="home" data-cal="${esc(c.settings.calUrl)}" data-api="${esc(c.settings.apiUrl)}">
-${nav}
-<main>${hero}${demos}${what}${how}${guarantee}${faq}${final}
-</main>
-${footer}
+<body class="${bodyClass}" data-cal="${esc(c.settings.calUrl)}" data-api="${esc(c.settings.apiUrl)}">
+${renderNav(prefix)}
+${main}
+${renderFooter(prefix)}
 ${sticky}
 ${modal}
 <script src="/assets/home.js" defer></script>
@@ -229,13 +234,39 @@ ${modal}
 </html>
 `;
 
-// Guard: the home page must not contain em dashes, arrows, or the old brand spelling in visible text.
-const pageText = page
-  .replace(/<script[\s\S]*?<\/script>/g, "")
-  .replace(/<style[\s\S]*?<\/style>/g, "")
-  .replace(/<[^>]+>/g, " ");
-const bad = pageText.match(/[—–→←]|Leadreev/);
-if (bad) throw new Error("Disallowed text on the home page: " + bad[0]);
+const pages = [
+  {
+    file: "public/index.html",
+    html: renderPage({
+      title: c.meta.title,
+      description: c.meta.description,
+      url: c.meta.url,
+      main: `<main>${hero}${what}${how}${guarantee}${faq}${final}\n</main>`,
+      prefix: "",
+      bodyClass: "home",
+    }),
+  },
+  {
+    file: "public/demos.html",
+    html: renderPage({
+      title: c.demosPage.title,
+      description: c.demosPage.description,
+      url: c.demosPage.url,
+      main: renderDemosMain(),
+      prefix: "/",
+      bodyClass: "home",
+    }),
+  },
+];
 
-writeFileSync(join(root, "public/index.html"), page);
-console.log("Wrote site/public/index.html (" + page.length + " bytes)");
+for (const { file, html } of pages) {
+  // Guard: no em dashes, arrows, or the old brand spelling in visible text.
+  const pageText = html
+    .replace(/<script[\s\S]*?<\/script>/g, "")
+    .replace(/<style[\s\S]*?<\/style>/g, "")
+    .replace(/<[^>]+>/g, " ");
+  const bad = pageText.match(/[\u2014\u2013\u2192\u2190]|Leadreev/);
+  if (bad) throw new Error("Disallowed text in " + file + ": " + bad[0]);
+  writeFileSync(join(root, file), html);
+  console.log("Wrote site/" + file + " (" + html.length + " bytes)");
+}

@@ -89,3 +89,7 @@ dialog .btn[disabled]{opacity:.6;cursor:wait}
 /* demo card with a real screenshot */
 .shot.has-img{background:#e9e9e9}
 .shot.has-img img{display:block;width:100%;flex:1;min-height:0;object-fit:cover;object-position:top}
+
+/* sub pages: leave room for the floating nav */
+.page-top{padding-top:128px}
+@media(min-width:768px){.page-top{padding-top:151px}}
