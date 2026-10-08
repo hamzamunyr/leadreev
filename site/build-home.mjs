@@ -25,7 +25,6 @@ const icons = {
   arrow: '<path d="M4.5 12h15M13.5 6l6 6-6 6"/>',
   chevron: '<path d="M6 9l6 6 6-6"/>',
 };
-const check = (cls = "") => `<span class="ck ${cls}">${svg(icons.check, 18, 2.2)}</span>`;
 
 const ctaBtn = (label, cls = "btn-dark btn-lg") =>
   `<button type="button" class="btn ${cls}" data-open-form>${esc(label)}</button>`;
@@ -61,7 +60,7 @@ const hero = `
     <p class="lede">${esc(c.hero.subtitle)}</p>
     <div class="actions">
       ${ctaBtn(c.hero.primaryCta)}
-      <a class="tlink" href="#pricing">${esc(c.hero.secondaryCta)}</a>
+      <a class="tlink" href="${esc(c.hero.secondaryHref)}">${esc(c.hero.secondaryCta)}</a>
     </div>
     <ul class="feats">
       ${c.hero.perks.map((p) => `<li>${svg(icons.check, 16, 2)}${esc(p)}</li>`).join("\n      ")}
@@ -127,40 +126,6 @@ const how = `
     ${c.how.steps
       .map((s, i) => `<div class="step rv"><span class="num">${i + 1}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`)
       .join("\n    ")}
-  </div>
-</section>`;
-
-const p = c.pricing;
-const visible = (g) => g.items.slice(0, p.visibleCount);
-const hidden = (g) => g.items.slice(p.visibleCount);
-const hasMore = p.groups.some((g) => hidden(g).length);
-const pricing = `
-<section class="wrap section" id="pricing">${head(p)}
-  <div class="plan dark one rv">
-    <div class="pl">
-      <div class="pn">${esc(p.planName)}</div>
-      <div class="price"><b>${esc(p.price)}</b><span>${esc(p.per)}</span></div>
-      <p class="trial">${esc(p.setup)}</p>
-      ${ctaBtn(p.cta, "btn-light")}
-      <ul class="notes">${p.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
-    </div>
-    <div class="pr">
-      <div class="groups">
-        ${p.groups
-          .map(
-            (g) => `<div class="group"><h4>${esc(g.title)}</h4>
-          <ul>${visible(g).map((it) => `<li>${check()}${esc(it)}</li>`).join("")}</ul>
-          ${hidden(g).length ? `<ul class="more" hidden>${hidden(g).map((it) => `<li>${check()}${esc(it)}</li>`).join("")}</ul>` : ""}
-        </div>`,
-          )
-          .join("\n        ")}
-      </div>
-      ${
-        hasMore
-          ? `<button type="button" class="expand" id="expand" aria-expanded="false" data-more="${esc(p.moreLabel)}" data-less="${esc(p.lessLabel)}"><span>${esc(p.moreLabel)}</span>${svg(icons.chevron, 18, 2)}</button>`
-          : ""
-      }
-    </div>
   </div>
 </section>`;
 
@@ -250,7 +215,7 @@ ${analytics}
 </head>
 <body class="home" data-cal="${esc(c.settings.calUrl)}" data-api="${esc(c.settings.apiUrl)}">
 ${nav}
-<main>${hero}${demos}${what}${how}${pricing}${guarantee}${faq}${final}
+<main>${hero}${demos}${what}${how}${guarantee}${faq}${final}
 </main>
 ${footer}
 ${sticky}

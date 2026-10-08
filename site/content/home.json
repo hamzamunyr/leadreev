@@ -23,7 +23,7 @@
       },
       {
         "label": "Pricing",
-        "href": "#pricing"
+        "href": "/pricing"
       },
       {
         "label": "FAQ",
@@ -60,7 +60,8 @@
           "state": "Follow up"
         }
       ]
-    }
+    },
+    "secondaryHref": "/pricing"
   },
   "stats": [
     {
@@ -218,7 +219,8 @@
     "notes": [
       "Includes up to 500 texts a month.",
       "One extra job a month pays for it many times over."
-    ]
+    ],
+    "_note": "Not shown on the home page any more. The /pricing page (app/app/(marketing)/pricing/content.ts) has a copy of these items. Keep both in sync."
   },
   "guarantee": {
     "title": "30 day money back guarantee.",
@@ -303,7 +305,7 @@
           },
           {
             "label": "Pricing",
-            "href": "#pricing"
+            "href": "/pricing"
           },
           {
             "label": "FAQ",

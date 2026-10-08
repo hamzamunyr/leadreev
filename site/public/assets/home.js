@@ -35,17 +35,6 @@
     });
   });
 
-  // Pricing: see everything included
-  var expand = document.getElementById("expand");
-  if (expand) {
-    expand.addEventListener("click", function () {
-      var open = expand.getAttribute("aria-expanded") !== "true";
-      expand.setAttribute("aria-expanded", String(open));
-      expand.querySelector("span").textContent = expand.getAttribute(open ? "data-less" : "data-more");
-      document.querySelectorAll(".group .more").forEach(function (u) { u.hidden = !open; });
-    });
-  }
-
   // Lead form
   var dialog = document.getElementById("lead-dialog");
   var form = document.getElementById("lead-form");

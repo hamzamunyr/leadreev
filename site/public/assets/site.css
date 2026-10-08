@@ -87,25 +87,7 @@ h1{font-size:clamp(38px,5vw,54px);line-height:1.1;letter-spacing:-.03em}
 .gcard h3{font-family:var(--display);font-weight:500;font-size:24px;line-height:1.2;letter-spacing:-.04em}
 .gcard p{margin-top:8px;font-size:16px;line-height:24px;color:var(--muted);text-wrap:balance}
 
-.plan{background:#fff;border-radius:20px;padding:14px;display:grid;gap:8px}
-.plan.dark{background:#000;color:#fff}
-.pl{background:var(--bg);border-radius:14px;padding:24px;display:flex;flex-direction:column}
-.plan.dark .pl{background:rgba(255,255,255,.2)}
-.pn{display:flex;align-items:center;gap:8px;font-size:18px;letter-spacing:-.04em}
-.price{margin-top:44px;display:flex;align-items:baseline;gap:6px}
-.price b{font-family:var(--display);font-weight:500;font-size:36px;line-height:1;letter-spacing:-.04em}
-.price span{font-size:14px;opacity:.6}
-.trial{margin:14px 0 24px;font-size:16px;line-height:24px;color:var(--muted)}
-.plan.dark .trial{color:rgba(255,255,255,.6)}
 .pl .btn{margin-top:auto;height:48px;width:100%}
-.pr{padding:17px 24px 24px}
-.pr h4{font-size:20px;font-weight:500;letter-spacing:-.04em}
-.plan.dark .pr h4{color:rgba(255,255,255,.6)}
-.pr ul{margin-top:16px;display:flex;flex-direction:column;gap:10px}
-.pr li{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--muted)}
-.plan.dark .pr li{color:#fff}
-.pr li svg{flex:none;color:#000}.plan.dark .pr li svg{color:#fff}
-@media(min-width:900px){.plan{grid-template-columns:430px 1fr;gap:8px}.pl{min-height:344px}.price b{font-size:48px}.pr{padding-left:20px}}
 
 .cta{margin-top:112px}
 .band{position:relative;max-width:1200px;margin:0 auto;min-height:471px;border-radius:20px;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
