@@ -92,7 +92,8 @@
       {
         "trade": "HVAC",
         "name": "Example Heating and Air",
-        "url": ""
+        "url": "https://havac.framer.website/",
+        "image": "/assets/demos/hvac.jpg"
       },
       {
         "trade": "Plumbing",
