@@ -10,6 +10,7 @@ import { automationRoutes } from "./routes/automations";
 import { aiRoutes } from "./routes/ai";
 import { templateRoutes } from "./routes/templates";
 import { formRoutes, publicFormRoutes } from "./routes/forms";
+import { publicLocalRoutes } from "./routes/local";
 import { billingRoutes, publicBillingRoutes } from "./routes/billing";
 import { requireAuth, requireStaff } from "./middleware/auth";
 import { processEvent, type AutomationEvent } from "./services/automations";
@@ -42,6 +43,7 @@ app.route("/auth", auth);
 app.route("/public", publicWebsiteRoutes);
 app.route("/public", publicBookingRoutes);
 app.route("/public", publicFormRoutes);
+app.route("/public", publicLocalRoutes);
 app.route("/", publicBillingRoutes);
 
 // Every route below this point is a signed-in dashboard route (app.leadreev.com), scoped by

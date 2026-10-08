@@ -1,0 +1,273 @@
+// Builds site/public/local.html from site/content/local.json.
+// Run from the repo root: node site/build-local.mjs
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = dirname(fileURLToPath(import.meta.url));
+const c = JSON.parse(readFileSync(join(root, "content/local.json"), "utf8"));
+const index = readFileSync(join(root, "public/index.html"), "utf8");
+
+// Reuse the homepage's analytics snippets (Google tag + PostHog) so both pages always match.
+const start = index.indexOf("<!-- Google tag");
+const end = index.indexOf('<link rel="preconnect"');
+if (start < 0 || end < 0) throw new Error("Could not find the analytics block in public/index.html");
+const analytics = index.slice(start, end).trim();
+
+const esc = (s) =>
+  String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const svg = (d, size = 20, sw = 1.8) =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const icons = {
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+  star: '<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/>',
+  inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  refresh: '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12A9 9 0 0 1 18.5 5.8L21 8"/><path d="M21 3v5h-5"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
+  arrow: '<path d="M4.5 12h15M13.5 6l6 6-6 6"/>',
+  chevron: '<path d="M6 9l6 6 6-6"/>',
+};
+const check = (cls = "") => `<span class="ck ${cls}">${svg(icons.check, 18, 2.2)}</span>`;
+
+const ctaBtn = (label, cls = "btn-dark btn-lg") =>
+  `<button type="button" class="btn ${cls}" data-open-form>${esc(label)}</button>`;
+
+const nav = `
+<div class="blur" aria-hidden="true"></div>
+<header>
+  <nav class="nav wide" id="nav">
+    <div class="nav-row">
+      <a class="brand" href="/"><span class="mark"><span></span></span><b>Leadreev</b></a>
+      <div class="links">
+        ${c.nav.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join("\n        ")}
+      </div>
+      <div class="nav-cta">
+        <a class="signin" href="/login">${esc(c.nav.signIn)}</a>
+        ${ctaBtn(c.nav.cta, "btn-dark")}
+      </div>
+      <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false">
+        <svg class="h" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h10M3 10h10"/></svg>
+        <svg class="x" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+      </button>
+    </div>
+    <div class="mlinks">
+      ${c.nav.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join("\n      ")}
+      <a href="/login">${esc(c.nav.signIn)}</a>
+    </div>
+  </nav>
+</header>`;
+
+const hero = `
+<section class="wrap hero">
+  <div class="hero-in">
+    <span class="tag"><i></i>${esc(c.hero.badge)}</span>
+    <h1 class="display">${esc(c.hero.title)}</h1>
+    <p class="lede">${esc(c.hero.subtitle)}</p>
+    <div class="actions">
+      ${ctaBtn(c.hero.primaryCta)}
+      <a class="tlink" href="#pricing">${esc(c.hero.secondaryCta)} ${svg(icons.arrow, 16, 1.5)}</a>
+    </div>
+    <ul class="feats">
+      ${c.hero.perks.map((p) => `<li>${svg(icons.check, 16, 2)}${esc(p)}</li>`).join("\n      ")}
+    </ul>
+  </div>
+  <div class="stage">
+    <div class="mock">
+      <div class="mock-h"><b class="display">${esc(c.hero.mock.title)}</b><span class="pill">${esc(c.hero.mock.pill)}</span></div>
+      ${c.hero.mock.rows
+        .map(
+          (r, i) =>
+            `<div class="row"><span class="av"></span><div class="bars"><div class="bar ${i % 2 ? "m" : "s"}"></div><div class="bar ${i % 2 ? "s" : "m"} t"></div></div><span class="st${i ? " g" : ""}">${esc(r.state)}</span></div>`,
+        )
+        .join("\n      ")}
+    </div>
+  </div>
+  <div class="stats">
+    ${c.stats.map((s) => `<div><h2 class="display">${esc(s.value)}</h2><p>${esc(s.label)}</p></div>`).join("\n    ")}
+  </div>
+</section>`;
+
+const head = (s) => `
+    <div class="head">
+      <span class="tag sm"><i></i>${esc(s.tag)}</span>
+      <h2 class="display">${esc(s.title)}</h2>
+      ${s.subtitle ? `<p>${esc(s.subtitle)}</p>` : ""}
+    </div>`;
+
+const demoTones = ["a", "b", "c"];
+const demos = `
+<section class="wrap section" id="demos">${head(c.demos)}
+  <div class="demo-grid">
+    ${c.demos.items
+      .map(
+        (d, i) => `<article class="demo rv">
+      <div class="shot ${demoTones[i % 3]}" role="img" aria-label="Placeholder screenshot of a ${esc(d.trade)} website">
+        <div class="browser"><i></i><i></i><i></i></div>
+        <div class="shot-body"><div class="sb-h"></div><div class="sb-p"></div><div class="sb-p s"></div><div class="sb-btn"></div></div>
+      </div>
+      <div class="demo-meta"><div><b>${esc(d.trade)}</b><span>${esc(d.name)}</span></div>
+        ${
+          d.url
+            ? `<a class="tlink" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(c.demos.linkLabel)} ${svg(icons.arrow, 16, 1.5)}</a>`
+            : `<button type="button" class="tlink" data-open-form>${esc(c.demos.linkLabel)} ${svg(icons.arrow, 16, 1.5)}</button>`
+        }
+      </div>
+    </article>`,
+      )
+      .join("\n    ")}
+  </div>
+</section>`;
+
+const what = `
+<section class="wrap section" id="what-you-get">${head(c.whatYouGet)}
+  <div class="grid">
+    ${c.whatYouGet.items
+      .map(
+        (it) => `<div class="gcard rv"><span class="gi">${svg(icons[it.icon], 26)}</span><div><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p></div></div>`,
+      )
+      .join("\n    ")}
+  </div>
+</section>`;
+
+const how = `
+<section class="wrap section" id="how">${head(c.how)}
+  <div class="steps">
+    ${c.how.steps
+      .map((s, i) => `<div class="step rv"><span class="num">${i + 1}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`)
+      .join("\n    ")}
+  </div>
+</section>`;
+
+const p = c.pricing;
+const visible = (g) => g.items.slice(0, p.visibleCount);
+const hidden = (g) => g.items.slice(p.visibleCount);
+const hasMore = p.groups.some((g) => hidden(g).length);
+const pricing = `
+<section class="wrap section" id="pricing">${head(p)}
+  <div class="plan dark one rv">
+    <div class="pl">
+      <div class="pn">${esc(p.planName)}</div>
+      <div class="price"><b>${esc(p.price)}</b><span>${esc(p.per)}</span></div>
+      <p class="trial">${esc(p.setup)}</p>
+      ${ctaBtn(p.cta, "btn-light")}
+      <ul class="notes">${p.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
+    </div>
+    <div class="pr">
+      <div class="groups">
+        ${p.groups
+          .map(
+            (g) => `<div class="group"><h4>${esc(g.title)}</h4>
+          <ul>${visible(g).map((it) => `<li>${check()}${esc(it)}</li>`).join("")}</ul>
+          ${hidden(g).length ? `<ul class="more" hidden>${hidden(g).map((it) => `<li>${check()}${esc(it)}</li>`).join("")}</ul>` : ""}
+        </div>`,
+          )
+          .join("\n        ")}
+      </div>
+      ${
+        hasMore
+          ? `<button type="button" class="expand" id="expand" aria-expanded="false" data-more="${esc(p.moreLabel)}" data-less="${esc(p.lessLabel)}"><span>${esc(p.moreLabel)}</span>${svg(icons.chevron, 18, 2)}</button>`
+          : ""
+      }
+    </div>
+  </div>
+</section>`;
+
+const guarantee = `
+<section class="wrap guarantee-wrap">
+  <div class="guarantee rv"><b class="display">${esc(c.guarantee.title)}</b><span>${esc(c.guarantee.text)}</span></div>
+</section>`;
+
+const faq = `
+<section class="wrap section" id="faq">${head(c.faq)}
+  <div class="faq">
+    ${c.faq.items
+      .map(
+        (f) => `<div class="qa"><button type="button" class="q" aria-expanded="false"><span>${esc(f.q)}</span>${svg('<path d="M12 5v14M5 12h14"/>', 18, 1.6)}</button><div class="a"><div><p>${esc(f.a)}</p></div></div></div>`,
+      )
+      .join("\n    ")}
+  </div>
+</section>`;
+
+const final = `
+<section class="cta cta-wrap">
+  <div class="band rv"><div class="band-in">
+    <h2 class="display">${esc(c.final.title)}</h2>
+    <p>${esc(c.final.text)}</p>
+    ${ctaBtn(c.final.cta, "btn-light btn-lg")}
+  </div></div>
+</section>`;
+
+const footer = `
+<footer>
+  <div class="ft">
+    <div>
+      <a class="brand" href="/"><span class="mark"><span></span></span><b>Leadreev</b></a>
+      <p>${esc(c.footer.tagline)}</p>
+    </div>
+    ${c.footer.columns
+      .map((col) => `<div><h4>${esc(col.title)}</h4><ul>${col.links.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join("")}</ul></div>`)
+      .join("\n    ")}
+  </div>
+  <div class="fb">© <span data-year>2026</span> ${esc(c.footer.copyright)}</div>
+</footer>`;
+
+const f = c.form;
+const modal = `
+<dialog id="lead-dialog" aria-labelledby="lead-title">
+  <form id="lead-form" method="dialog" novalidate>
+    <button type="button" class="dlg-x" data-close-form aria-label="${esc(f.close)}">${svg('<path d="M5 5l14 14M19 5L5 19"/>', 18, 1.8)}</button>
+    <h2 id="lead-title" class="display">${esc(f.title)}</h2>
+    <p class="dlg-intro">${esc(f.intro)}</p>
+    <label>${esc(f.fields.name)}<input name="name" autocomplete="name" required maxlength="100"></label>
+    <label>${esc(f.fields.businessName)}<input name="businessName" autocomplete="organization" required maxlength="120"></label>
+    <label>${esc(f.fields.trade)}<select name="trade" required><option value="" disabled selected>${esc(f.tradePlaceholder)}</option>${f.trades.map((t) => `<option>${esc(t)}</option>`).join("")}</select></label>
+    <label>${esc(f.fields.city)}<input name="city" autocomplete="address-level2" required maxlength="80"></label>
+    <label>${esc(f.fields.phone)}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30"></label>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="dlg-err" id="lead-err" role="alert" hidden>${esc(f.error)} <a href="${esc(c.settings.calUrl)}">${esc(f.errorLink)}</a></p>
+    <button class="btn btn-dark btn-lg" type="submit" id="lead-submit" data-label="${esc(f.submit)}" data-sending="${esc(f.sending)}">${esc(f.submit)}</button>
+  </form>
+</dialog>`;
+
+const sticky = `
+<div class="sticky-bar">
+  ${c.settings.phone ? `<a class="btn btn-light" href="tel:${esc(c.settings.phone.replace(/[^+\d]/g, ""))}">${esc(c.settings.phoneLabel)}</a>` : ""}
+  ${ctaBtn(c.nav.cta, "btn-dark")}
+</div>`;
+
+const page = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(c.meta.title)}</title>
+<meta name="description" content="${esc(c.meta.description)}">
+<link rel="canonical" href="https://leadreev.com/local">
+<meta property="og:title" content="${esc(c.meta.title)}">
+<meta property="og:description" content="${esc(c.meta.description)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://leadreev.com/local">
+${analytics}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/local.css">
+</head>
+<body class="local" data-cal="${esc(c.settings.calUrl)}" data-api="${esc(c.settings.apiUrl)}">
+${nav}
+<main>${hero}${demos}${what}${how}${pricing}${guarantee}${faq}${final}
+</main>
+${footer}
+${sticky}
+${modal}
+<script src="/assets/local.js" defer></script>
+</body>
+</html>
+`;
+
+writeFileSync(join(root, "public/local.html"), page);
+console.log("Wrote site/public/local.html (" + page.length + " bytes)");
