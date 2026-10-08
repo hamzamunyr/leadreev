@@ -28,6 +28,10 @@
       {
         "label": "FAQ",
         "href": "#faq"
+      },
+      {
+        "label": "Blog",
+        "href": "/blog"
       }
     ],
     "cta": "Get My Free Site"
@@ -313,6 +317,10 @@
           {
             "label": "FAQ",
             "href": "#faq"
+          },
+          {
+            "label": "Blog",
+            "href": "/blog"
           }
         ]
       },

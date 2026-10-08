@@ -1,0 +1,14 @@
+{
+  "_help": "Text for the /blog index page. Each post is one file in site/content/blog/ (see the existing ones). After editing, run: node site/build-home.mjs from the repo root, then deploy the site.",
+  "meta": {
+    "title": "Blog | Tips for Local Service Businesses | Lead Reev",
+    "description": "Simple tips for roofing, HVAC, plumbing and tree service businesses: answer more calls, get more reviews and win more jobs.",
+    "url": "https://leadreev.com/blog"
+  },
+  "tag": "Blog",
+  "title": "Tips to win more local jobs",
+  "subtitle": "Plain advice for roofing, HVAC, plumbing and tree service businesses.",
+  "readMore": "Read post",
+  "author": "Lead Reev team",
+  "backLabel": "All posts"
+}

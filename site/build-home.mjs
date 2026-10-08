@@ -1,8 +1,9 @@
-// Builds the home page (site/public/index.html) and the demo sites page (site/public/demos.html)
-// from site/content/home.json.
+// Builds the home page, the demo sites page, the blog (index + posts) and the sitemap.
+// Text lives in site/content/home.json, blog.json and blog/*.json.
 // Run from the repo root: node site/build-home.mjs
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { blogPages, sitemapXml } from "./blog.mjs";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -227,7 +228,7 @@ const sticky = `
   ${ctaBtn(c.nav.cta, "btn-dark")}
 </div>`;
 
-const renderPage = ({ title, description, url, main, prefix, bodyClass }) => `<!doctype html>
+const renderPage = ({ title, description, url, main, prefix, bodyClass, extraHead = "" }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -245,6 +246,7 @@ ${analytics}
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/home.css">
+${extraHead}
 </head>
 <body class="${bodyClass}" data-cal="${esc(c.settings.calUrl)}" data-api="${esc(c.settings.apiUrl)}">
 ${renderNav(prefix)}
@@ -282,6 +284,10 @@ const pages = [
   },
 ];
 
+const blog = blogPages({ root, brand: c.brand, esc, head, final, renderPage });
+pages.push(...blog.pages);
+mkdirSync(join(root, "public/blog"), { recursive: true });
+
 for (const { file, html } of pages) {
   // Guard: no em dashes, arrows, or the old brand spelling in visible text.
   const pageText = html
@@ -293,3 +299,6 @@ for (const { file, html } of pages) {
   writeFileSync(join(root, file), html);
   console.log("Wrote site/" + file + " (" + html.length + " bytes)");
 }
+
+writeFileSync(join(root, "public/sitemap.xml"), sitemapXml(blog.posts));
+console.log("Wrote site/public/sitemap.xml (" + (blog.posts.length + 9) + " urls)");

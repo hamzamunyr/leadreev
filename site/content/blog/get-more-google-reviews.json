@@ -1,0 +1,24 @@
+{
+  "title": "How to get more Google reviews without feeling awkward",
+  "description": "A simple way for contractors to ask happy customers for Google reviews and build trust with new customers.",
+  "date": "2026-10-08",
+  "category": "Reviews",
+  "excerpt": "Reviews help new customers trust you. Here is an easy way to ask for them after every job.",
+  "body": [
+    { "type": "p", "text": "When someone needs a plumber or a roofer, they often read reviews before they call. A business with many good reviews feels safer than one with none." },
+    { "type": "p", "text": "Most happy customers never leave a review unless you ask. The good news is that asking is easy when you have a simple plan." },
+    { "type": "h2", "text": "Ask at the right moment" },
+    { "type": "p", "text": "Ask right after you finish the job, while the customer is still happy. Do not wait a week. The longer you wait, the less likely they are to do it." },
+    { "type": "h2", "text": "Make it one tap" },
+    { "type": "ul", "items": [
+      "Send a text with a direct link to your Google review page.",
+      "Keep the message short: Thanks for choosing us. If you were happy with the work, would you leave us a quick review?",
+      "Do not ask them to search for you. A direct link is much easier."
+    ] },
+    { "type": "h2", "text": "Reply to every review" },
+    { "type": "p", "text": "Say thank you to good reviews. If someone leaves a bad review, reply calmly, say you want to fix it and offer to talk by phone. New customers read your replies too." },
+    { "type": "h2", "text": "Show your reviews on your website" },
+    { "type": "p", "text": "Put your best reviews on your home page. It helps visitors trust you before they call." },
+    { "type": "p", "text": "The Lead Reev System sends review requests for you and helps you watch and answer new reviews." }
+  ]
+}

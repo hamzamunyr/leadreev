@@ -93,3 +93,24 @@ dialog .btn[disabled]{opacity:.6;cursor:wait}
 /* sub pages: leave room for the floating nav */
 .page-top{padding-top:128px}
 @media(min-width:768px){.page-top{padding-top:151px}}
+
+/* blog */
+.blog-grid{margin-top:62px;display:grid;gap:20px}
+@media(min-width:768px){.blog-grid{grid-template-columns:repeat(3,1fr)}}
+.bcard{background:#fff;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;transition:transform .2s}
+.bcard:hover{transform:translateY(-3px)}
+.bc-cat{align-self:flex-start;font-size:12px;border-radius:999px;padding:4px 10px;background:var(--bg)}
+.bcard h3{font-family:var(--display);font-weight:500;font-size:24px;line-height:1.2;letter-spacing:-.04em}
+.bcard p{font-size:16px;line-height:24px;color:var(--muted);text-wrap:balance}
+.bc-foot{margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted)}
+.bc-foot b{font-weight:500;color:#000;text-decoration:underline;text-underline-offset:3px}
+.post{max-width:760px}
+.post .back{margin-bottom:28px}
+.post-head{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.post-head h1{font-size:clamp(34px,5vw,48px);line-height:1.15;text-wrap:balance}
+.post-meta{font-size:15px;color:var(--muted)}
+.post-body{margin-top:36px;font-weight:400;letter-spacing:-.01em}
+.post-body p{font-size:18px;line-height:30px;color:rgba(0,0,0,.78);margin-bottom:20px}
+.post-body h2{font-family:var(--display);font-weight:500;font-size:28px;line-height:1.25;letter-spacing:-.03em;margin:40px 0 14px}
+.post-body ul{margin:0 0 24px;padding-left:22px;list-style:disc}
+.post-body li{font-size:18px;line-height:28px;color:rgba(0,0,0,.78);margin-bottom:10px}

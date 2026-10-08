@@ -100,10 +100,11 @@ export const content = {
 export const FORM_URL = `${HOME}/#get-my-free-site`;
 
 export const navLinks = [
-  { label: "Demo Sites", href: `${HOME}/#demos` },
+  { label: "Demo Sites", href: `${HOME}/demos` },
   { label: "What You Get", href: `${HOME}/#what-you-get` },
   { label: "Pricing", href: `${HOME}/pricing` },
   { label: "FAQ", href: `${HOME}/#faq` },
+  { label: "Blog", href: `${HOME}/blog` },
 ] as const;
 
 export const legalLinks = [

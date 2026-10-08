@@ -1,0 +1,26 @@
+{
+  "title": "What a good website needs for a roofing, HVAC or plumbing business",
+  "description": "The simple things every local service website needs so visitors call you instead of the next company.",
+  "date": "2026-10-08",
+  "category": "Websites",
+  "excerpt": "A good contractor website is simple. Here are the things that help visitors call you.",
+  "body": [
+    { "type": "p", "text": "Your website has one job: help a visitor decide to call you. It does not need fancy tricks. It needs the right basics." },
+    { "type": "h2", "text": "The basics that matter" },
+    { "type": "ul", "items": [
+      "Your phone number at the top of every page, and easy to tap on a phone.",
+      "A clear list of the services you offer.",
+      "The towns and areas you work in.",
+      "Real photos of your work and your team.",
+      "Reviews from happy customers.",
+      "A short contact form for people who prefer not to call."
+    ] },
+    { "type": "h2", "text": "Make it work on a phone" },
+    { "type": "p", "text": "Most people look for a local contractor on their phone. If your site is slow or hard to read on a small screen, they will leave. Big buttons and short text work best." },
+    { "type": "h2", "text": "Help people find you on Google" },
+    { "type": "p", "text": "Use your town and your trade in your page titles and headings, such as roof repair in your city. Keep your Google Business Profile up to date and make sure your name, address and phone number match everywhere." },
+    { "type": "h2", "text": "Keep it fresh" },
+    { "type": "p", "text": "New photos, new reviews and new posts show visitors, and Google, that your business is active." },
+    { "type": "p", "text": "At Lead Reev we build your website for free, then keep it updated for you." }
+  ]
+}
