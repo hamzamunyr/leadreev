@@ -1,6 +1,6 @@
 # Lead Reev
 
-> Roofing, HVAC, plumbing and tree service businesses: we build your website free, then Lead Reev texts back missed calls, collects reviews and books jobs. $0 setup, $167 a month.
+> We build your website free, then Lead Reev texts back missed calls, collects reviews and books jobs for local service businesses. $0 setup, $167 a month.
 
 ## Pages
 - [Home](https://leadreev.com/): We build your website free. Then it catches every lead for you.
@@ -9,9 +9,9 @@
 - [Blog](https://leadreev.com/blog): Plain advice for roofing, HVAC, plumbing and tree service businesses.
 
 ## Blog posts
-- [How to get more Google reviews without feeling awkward](https://leadreev.com/blog/get-more-google-reviews): A simple way for contractors to ask happy customers for Google reviews and build trust with new customers.
-- [Why missed calls cost you jobs, and what to do about it](https://leadreev.com/blog/missed-calls-cost-jobs): When you miss a call, the customer usually calls the next business. Here are simple ways to stop losing those jobs.
-- [What a good website needs for a roofing, HVAC or plumbing business](https://leadreev.com/blog/what-a-contractor-website-needs): The simple things every local service website needs so visitors call you instead of the next company.
+- [How to get more Google reviews without feeling awkward](https://leadreev.com/blog/get-more-google-reviews): A simple way for roofers, plumbers and HVAC pros to ask happy customers for Google reviews, build trust and win more local jobs.
+- [Why missed calls cost you jobs, and what to do about it](https://leadreev.com/blog/missed-calls-cost-jobs): When you miss a call, the customer usually calls the next business. Here are simple ways to stop losing those jobs and win more work.
+- [What a good website needs for a roofing, HVAC or plumbing business](https://leadreev.com/blog/what-a-contractor-website-needs): The simple things every roofing, HVAC or plumbing website needs, from a visible phone number to real reviews, so visitors call you first.
 
 ## Legal
 - [Service Terms](https://leadreev.com/service-terms)

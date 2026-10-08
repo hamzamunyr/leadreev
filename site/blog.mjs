@@ -1,6 +1,8 @@
 // Blog pages for leadreev.com. Used by build-home.mjs.
 // - site/content/blog.json is the text for the /blog index page
-// - site/content/blog/<slug>.json is one post (title, description, date, category, excerpt, body)
+// - site/content/blog/<slug>.json is one post:
+//     title, description (120 to 155 characters), seoTitle (optional, 60 characters or fewer),
+//     date, category, excerpt, body
 //   body items: { type: "p", text } | { type: "h2", text } | { type: "ul", items: [...] }
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,10 +22,9 @@ export function loadBlog(root) {
 const formatDate = (iso) =>
   new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 
-export function blogPages({ root, brand, esc, head, final, renderPage }) {
-  const { index, posts } = loadBlog(root);
-
-  const cards = posts
+// Cards that link to posts. Used on the blog index, the home page and under every post.
+export function postCards(posts, index, esc) {
+  return posts
     .map(
       (p) => `<a class="bcard rv" href="/blog/${esc(p.slug)}">
       <span class="bc-cat">${esc(p.category)}</span>
@@ -33,11 +34,20 @@ export function blogPages({ root, brand, esc, head, final, renderPage }) {
     </a>`,
     )
     .join("\n    ");
+}
+
+export function blogPages({ root, brand, esc, head, final, renderPage, crumbs }) {
+  const { index, posts } = loadBlog(root);
+
+  const indexCrumbs = crumbs([
+    { name: "Home", href: "/", url: `${SITE}/` },
+    { name: index.tag, url: index.meta.url },
+  ]);
 
   const indexMain = `<main>
-<section class="wrap section page-top" id="posts">${head({ tag: index.tag, title: index.title, subtitle: index.subtitle }).replace("<h2", "<h1").replace("</h2>", "</h1>")}
+<section class="wrap section page-top" id="posts">${indexCrumbs.html}${head({ tag: index.tag, title: index.title, subtitle: index.subtitle }).replace("<h2", "<h1").replace("</h2>", "</h1>")}
   <div class="blog-grid">
-    ${cards}
+    ${postCards(posts, index, esc)}
   </div>
 </section>${final}
 </main>`;
@@ -52,6 +62,7 @@ export function blogPages({ root, brand, esc, head, final, renderPage }) {
         main: indexMain,
         prefix: "/",
         bodyClass: "home",
+        extraHead: indexCrumbs.ld,
       }),
     },
   ];
@@ -76,9 +87,16 @@ export function blogPages({ root, brand, esc, head, final, renderPage }) {
       mainEntityOfPage: url,
     }).replace(/</g, "\\u003c");
 
+    const postCrumbs = crumbs([
+      { name: "Home", href: "/", url: `${SITE}/` },
+      { name: index.tag, href: "/blog", url: index.meta.url },
+      { name: p.title, url },
+    ]);
+    const others = posts.filter((o) => o.slug !== p.slug);
+
     const main = `<main>
 <article class="wrap section page-top post">
-  <a class="tlink back" href="/blog">${esc(index.backLabel)}</a>
+  ${postCrumbs.html}
   <div class="post-head">
     <span class="tag sm"><i></i>${esc(p.category)}</span>
     <h1 class="display">${esc(p.title)}</h1>
@@ -87,19 +105,28 @@ export function blogPages({ root, brand, esc, head, final, renderPage }) {
   <div class="post-body">
       ${body}
   </div>
-</article>${final}
+</article>
+${
+  others.length
+    ? `<section class="wrap more-posts"><h2 class="display">${esc(index.moreTitle)}</h2>
+  <div class="blog-grid">
+    ${postCards(others, index, esc)}
+  </div>
+</section>`
+    : ""
+}${final}
 </main>`;
 
     pages.push({
       file: `public/blog/${p.slug}.html`,
       html: renderPage({
-        title: `${p.title} | ${brand}`,
+        title: p.seoTitle || `${p.title} | ${brand}`,
         description: p.description,
         url,
         main,
         prefix: "/",
         bodyClass: "home",
-        extraHead: `<script type="application/ld+json">${jsonLd}</script>`,
+        extraHead: `<script type="application/ld+json">${jsonLd}</script>\n${postCrumbs.ld}`,
       }),
     });
   }

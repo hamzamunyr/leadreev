@@ -26,15 +26,51 @@ function Check() {
   );
 }
 
+// Data for Google: the FAQ shown on the page and the breadcrumb trail. JSON.stringify output is made safe for a script tag.
+const safeJson = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
+
+const breadcrumbData = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${HOME_URL}/` },
+    { "@type": "ListItem", position: 2, name: "Pricing", item: `${HOME_URL}/pricing` },
+  ],
+};
+
 export default function PricingPage() {
   const { hero, plan, groups, notes, guarantee, faq } = content;
+  const faqData = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
 
   return (
     <div className="min-h-screen bg-[#f8f8f8] font-medium tracking-[-0.03em] text-black">
       <style>{fontCss}</style>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(breadcrumbData) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(faqData) }} />
       <PricingHeader />
 
       <main className="mx-auto max-w-[1152px] px-5 pb-8 pt-[128px] md:px-6 md:pt-[151px]">
+        <nav aria-label="Breadcrumb" className="mb-8 text-sm text-black/60">
+          <ol className="flex flex-wrap items-center gap-1.5">
+            <li>
+              <a href={HOME_URL} className="text-black underline underline-offset-[3px]">
+                Home
+              </a>
+            </li>
+            <li aria-hidden className="opacity-50">
+              /
+            </li>
+            <li aria-current="page">Pricing</li>
+          </ol>
+        </nav>
         <section className="flex flex-col items-center gap-5 text-center">
           <h1 className="pr-display text-[clamp(38px,5vw,54px)] font-medium leading-[1.1]">{hero.title}</h1>
           <p className="max-w-[520px] text-balance text-lg leading-[27px] text-black/60">{hero.subtitle}</p>

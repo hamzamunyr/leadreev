@@ -1,25 +1,59 @@
 {
   "title": "Why missed calls cost you jobs, and what to do about it",
-  "description": "When you miss a call, the customer usually calls the next business. Here are simple ways to stop losing those jobs.",
+  "description": "When you miss a call, the customer usually calls the next business. Here are simple ways to stop losing those jobs and win more work.",
   "date": "2026-10-08",
   "category": "Leads",
   "excerpt": "When a customer cannot reach you, they call the next business on the list. Here is how to stop losing those jobs.",
   "body": [
-    { "type": "p", "text": "You are on a roof. Your hands are full. The phone rings and you cannot answer it. That one missed call might have been a full roof job." },
-    { "type": "p", "text": "Most people who need a roofer, a plumber or an HVAC tech want help fast. If nobody picks up, they do not wait. They call the next business in the search results." },
-    { "type": "h2", "text": "Why this happens to busy crews" },
-    { "type": "p", "text": "Good businesses are busy. That is the problem. When you are on the job, you cannot be on the phone. The more work you do, the more calls you miss." },
-    { "type": "h2", "text": "Simple ways to catch more calls" },
-    { "type": "ul", "items": [
-      "Send an automatic text to every missed call, such as: Sorry we missed you. How can we help?",
-      "Record a clear voicemail greeting that asks for a name, a number and a short note about the job.",
-      "Put a contact form and a chat box on your website so people can reach you without calling.",
-      "Check your missed calls at least twice a day and call back the same day."
-    ] },
-    { "type": "h2", "text": "Speed matters more than polish" },
-    { "type": "p", "text": "A short, friendly text within a minute beats a perfect reply an hour later. The goal is to let the customer know you got their message and you will help." },
-    { "type": "h2", "text": "Keep track of every lead" },
-    { "type": "p", "text": "Write down every call, text and form in one place. Note who still needs a quote and who needs a follow up. Many jobs are won by the business that follows up, not the one that quotes first." },
-    { "type": "p", "text": "That is what the Lead Reev System does for you. It texts back missed calls, collects your leads in one inbox and reminds you to follow up." }
-  ]
+    {
+      "type": "p",
+      "text": "You are on a roof. Your hands are full. The phone rings and you cannot answer it. That one missed call might have been a full roof job."
+    },
+    {
+      "type": "p",
+      "text": "Most people who need a roofer, a plumber or an HVAC tech want help fast. If nobody picks up, they do not wait. They call the next business in the search results."
+    },
+    {
+      "type": "h2",
+      "text": "Why this happens to busy crews"
+    },
+    {
+      "type": "p",
+      "text": "Good businesses are busy. That is the problem. When you are on the job, you cannot be on the phone. The more work you do, the more calls you miss."
+    },
+    {
+      "type": "h2",
+      "text": "Simple ways to catch more calls"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Send an automatic text to every missed call, such as: Sorry we missed you. How can we help?",
+        "Record a clear voicemail greeting that asks for a name, a number and a short note about the job.",
+        "Put a contact form and a chat box on your website so people can reach you without calling.",
+        "Check your missed calls at least twice a day and call back the same day."
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Speed matters more than polish"
+    },
+    {
+      "type": "p",
+      "text": "A short, friendly text within a minute beats a perfect reply an hour later. The goal is to let the customer know you got their message and you will help."
+    },
+    {
+      "type": "h2",
+      "text": "Keep track of every lead"
+    },
+    {
+      "type": "p",
+      "text": "Write down every call, text and form in one place. Note who still needs a quote and who needs a follow up. Many jobs are won by the business that follows up, not the one that quotes first."
+    },
+    {
+      "type": "p",
+      "text": "That is what the Lead Reev System does for you. It texts back missed calls, collects your leads in one inbox and reminds you to follow up."
+    }
+  ],
+  "seoTitle": "Why Missed Calls Cost You Jobs | Lead Reev"
 }

@@ -28,29 +28,42 @@
     els.forEach(function (e) { io.observe(e); });
   }
 
-  // Final band: show the demo screenshots in a random order each visit. A tile never matches its
-  // neighbour in the same row, the row above, or the other end of the loop.
+  // Final band: build the screenshot tiles in rows (CSS makes the rows drift left and right), in a
+  // random order each visit. A tile never matches its neighbour, the row above, or the other end of its row.
   var gallery = document.querySelector(".band-gallery");
   if (gallery) {
-    var pool = (gallery.getAttribute("data-images") || "").split(",").filter(Boolean);
+    var pool = (gallery.getAttribute("data-images") || "").split("|").filter(Boolean);
+    var alts = (gallery.getAttribute("data-alts") || "").split("|");
+    var rowCount = parseInt(gallery.getAttribute("data-rows"), 10) || 8;
     var perRow = parseInt(gallery.getAttribute("data-tiles"), 10) || 14;
-    if (pool.length > 1) {
-      var previousRow = [];
-      gallery.querySelectorAll(".g-track").forEach(function (track) {
-        var imgs = track.querySelectorAll("img");
-        var row = [];
-        for (var i = 0; i < perRow; i++) {
-          var blocked = [row[i - 1], previousRow[i]];
-          if (i === perRow - 1) blocked.push(row[0]);
-          var options = pool.filter(function (p) { return blocked.indexOf(p) === -1; });
-          row.push(options[Math.floor(Math.random() * options.length)] || pool[0]);
-        }
-        row.forEach(function (src, i) {
-          imgs[i].setAttribute("src", src);
-          if (imgs[i + perRow]) imgs[i + perRow].setAttribute("src", src);
-        });
-        previousRow = row;
+    var previousRow = [];
+    for (var r = 0; pool.length && r < rowCount; r++) {
+      var row = [];
+      for (var i = 0; i < perRow; i++) {
+        var blocked = [row[i - 1], previousRow[i]];
+        if (i === perRow - 1) blocked.push(row[0]);
+        var options = pool.length > 1 ? pool.filter(function (p) { return blocked.indexOf(p) === -1; }) : pool;
+        row.push(options[Math.floor(Math.random() * options.length)] || pool[0]);
+      }
+      var track = document.createElement("div");
+      track.className = "g-track";
+      track.style.setProperty("--dur", 64 + (r % 3) * 8 + "s");
+      track.style.setProperty("--delay", "-" + ((r * 11) % 50) + "s");
+      row.concat(row).forEach(function (src) {
+        var img = new Image();
+        img.src = src;
+        img.alt = alts[pool.indexOf(src)] || "";
+        img.width = 360;
+        img.height = 270;
+        img.loading = "lazy";
+        img.decoding = "async";
+        track.appendChild(img);
       });
+      var rowEl = document.createElement("div");
+      rowEl.className = "g-row";
+      rowEl.appendChild(track);
+      gallery.appendChild(rowEl);
+      previousRow = row;
     }
   }
 

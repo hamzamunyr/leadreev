@@ -2,7 +2,7 @@
   "_help": "All text for the leadreev.com home page lives in this file. After editing, run: node site/build-home.mjs (from the repo root), then deploy the site. Demo cards show a View demo link only when an item has a url.",
   "meta": {
     "title": "Free Website for Local Service Businesses | Lead Reev",
-    "description": "Roofing, HVAC, plumbing and tree service businesses: we build your website free, then Lead Reev texts back missed calls, collects reviews and books jobs. $0 setup, $167 a month.",
+    "description": "We build your website free, then Lead Reev texts back missed calls, collects reviews and books jobs for local service businesses. $0 setup, $167 a month.",
     "url": "https://leadreev.com/"
   },
   "settings": {
@@ -91,19 +91,19 @@
         "trade": "Roofing",
         "name": "Example Roofing Co.",
         "url": "https://roofar.framer.website/",
-        "image": "/assets/demos/roofing.jpg"
+        "image": "/assets/demos/roofing.webp"
       },
       {
         "trade": "HVAC",
         "name": "Example Heating and Air",
         "url": "https://havac.framer.website/",
-        "image": "/assets/demos/hvac.jpg"
+        "image": "/assets/demos/hvac.webp"
       },
       {
         "trade": "Plumbing",
         "name": "Example Plumbing",
         "url": "https://hydrowell.framer.website/",
-        "image": "/assets/demos/plumbing.jpg"
+        "image": "/assets/demos/plumbing.webp"
       }
     ]
   },
@@ -364,8 +364,32 @@
   "brand": "Lead Reev",
   "_help_demo": "Demo items: url (optional) shows a View demo link; image (optional) is a screenshot under public/assets/demos/.",
   "demosPage": {
-    "title": "Demo Sites | Free Website Examples for Local Service Businesses | Lead Reev",
+    "title": "Demo Sites for Local Service Businesses | Lead Reev",
     "description": "See example websites for roofing, HVAC and plumbing businesses. We build yours free, then Lead Reev catches your leads for $167 a month.",
     "url": "https://leadreev.com/demos"
+  },
+  "notFound": {
+    "tag": "404",
+    "title": "Page not found",
+    "description": "That page does not exist. Go to the Lead Reev home page, demo sites, pricing or blog instead.",
+    "text": "That page does not exist. Try one of these instead.",
+    "links": [
+      {
+        "label": "Home",
+        "href": "/"
+      },
+      {
+        "label": "Demo Sites",
+        "href": "/demos"
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing"
+      },
+      {
+        "label": "Blog",
+        "href": "/blog"
+      }
+    ]
   }
 }

@@ -3,7 +3,7 @@
 // Run from the repo root: node site/build-home.mjs
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { blogPages, sitemapXml } from "./blog.mjs";
+import { blogPages, loadBlog, postCards, sitemapXml } from "./blog.mjs";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -116,7 +116,7 @@ const demoGrid = `
   </div>`;
 
 const renderDemosMain = () => `<main>
-<section class="wrap section page-top" id="demos">${head(c.demos).replace("<h2", "<h1").replace("</h2>", "</h1>")}${demoGrid}
+<section class="wrap section page-top" id="demos">${demoCrumbs.html}${head(c.demos).replace("<h2", "<h1").replace("</h2>", "</h1>")}${demoGrid}
 </section>${final}
 </main>`;
 
@@ -156,27 +156,16 @@ const faq = `
   </div>
 </section>`;
 
-// Background of the final band: the demo site screenshots in rows that drift left and right.
-// Each row holds its tiles twice so the loop is seamless. home.js shuffles the tiles on each visit.
-// Small copies in assets/demos/thumbs/ keep it light; the full image is used if no thumbnail exists.
+// Background of the final band: the demo screenshots in rows that drift left and right.
+// home.js builds the tiles in the browser (so the page HTML stays small), shuffles them on each
+// visit and gives every tile alt text. Small copies in assets/demos/thumbs/ keep it light.
 const thumbFor = (image) => {
   const thumb = image.replace("/demos/", "/demos/thumbs/");
   return existsSync(join(root, "public" + thumb)) ? thumb : image;
 };
-const galleryImages = c.demos.items.filter((d) => d.image).map((d) => thumbFor(d.image));
-const GALLERY_ROWS = 8;
-const GALLERY_TILES = 14; // tiles per row, before the copy
-const gallery = galleryImages.length
-  ? `<div class="band-gallery" aria-hidden="true" data-tiles="${GALLERY_TILES}" data-images="${esc(galleryImages.join(","))}">${Array.from(
-      { length: GALLERY_ROWS },
-      (_, r) => {
-        const tiles = Array.from({ length: GALLERY_TILES }, (_, i) => galleryImages[(i + r) % galleryImages.length]);
-        const imgs = [...tiles, ...tiles]
-          .map((src) => `<img src="${esc(src)}" alt="" width="360" height="270" loading="lazy" decoding="async">`)
-          .join("");
-        return `<div class="g-row"><div class="g-track" style="--dur:${64 + (r % 3) * 8}s;--delay:-${(r * 11) % 50}s">${imgs}</div></div>`;
-      },
-    ).join("")}</div>`
+const demosWithImage = c.demos.items.filter((d) => d.image);
+const gallery = demosWithImage.length
+  ? `<div class="band-gallery" aria-hidden="true" data-rows="8" data-tiles="14" data-images="${esc(demosWithImage.map((d) => thumbFor(d.image)).join("|"))}" data-alts="${esc(demosWithImage.map((d) => `${d.trade} demo website built by ${c.brand}`).join("|"))}"></div>`
   : "";
 
 const final = `
@@ -235,17 +224,20 @@ const renderPage = ({ title, description, url, main, prefix, bodyClass, extraHea
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${esc(url)}">
+${url ? `<link rel="canonical" href="${esc(url)}">` : ""}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(brand)}">
 <meta name="application-name" content="${esc(brand)}">
-<meta property="og:url" content="${esc(url)}">
+${url ? `<meta property="og:url" content="${esc(url)}">` : ""}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Inter-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/InterDisplay-500.woff2" as="font" type="font/woff2" crossorigin>
 ${analytics}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/home.css">
 ${extraHead}
@@ -260,6 +252,53 @@ ${modal}
 </body>
 </html>
 `;
+
+// Breadcrumbs: a visible trail with links, plus BreadcrumbList data for Google.
+// items: [{ name, href?, url }]. The last item is the current page and has no link.
+const crumbs = (items) => {
+  const html = `<nav class="crumbs" aria-label="Breadcrumb"><ol>${items
+    .map((it, i) => (i < items.length - 1 ? `<li><a href="${esc(it.href)}">${esc(it.name)}</a></li>` : `<li aria-current="page">${esc(it.name)}</li>`))
+    .join("")}</ol></nav>`;
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: it.url })),
+  };
+  return { html, ld: `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>` };
+};
+const demoCrumbs = crumbs([
+  { name: "Home", href: "/", url: "https://leadreev.com/" },
+  { name: c.demos.tag, url: c.demosPage.url },
+]);
+
+// FAQ data for Google, taken from the same questions shown on the page.
+const faqSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: c.faq.items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+}).replace(/</g, "\\u003c");
+
+// Latest posts on the home page, so every post is linked from more than one page.
+const blogData = loadBlog(root);
+const blogSection = `
+<section class="wrap section" id="blog">${head({ tag: blogData.index.tag, title: blogData.index.title, subtitle: blogData.index.subtitle })}
+  <div class="blog-grid">
+    ${postCards(blogData.posts, blogData.index, esc)}
+  </div>
+</section>`;
+
+const notFoundMain = `<main>
+<section class="wrap section page-top">
+  <div class="head">
+    <span class="tag sm"><i></i>${esc(c.notFound.tag)}</span>
+    <h1 class="display">${esc(c.notFound.title)}</h1>
+    <p>${esc(c.notFound.text)}</p>
+    <div class="actions">
+      ${c.notFound.links.map((l, i) => `<a class="${i === 0 ? "btn btn-dark btn-lg" : "tlink"}" href="${esc(l.href)}">${esc(l.label)}</a>`).join("\n      ")}
+    </div>
+  </div>
+</section>
+</main>`;
 
 // Tells Google the site name. The alternate names cover the other ways people write the brand.
 const siteSchema = JSON.stringify({
@@ -291,10 +330,10 @@ const pages = [
       title: c.meta.title,
       description: c.meta.description,
       url: c.meta.url,
-      main: `<main>${hero}${what}${how}${guarantee}${faq}${final}\n</main>`,
+      main: `<main>${hero}${what}${how}${blogSection}${guarantee}${faq}${final}\n</main>`,
       prefix: "",
       bodyClass: "home",
-      extraHead: `<script type="application/ld+json">${siteSchema}</script>`,
+      extraHead: `<script type="application/ld+json">${siteSchema}</script>\n<script type="application/ld+json">${faqSchema}</script>`,
     }),
   },
   {
@@ -306,12 +345,24 @@ const pages = [
       main: renderDemosMain(),
       prefix: "/",
       bodyClass: "home",
+      extraHead: demoCrumbs.ld,
     }),
   },
 ];
 
-const blog = blogPages({ root, brand: c.brand, esc, head, final, renderPage });
+const blog = blogPages({ root, brand: c.brand, esc, head, final, renderPage, crumbs });
 pages.push(...blog.pages);
+pages.push({
+  file: "public/404.html",
+  html: renderPage({
+    title: c.notFound.title + " | " + c.brand,
+    description: c.notFound.description,
+    url: "",
+    main: notFoundMain,
+    prefix: "/",
+    bodyClass: "home",
+  }),
+});
 mkdirSync(join(root, "public/blog"), { recursive: true });
 
 for (const { file, html } of pages) {
