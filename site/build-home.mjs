@@ -187,7 +187,7 @@ const renderFooter = (p) => `
       <p>${esc(c.footer.tagline)}</p>
     </div>
     ${c.footer.columns
-      .map((col) => `<div><h4>${esc(col.title)}</h4><ul>${col.links.map((l) => `<li><a href="${esc(hrefFor(l.href, p))}">${esc(l.label)}</a></li>`).join("")}</ul></div>`)
+      .map((col) => `<div><h3>${esc(col.title)}</h3><ul>${col.links.map((l) => `<li><a href="${esc(hrefFor(l.href, p))}">${esc(l.label)}</a></li>`).join("")}</ul></div>`)
       .join("\n    ")}
   </div>
   <div class="fb">© <span data-year>2026</span> ${esc(c.footer.copyright)}</div>
