@@ -1,6 +1,5 @@
 @font-face{font-family:"Inter";src:url("/assets/fonts/Inter-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("/assets/fonts/Inter-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:"Inter";src:url("/assets/fonts/Inter-600.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter";src:url("/assets/fonts/Inter-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
 @font-face{font-family:"Inter Fallback";src:local("Arial"),local("Helvetica");size-adjust:107.6%;ascent-override:90%;descent-override:22.5%;line-gap-override:0%}
 @font-face{font-family:"Inter Display";src:url("/assets/fonts/InterDisplay-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
@@ -114,7 +113,7 @@ footer{padding:64px 20px 36px}
 .ft{max-width:1152px;margin:0 auto;display:grid;gap:36px;grid-template-columns:1fr 1fr}
 .ft>div:first-child{grid-column:1/-1}
 .ft p{max-width:300px;margin-top:12px;font-size:14px;line-height:21px;color:var(--muted)}
-.ft h4{font-size:14px;font-weight:600;margin-bottom:12px}
+.ft h4{font-size:14px;font-weight:500;margin-bottom:12px}
 .ft li{margin-bottom:8px;font-size:14px;color:var(--muted)}.ft li a:hover{color:#000}
 .fb{max-width:1152px;margin:48px auto 0;padding-top:24px;border-top:1px solid rgba(0,0,0,.08);font-size:14px;color:var(--muted);text-align:center}
 @media(min-width:768px){.ft{grid-template-columns:2fr 1fr 1fr 1fr}.ft>div:first-child{grid-column:auto}}
