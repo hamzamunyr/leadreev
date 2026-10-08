@@ -1,0 +1,352 @@
+{
+  "_help": "All text for the leadreev.com home page lives in this file. After editing, run: node site/build-home.mjs (from the repo root), then deploy the site. Demo cards show a View demo link only when an item has a url.",
+  "meta": {
+    "title": "Free Website for Local Service Businesses | Lead Reev",
+    "description": "Roofing, HVAC, plumbing and tree service businesses: we build your website free, then Lead Reev texts back missed calls, collects reviews and books jobs. $0 setup, $167 a month.",
+    "url": "https://leadreev.com/"
+  },
+  "settings": {
+    "calUrl": "https://cal.com/hamzamunyr/30min",
+    "apiUrl": "https://api.leadreev.com/public/local-leads",
+    "phone": "",
+    "phoneLabel": "Call us"
+  },
+  "nav": {
+    "links": [
+      {
+        "label": "Demo Sites",
+        "href": "#demos"
+      },
+      {
+        "label": "What You Get",
+        "href": "#what-you-get"
+      },
+      {
+        "label": "Pricing",
+        "href": "#pricing"
+      },
+      {
+        "label": "FAQ",
+        "href": "#faq"
+      }
+    ],
+    "cta": "Get My Free Site"
+  },
+  "hero": {
+    "badge": "5 spots open this month",
+    "title": "We build your website free. Then it catches every lead for you.",
+    "subtitle": "Lead Reev gives local service businesses a professional website plus a system that texts back missed calls, collects reviews, and books jobs. No setup fee. Just $167 a month.",
+    "primaryCta": "Get My Free Site",
+    "secondaryCta": "See Pricing",
+    "perks": [
+      "$0 setup fee",
+      "Live in 7 days",
+      "We handle everything"
+    ],
+    "mock": {
+      "title": "Leads",
+      "pill": "3 new today",
+      "rows": [
+        {
+          "status": "Missed call",
+          "state": "Texted back"
+        },
+        {
+          "status": "Website chat",
+          "state": "New lead"
+        },
+        {
+          "status": "Quote sent",
+          "state": "Follow up"
+        }
+      ]
+    }
+  },
+  "stats": [
+    {
+      "value": "$0",
+      "label": "to get started"
+    },
+    {
+      "value": "7 days",
+      "label": "to go live"
+    },
+    {
+      "value": "24/7",
+      "label": "lead capture"
+    }
+  ],
+  "demos": {
+    "tag": "Demo Sites",
+    "title": "See the kind of site we build for you",
+    "subtitle": "Every site is made for your trade and your town.",
+    "linkLabel": "View demo",
+    "items": [
+      {
+        "trade": "Roofing",
+        "name": "Example Roofing Co.",
+        "url": ""
+      },
+      {
+        "trade": "HVAC",
+        "name": "Example Heating and Air",
+        "url": ""
+      },
+      {
+        "trade": "Plumbing",
+        "name": "Example Plumbing",
+        "url": ""
+      }
+    ]
+  },
+  "whatYouGet": {
+    "tag": "What You Get",
+    "title": "Everything you need to win more jobs",
+    "subtitle": "One simple system. We set it up and run it for you.",
+    "items": [
+      {
+        "title": "Free custom website",
+        "text": "A professional website built for your trade, at no cost to you.",
+        "icon": "globe"
+      },
+      {
+        "title": "Missed call text back",
+        "text": "If you miss a call, we text the customer right away so you do not lose the job.",
+        "icon": "phone"
+      },
+      {
+        "title": "Automatic reviews",
+        "text": "We ask happy customers for a Google review so more people find and trust you.",
+        "icon": "star"
+      },
+      {
+        "title": "One simple inbox",
+        "text": "Calls, texts and website leads all land in one place on your phone.",
+        "icon": "inbox"
+      },
+      {
+        "title": "AI chatbot",
+        "text": "Answers questions on your website day and night and collects the lead details.",
+        "icon": "chat"
+      },
+      {
+        "title": "Unlimited updates",
+        "text": "Need a change to your site? Send it to us and we take care of it.",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "how": {
+    "tag": "How It Works",
+    "title": "Live in 7 days, in three easy steps",
+    "steps": [
+      {
+        "title": "Book a quick call",
+        "text": "Pick a time that works for you. We talk about your business for 30 minutes."
+      },
+      {
+        "title": "We build everything",
+        "text": "We build your website and set up your lead system. You do not have to do anything."
+      },
+      {
+        "title": "Leads start coming in",
+        "text": "Missed calls get a text back, reviews come in, and jobs get booked."
+      }
+    ]
+  },
+  "pricing": {
+    "tag": "Pricing",
+    "title": "One simple price",
+    "subtitle": "Everything is included. No setup fee.",
+    "planName": "The Lead Reev System",
+    "price": "$167",
+    "per": "/month",
+    "setup": "$0 setup fee",
+    "cta": "Get My Free Site",
+    "visibleCount": 3,
+    "moreLabel": "See everything included",
+    "lessLabel": "Hide the full list",
+    "groups": [
+      {
+        "title": "Your Website",
+        "items": [
+          "Custom site, up to 5 pages",
+          "Hosting, domain and security",
+          "Local SEO setup",
+          "Weekly blog post",
+          "Unlimited updates"
+        ]
+      },
+      {
+        "title": "Lead Capture",
+        "items": [
+          "AI chatbot, 24/7",
+          "Missed call text back",
+          "Online booking",
+          "Instant lead alerts",
+          "Quote follow up",
+          "Lead inbox app"
+        ]
+      },
+      {
+        "title": "Reviews and Reputation",
+        "items": [
+          "Review requests",
+          "Review monitoring and replies",
+          "Google Business Profile setup",
+          "Reviews shown on your site"
+        ]
+      },
+      {
+        "title": "CRM and Automation",
+        "items": [
+          "CRM",
+          "Up to 3 custom automations",
+          "Monthly newsletter",
+          "Old customer revival campaign"
+        ]
+      },
+      {
+        "title": "Reporting and Support",
+        "items": [
+          "Monthly lead report",
+          "Done for you setup",
+          "Support reply within 24 hours"
+        ]
+      }
+    ],
+    "notes": [
+      "Includes up to 500 texts a month.",
+      "One extra job a month pays for it many times over."
+    ]
+  },
+  "guarantee": {
+    "title": "30 day money back guarantee.",
+    "text": "Price locked for life."
+  },
+  "faq": {
+    "tag": "FAQ",
+    "title": "Questions we hear a lot",
+    "items": [
+      {
+        "q": "Is the website really free?",
+        "a": "Yes. We build your website at no cost. You pay $0 to get started. You only pay $167 a month for the Lead Reev System that runs your leads."
+      },
+      {
+        "q": "What's the catch?",
+        "a": "There is no hidden fee. We build the site free because we want you on the Lead Reev System. If it does not work for you, you have 30 days to get your money back."
+      },
+      {
+        "q": "Is there a contract?",
+        "a": "No long contract. You pay month to month. Your price is locked for life, so it never goes up."
+      },
+      {
+        "q": "Do I own the website?",
+        "a": "Your business name, content and photos are yours. We host and look after the site as part of the monthly price."
+      },
+      {
+        "q": "I already have a website, can you help?",
+        "a": "Yes. We can build you a new one for free, or set up the lead system to work with the site you have now."
+      },
+      {
+        "q": "How long does it take?",
+        "a": "Most sites go live in 7 days. It starts with a quick 30 minute call."
+      }
+    ]
+  },
+  "final": {
+    "title": "Stop losing jobs to missed calls",
+    "text": "Get a free website and a system that answers for you, even when you are on a roof or under a sink.",
+    "cta": "Get My Free Site"
+  },
+  "form": {
+    "title": "Get your free site",
+    "intro": "Tell us a little about your business. Next, you will pick a time for a quick call.",
+    "fields": {
+      "name": "Your name",
+      "businessName": "Business name",
+      "trade": "Your trade",
+      "city": "City",
+      "phone": "Phone number"
+    },
+    "trades": [
+      "Roofing",
+      "HVAC",
+      "Plumbing",
+      "Tree removal",
+      "Other"
+    ],
+    "tradePlaceholder": "Choose your trade",
+    "submit": "Book My Free Call",
+    "sending": "Sending...",
+    "close": "Close",
+    "error": "Something went wrong. Please try again, or book your call straight away.",
+    "errorLink": "Book my call anyway",
+    "consent": "By submitting, you agree to receive calls and texts from Lead Reev about your request. Message and data rates may apply. Reply STOP to opt out.",
+    "consentLinks": "Read our {privacy} and {terms}.",
+    "consentPrivacy": "Privacy",
+    "consentTerms": "Service Terms"
+  },
+  "footer": {
+    "tagline": "Free websites and a lead system for local service businesses.",
+    "columns": [
+      {
+        "title": "Product",
+        "links": [
+          {
+            "label": "Demo Sites",
+            "href": "#demos"
+          },
+          {
+            "label": "What You Get",
+            "href": "#what-you-get"
+          },
+          {
+            "label": "Pricing",
+            "href": "#pricing"
+          },
+          {
+            "label": "FAQ",
+            "href": "#faq"
+          }
+        ]
+      },
+      {
+        "title": "Company",
+        "links": [
+          {
+            "label": "Contact",
+            "href": "mailto:hello@leadreev.com"
+          }
+        ]
+      },
+      {
+        "title": "Legal",
+        "links": [
+          {
+            "label": "Privacy",
+            "href": "/privacy"
+          },
+          {
+            "label": "Terms",
+            "href": "/terms"
+          },
+          {
+            "label": "Cookies",
+            "href": "/cookies"
+          },
+          {
+            "label": "Refunds",
+            "href": "/refund"
+          },
+          {
+            "label": "Service Terms",
+            "href": "/service-terms"
+          }
+        ]
+      }
+    ],
+    "copyright": "Lead Reev. All rights reserved."
+  },
+  "brand": "Lead Reev"
+}

@@ -1,4 +1,4 @@
-// Behavior for leadreev.com/local: menu, reveal, accordion, pricing dropdown, and the lead form.
+// Behavior for the leadreev.com home page: menu, reveal, accordion, pricing dropdown, and the lead form.
 (function () {
   var body = document.body;
   var calUrl = body.getAttribute("data-cal");

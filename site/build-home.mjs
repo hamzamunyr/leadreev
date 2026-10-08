@@ -1,18 +1,13 @@
-// Builds site/public/local.html from site/content/local.json.
-// Run from the repo root: node site/build-local.mjs
+// Builds the home page (site/public/index.html) from site/content/home.json.
+// Run from the repo root: node site/build-home.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
-const c = JSON.parse(readFileSync(join(root, "content/local.json"), "utf8"));
-const index = readFileSync(join(root, "public/index.html"), "utf8");
-
-// Reuse the homepage's analytics snippets (Google tag + PostHog) so both pages always match.
-const start = index.indexOf("<!-- Google tag");
-const end = index.indexOf('<link rel="preconnect"');
-if (start < 0 || end < 0) throw new Error("Could not find the analytics block in public/index.html");
-const analytics = index.slice(start, end).trim();
+const c = JSON.parse(readFileSync(join(root, "content/home.json"), "utf8"));
+// Google tag + PostHog snippets live in their own file so the page can be rebuilt from scratch.
+const analytics = readFileSync(join(root, "content/analytics.html"), "utf8").trim();
 
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -40,12 +35,11 @@ const nav = `
 <header>
   <nav class="nav wide" id="nav">
     <div class="nav-row">
-      <a class="brand" href="/"><span class="mark"><span></span></span><b>Leadreev</b></a>
+      <a class="brand" href="/"><span class="mark"><span></span></span><b>${esc(c.brand)}</b></a>
       <div class="links">
         ${c.nav.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join("\n        ")}
       </div>
       <div class="nav-cta">
-        <a class="signin" href="/login">${esc(c.nav.signIn)}</a>
         ${ctaBtn(c.nav.cta, "btn-dark")}
       </div>
       <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false">
@@ -55,7 +49,6 @@ const nav = `
     </div>
     <div class="mlinks">
       ${c.nav.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join("\n      ")}
-      <a href="/login">${esc(c.nav.signIn)}</a>
     </div>
   </nav>
 </header>`;
@@ -68,7 +61,7 @@ const hero = `
     <p class="lede">${esc(c.hero.subtitle)}</p>
     <div class="actions">
       ${ctaBtn(c.hero.primaryCta)}
-      <a class="tlink" href="#pricing">${esc(c.hero.secondaryCta)} ${svg(icons.arrow, 16, 1.5)}</a>
+      <a class="tlink" href="#pricing">${esc(c.hero.secondaryCta)}</a>
     </div>
     <ul class="feats">
       ${c.hero.perks.map((p) => `<li>${svg(icons.check, 16, 2)}${esc(p)}</li>`).join("\n      ")}
@@ -109,11 +102,7 @@ const demos = `
         <div class="shot-body"><div class="sb-h"></div><div class="sb-p"></div><div class="sb-p s"></div><div class="sb-btn"></div></div>
       </div>
       <div class="demo-meta"><div><b>${esc(d.trade)}</b><span>${esc(d.name)}</span></div>
-        ${
-          d.url
-            ? `<a class="tlink" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(c.demos.linkLabel)} ${svg(icons.arrow, 16, 1.5)}</a>`
-            : `<button type="button" class="tlink" data-open-form>${esc(c.demos.linkLabel)} ${svg(icons.arrow, 16, 1.5)}</button>`
-        }
+        ${d.url ? `<a class="tlink" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(c.demos.linkLabel)}</a>` : ""}
       </div>
     </article>`,
       )
@@ -204,7 +193,7 @@ const footer = `
 <footer>
   <div class="ft">
     <div>
-      <a class="brand" href="/"><span class="mark"><span></span></span><b>Leadreev</b></a>
+      <a class="brand" href="/"><span class="mark"><span></span></span><b>${esc(c.brand)}</b></a>
       <p>${esc(c.footer.tagline)}</p>
     </div>
     ${c.footer.columns
@@ -226,6 +215,8 @@ const modal = `
     <label>${esc(f.fields.trade)}<select name="trade" required><option value="" disabled selected>${esc(f.tradePlaceholder)}</option>${f.trades.map((t) => `<option>${esc(t)}</option>`).join("")}</select></label>
     <label>${esc(f.fields.city)}<input name="city" autocomplete="address-level2" required maxlength="80"></label>
     <label>${esc(f.fields.phone)}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30"></label>
+    <p class="dlg-consent">${esc(f.consent)}</p>
+    <p class="dlg-consent">${esc(f.consentLinks).replace("{privacy}", `<a href="/privacy" target="_blank" rel="noopener">${esc(f.consentPrivacy)}</a>`).replace("{terms}", `<a href="/service-terms" target="_blank" rel="noopener">${esc(f.consentTerms)}</a>`)}</p>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="dlg-err" id="lead-err" role="alert" hidden>${esc(f.error)} <a href="${esc(c.settings.calUrl)}">${esc(f.errorLink)}</a></p>
     <button class="btn btn-dark btn-lg" type="submit" id="lead-submit" data-label="${esc(f.submit)}" data-sending="${esc(f.sending)}">${esc(f.submit)}</button>
@@ -245,29 +236,37 @@ const page = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(c.meta.title)}</title>
 <meta name="description" content="${esc(c.meta.description)}">
-<link rel="canonical" href="https://leadreev.com/local">
+<link rel="canonical" href="${esc(c.meta.url)}">
 <meta property="og:title" content="${esc(c.meta.title)}">
 <meta property="og:description" content="${esc(c.meta.description)}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://leadreev.com/local">
+<meta property="og:url" content="${esc(c.meta.url)}">
 ${analytics}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/local.css">
+<link rel="stylesheet" href="/assets/home.css">
 </head>
-<body class="local" data-cal="${esc(c.settings.calUrl)}" data-api="${esc(c.settings.apiUrl)}">
+<body class="home" data-cal="${esc(c.settings.calUrl)}" data-api="${esc(c.settings.apiUrl)}">
 ${nav}
 <main>${hero}${demos}${what}${how}${pricing}${guarantee}${faq}${final}
 </main>
 ${footer}
 ${sticky}
 ${modal}
-<script src="/assets/local.js" defer></script>
+<script src="/assets/home.js" defer></script>
 </body>
 </html>
 `;
 
-writeFileSync(join(root, "public/local.html"), page);
-console.log("Wrote site/public/local.html (" + page.length + " bytes)");
+// Guard: the home page must not contain em dashes, arrows, or the old brand spelling in visible text.
+const pageText = page
+  .replace(/<script[\s\S]*?<\/script>/g, "")
+  .replace(/<style[\s\S]*?<\/style>/g, "")
+  .replace(/<[^>]+>/g, " ");
+const bad = pageText.match(/[—–→←]|Leadreev/);
+if (bad) throw new Error("Disallowed text on the home page: " + bad[0]);
+
+writeFileSync(join(root, "public/index.html"), page);
+console.log("Wrote site/public/index.html (" + page.length + " bytes)");

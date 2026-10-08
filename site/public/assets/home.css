@@ -1,9 +1,9 @@
-/* Extra styles for leadreev.com/local. Base design lives in site.css. */
+/* Extra styles for the leadreev.com home page. Base design lives in site.css. */
 .nav.wide{max-width:900px}
-.local .hero{padding-top:128px}
-.local .stage{aspect-ratio:auto;padding:48px 20px}
-@media(min-width:768px){.local .stage{aspect-ratio:1152/520}.local .hero{padding-top:151px}}
-.local .stats{margin-top:96px}
+.home .hero{padding-top:128px}
+.home .stage{aspect-ratio:auto;padding:48px 20px}
+@media(min-width:768px){.home .stage{aspect-ratio:1152/520}.home .hero{padding-top:151px}}
+.home .stats{margin-top:96px}
 button.btn,button.tlink,button.expand,button.q,button.burger{font-family:inherit}
 button.tlink{background:none;border:0;color:inherit;cursor:pointer;padding:0}
 button.btn{border:0;cursor:pointer}
@@ -31,7 +31,7 @@ button.btn{border:0;cursor:pointer}
 
 /* what you get */
 .gi{width:48px;height:48px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:#000}
-.local .gcard{min-height:0;gap:36px}
+.home .gcard{min-height:0;gap:36px}
 
 /* steps */
 .steps{margin-top:62px;display:grid;gap:20px}
@@ -86,8 +86,8 @@ button.btn{border:0;cursor:pointer}
 .sticky-bar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(248,248,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(0,0,0,.06)}
 .sticky-bar .btn{flex:1;height:48px}
 .sticky-bar .btn-light{border:1px solid rgba(0,0,0,.12)}
-.local footer{padding-bottom:110px}
-@media(min-width:768px){.sticky-bar{display:none}.local footer{padding-bottom:36px}}
+.home footer{padding-bottom:110px}
+@media(min-width:768px){.sticky-bar{display:none}.home footer{padding-bottom:36px}}
 
 /* lead form dialog */
 dialog{border:0;border-radius:20px;padding:0;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;background:#fff;color:#000;box-shadow:0 30px 80px rgba(0,0,0,.25)}
@@ -105,3 +105,7 @@ dialog input[aria-invalid=true],dialog select[aria-invalid=true]{border-color:#d
 .dlg-err a{text-decoration:underline}
 dialog .btn{width:100%;margin-top:4px}
 dialog .btn[disabled]{opacity:.6;cursor:wait}
+
+/* lead form consent text */
+.dlg-consent{font-size:12px;line-height:18px;color:var(--muted);margin-top:-4px}
+.dlg-consent a{text-decoration:underline;color:inherit}
