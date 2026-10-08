@@ -91,8 +91,9 @@ h1{font-size:clamp(38px,5vw,54px);line-height:1.1;letter-spacing:-.03em}
 
 .cta{margin-top:112px}
 .band{position:relative;max-width:1200px;margin:0 auto;min-height:471px;border-radius:20px;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
-.band::before{content:"";position:absolute;inset:-40%;background:repeating-linear-gradient(-30deg,rgba(255,255,255,.07) 0 150px,transparent 150px 164px),radial-gradient(60% 60% at 30% 30%,#3d4a14,transparent),radial-gradient(60% 60% at 75% 70%,#14275c,transparent);transform:skewX(-20deg)}
-.band::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.band::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.band-gallery{position:absolute;left:50%;top:50%;width:2200px;transform:translate(-50%,-50%) rotate(-30deg) skewX(-20deg);display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:12px}
+.band-gallery img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:top;border-radius:12px;background:#222}
 .band-in{position:relative;z-index:1;max-width:600px;padding:64px 24px;display:flex;flex-direction:column;align-items:center;gap:20px}
 .band h2{font-size:clamp(36px,4vw,48px);line-height:1.2}
 .band p{font-size:18px;line-height:24px}

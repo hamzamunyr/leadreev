@@ -155,9 +155,21 @@ const faq = `
   </div>
 </section>`;
 
+// Background of the final band: the demo site screenshots, tiled. home.js shuffles them on each visit.
+const galleryImages = c.demos.items.filter((d) => d.image).map((d) => d.image);
+const GALLERY_COLS = 10;
+const GALLERY_TILES = 60;
+const gallery = galleryImages.length
+  ? `<div class="band-gallery" aria-hidden="true" data-cols="${GALLERY_COLS}" data-images="${esc(galleryImages.join(","))}">${Array.from(
+      { length: GALLERY_TILES },
+      (_, i) =>
+        `<img src="${esc(galleryImages[(i * 2 + Math.floor(i / GALLERY_COLS)) % galleryImages.length])}" alt="" width="1280" height="960" loading="lazy" decoding="async">`,
+    ).join("")}</div>`
+  : "";
+
 const final = `
 <section class="cta cta-wrap">
-  <div class="band rv"><div class="band-in">
+  <div class="band rv">${gallery}<div class="band-in">
     <h2 class="display">${esc(c.final.title)}</h2>
     <p>${esc(c.final.text)}</p>
     ${ctaBtn(c.final.cta, "btn-light btn-lg")}

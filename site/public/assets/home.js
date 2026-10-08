@@ -28,6 +28,24 @@
     els.forEach(function (e) { io.observe(e); });
   }
 
+  // Final band: show the demo screenshots in a random order each visit, never the same one side by side.
+  var gallery = document.querySelector(".band-gallery");
+  if (gallery) {
+    var pool = (gallery.getAttribute("data-images") || "").split(",").filter(Boolean);
+    var cols = parseInt(gallery.getAttribute("data-cols"), 10) || 8;
+    var tiles = gallery.querySelectorAll("img");
+    if (pool.length > 1) {
+      var picked = [];
+      tiles.forEach(function (img, i) {
+        var blocked = [picked[i - 1], picked[i - cols]];
+        var options = pool.filter(function (p) { return blocked.indexOf(p) === -1; });
+        var choice = options[Math.floor(Math.random() * options.length)] || pool[0];
+        picked.push(choice);
+        img.setAttribute("src", choice);
+      });
+    }
+  }
+
   // FAQ accordion
   document.querySelectorAll(".q").forEach(function (q) {
     q.addEventListener("click", function () {
