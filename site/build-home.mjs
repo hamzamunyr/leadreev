@@ -1,6 +1,7 @@
 // Builds the home page, the demo sites page, the blog (index + posts), the sitemap and llms.txt.
 // Text lives in site/content/home.json, blog.json and blog/*.json.
 // Run from the repo root: node site/build-home.mjs
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { blogPages, loadBlog, postCards, sitemapXml } from "./blog.mjs";
@@ -11,6 +12,8 @@ const c = JSON.parse(readFileSync(join(root, "content/home.json"), "utf8"));
 // Google tag + PostHog snippets live in their own file so the page can be rebuilt from scratch.
 // CSS is inlined into every page: no render-blocking request, which matters most on slow mobile.
 const css = ["site.css", "home.css"].map((f) => readFileSync(join(root, "public/assets", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim()).join("");
+// Scripts are cached for a year; the hash in the URL changes whenever the file does.
+const ver = (f) => createHash("md5").update(readFileSync(join(root, "public/assets", f))).digest("hex").slice(0, 8);
 const analytics = readFileSync(join(root, "content/analytics.html"), "utf8").trim();
 
 const esc = (s) =>
@@ -253,8 +256,8 @@ ${main}
 ${renderFooter(prefix)}
 ${sticky}
 ${modal}
-<script src="/assets/home.js" defer></script>
-<script src="/assets/consent.js" defer></script>
+<script src="/assets/home.js?v=${ver("home.js")}" defer></script>
+<script src="/assets/consent.js?v=${ver("consent.js")}" defer></script>
 </body>
 </html>
 `;
