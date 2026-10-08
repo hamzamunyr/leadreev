@@ -98,7 +98,8 @@
       {
         "trade": "Plumbing",
         "name": "Example Plumbing",
-        "url": ""
+        "url": "https://hydrowell.framer.website/",
+        "image": "/assets/demos/plumbing.jpg"
       }
     ]
   },
