@@ -1,7 +1,7 @@
 // Builds the home page (site/public/index.html) and the demo sites page (site/public/demos.html)
 // from site/content/home.json.
 // Run from the repo root: node site/build-home.mjs
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -155,15 +155,26 @@ const faq = `
   </div>
 </section>`;
 
-// Background of the final band: the demo site screenshots, tiled. home.js shuffles them on each visit.
-const galleryImages = c.demos.items.filter((d) => d.image).map((d) => d.image);
-const GALLERY_COLS = 10;
-const GALLERY_TILES = 60;
+// Background of the final band: the demo site screenshots in rows that drift left and right.
+// Each row holds its tiles twice so the loop is seamless. home.js shuffles the tiles on each visit.
+// Small copies in assets/demos/thumbs/ keep it light; the full image is used if no thumbnail exists.
+const thumbFor = (image) => {
+  const thumb = image.replace("/demos/", "/demos/thumbs/");
+  return existsSync(join(root, "public" + thumb)) ? thumb : image;
+};
+const galleryImages = c.demos.items.filter((d) => d.image).map((d) => thumbFor(d.image));
+const GALLERY_ROWS = 8;
+const GALLERY_TILES = 14; // tiles per row, before the copy
 const gallery = galleryImages.length
-  ? `<div class="band-gallery" aria-hidden="true" data-cols="${GALLERY_COLS}" data-images="${esc(galleryImages.join(","))}">${Array.from(
-      { length: GALLERY_TILES },
-      (_, i) =>
-        `<img src="${esc(galleryImages[(i * 2 + Math.floor(i / GALLERY_COLS)) % galleryImages.length])}" alt="" width="1280" height="960" loading="lazy" decoding="async">`,
+  ? `<div class="band-gallery" aria-hidden="true" data-tiles="${GALLERY_TILES}" data-images="${esc(galleryImages.join(","))}">${Array.from(
+      { length: GALLERY_ROWS },
+      (_, r) => {
+        const tiles = Array.from({ length: GALLERY_TILES }, (_, i) => galleryImages[(i + r) % galleryImages.length]);
+        const imgs = [...tiles, ...tiles]
+          .map((src) => `<img src="${esc(src)}" alt="" width="360" height="270" loading="lazy" decoding="async">`)
+          .join("");
+        return `<div class="g-row"><div class="g-track" style="--dur:${64 + (r % 3) * 8}s;--delay:-${(r * 11) % 50}s">${imgs}</div></div>`;
+      },
     ).join("")}</div>`
   : "";
 

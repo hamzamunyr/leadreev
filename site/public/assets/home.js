@@ -28,20 +28,28 @@
     els.forEach(function (e) { io.observe(e); });
   }
 
-  // Final band: show the demo screenshots in a random order each visit, never the same one side by side.
+  // Final band: show the demo screenshots in a random order each visit. A tile never matches its
+  // neighbour in the same row, the row above, or the other end of the loop.
   var gallery = document.querySelector(".band-gallery");
   if (gallery) {
     var pool = (gallery.getAttribute("data-images") || "").split(",").filter(Boolean);
-    var cols = parseInt(gallery.getAttribute("data-cols"), 10) || 8;
-    var tiles = gallery.querySelectorAll("img");
+    var perRow = parseInt(gallery.getAttribute("data-tiles"), 10) || 14;
     if (pool.length > 1) {
-      var picked = [];
-      tiles.forEach(function (img, i) {
-        var blocked = [picked[i - 1], picked[i - cols]];
-        var options = pool.filter(function (p) { return blocked.indexOf(p) === -1; });
-        var choice = options[Math.floor(Math.random() * options.length)] || pool[0];
-        picked.push(choice);
-        img.setAttribute("src", choice);
+      var previousRow = [];
+      gallery.querySelectorAll(".g-track").forEach(function (track) {
+        var imgs = track.querySelectorAll("img");
+        var row = [];
+        for (var i = 0; i < perRow; i++) {
+          var blocked = [row[i - 1], previousRow[i]];
+          if (i === perRow - 1) blocked.push(row[0]);
+          var options = pool.filter(function (p) { return blocked.indexOf(p) === -1; });
+          row.push(options[Math.floor(Math.random() * options.length)] || pool[0]);
+        }
+        row.forEach(function (src, i) {
+          imgs[i].setAttribute("src", src);
+          if (imgs[i + perRow]) imgs[i + perRow].setAttribute("src", src);
+        });
+        previousRow = row;
       });
     }
   }
