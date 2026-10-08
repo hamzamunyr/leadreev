@@ -96,10 +96,14 @@ const demos = `
     ${c.demos.items
       .map(
         (d, i) => `<article class="demo rv">
-      <div class="shot ${demoTones[i % 3]}" role="img" aria-label="Placeholder screenshot of a ${esc(d.trade)} website">
+      ${
+        d.image
+          ? `<div class="shot has-img"><div class="browser"><i></i><i></i><i></i></div><img src="${esc(d.image)}" alt="Screenshot of the ${esc(d.trade)} demo website" width="1280" height="960" loading="lazy" decoding="async"></div>`
+          : `<div class="shot ${demoTones[i % 3]}" role="img" aria-label="Placeholder screenshot of a ${esc(d.trade)} website">
         <div class="browser"><i></i><i></i><i></i></div>
         <div class="shot-body"><div class="sb-h"></div><div class="sb-p"></div><div class="sb-p s"></div><div class="sb-btn"></div></div>
-      </div>
+      </div>`
+      }
       <div class="demo-meta"><div><b>${esc(d.trade)}</b><span>${esc(d.name)}</span></div>
         ${d.url ? `<a class="tlink" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(c.demos.linkLabel)}</a>` : ""}
       </div>

@@ -86,7 +86,8 @@
       {
         "trade": "Roofing",
         "name": "Example Roofing Co.",
-        "url": "https://roofar.framer.website/"
+        "url": "https://roofar.framer.website/",
+        "image": "/assets/demos/roofing.jpg"
       },
       {
         "trade": "HVAC",
@@ -350,5 +351,6 @@
     ],
     "copyright": "Lead Reev. All rights reserved."
   },
-  "brand": "Lead Reev"
+  "brand": "Lead Reev",
+  "_help_demo": "Demo items: url (optional) shows a View demo link; image (optional) is a screenshot under public/assets/demos/."
 }
