@@ -134,6 +134,18 @@
         "name": "Example Modern Dentistry",
         "url": "https://dentalio.framer.website/",
         "image": "/assets/demos/dentalio.webp"
+      },
+      {
+        "trade": "Plumbing",
+        "name": "Example Plumbing Services",
+        "url": "https://plumbix.framer.ai/",
+        "image": "/assets/demos/plumbix.webp"
+      },
+      {
+        "trade": "Plumbing",
+        "name": "Example Home Plumbing",
+        "url": "https://plumbzo.framer.website/",
+        "image": "/assets/demos/plumbzo.webp"
       }
     ]
   },
