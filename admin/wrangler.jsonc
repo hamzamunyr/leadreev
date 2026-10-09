@@ -1,0 +1,21 @@
+{
+  "name": "leadreev-admin",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-01-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "admin.leadreev.com", "custom_domain": true }],
+  "vars": { "ADMIN_EMAILS": "hamzamunyr@gmail.com" },
+  "d1_databases": [
+    {
+      "binding": "ADMIN_DB",
+      "database_name": "leadreev-admin-db",
+      "database_id": "7cbdb544-c396-44cd-a92c-1e48b7f5d3e9",
+      "migrations_dir": "migrations"
+    },
+    {
+      "binding": "MAIN_DB",
+      "database_name": "leadreev-db",
+      "database_id": "9b5566f3-4905-460c-829b-61cc30eb4fb2"
+    }
+  ]
+}

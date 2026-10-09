@@ -1,0 +1,249 @@
+// admin.leadreev.com: a separate Worker from the app and the API. Only emails in ADMIN_EMAILS can sign in,
+// with a one-time code sent by email. Sign-in state lives in ADMIN_DB; business data is read from MAIN_DB.
+import { page } from "./ui.js";
+
+const CODE_TTL = 10 * 60 * 1000;
+const SESSION_TTL = 8 * 60 * 60 * 1000;
+const COOKIE = "__Host-lr_admin";
+const HOUR = 60 * 60 * 1000;
+
+const enc = new TextEncoder();
+const sha256 = async (s) =>
+  [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+const same = (a, b) => {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+};
+const randomHex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
+const sixDigits = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+
+const baseHeaders = {
+  "Cache-Control": "no-store",
+  "X-Robots-Tag": "noindex, nofollow",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "no-referrer",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+  "Cross-Origin-Opener-Policy": "same-origin",
+};
+const json = (data, status = 200, extra = {}) =>
+  new Response(JSON.stringify(data), { status, headers: { ...baseHeaders, "Content-Type": "application/json", ...extra } });
+
+const ipOf = (req) => req.headers.get("CF-Connecting-IP") || "unknown";
+const adminList = (env) => (env.ADMIN_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+const cleanEmail = (v) => (typeof v === "string" ? v.trim().toLowerCase().slice(0, 200) : "");
+
+const log = (env, email, ip, event) =>
+  env.ADMIN_DB.prepare("INSERT INTO admin_login_log (email, ip, event, created_at) VALUES (?, ?, ?, ?)").bind(email || null, ip, event, Date.now()).run();
+
+const countRecent = async (env, column, value, event) =>
+  (
+    await env.ADMIN_DB.prepare(`SELECT COUNT(*) AS c FROM admin_login_log WHERE ${column} = ? AND event = ? AND created_at > ?`)
+      .bind(value, event, Date.now() - HOUR)
+      .first()
+  ).c;
+
+async function sendCode(env, to, code) {
+  if (!env.RESEND_API_KEY) return false;
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: "Lead Reev <notifications@mail.leadreev.com>",
+      to,
+      subject: `Your Lead Reev admin code: ${code}`,
+      html: `<p>Your admin sign-in code is:</p><p style="font-size:28px;font-weight:600;letter-spacing:4px">${code}</p><p>It expires in 10 minutes. If you did not ask for it, ignore this email.</p>`,
+    }),
+  });
+  return res.ok;
+}
+
+async function requestCode(req, env) {
+  const ip = ipOf(req);
+  const body = await req.json().catch(() => ({}));
+  const email = cleanEmail(body.email);
+  if (!email.includes("@")) return json({ error: "Enter a valid email." }, 400);
+  if ((await countRecent(env, "ip", ip, "code_requested")) >= 10) return json({ error: "Too many tries. Wait an hour." }, 429);
+  await log(env, email, ip, "code_requested");
+  // Same answer for allowed and not allowed emails, so nobody can learn who is an admin.
+  const reply = json({ ok: true });
+  if (!adminList(env).includes(email)) {
+    await log(env, email, ip, "blocked_email");
+    return reply;
+  }
+  if ((await countRecent(env, "email", email, "code_sent")) >= 5) return reply;
+  const code = sixDigits();
+  const now = Date.now();
+  await env.ADMIN_DB.prepare(
+    "INSERT INTO admin_codes (email, code_hash, attempts, expires_at, created_at) VALUES (?, ?, 0, ?, ?) ON CONFLICT(email) DO UPDATE SET code_hash = excluded.code_hash, attempts = 0, expires_at = excluded.expires_at, created_at = excluded.created_at",
+  )
+    .bind(email, await sha256(`${env.SESSION_SECRET}:${email}:${code}`), now + CODE_TTL, now)
+    .run();
+  if (await sendCode(env, email, code)) await log(env, email, ip, "code_sent");
+  return reply;
+}
+
+async function verifyCode(req, env) {
+  const ip = ipOf(req);
+  const body = await req.json().catch(() => ({}));
+  const email = cleanEmail(body.email);
+  const code = typeof body.code === "string" ? body.code.replace(/\s/g, "") : "";
+  const bad = () => json({ error: "That code is wrong or expired." }, 401);
+  if (!/^\d{6}$/.test(code) || !adminList(env).includes(email)) {
+    await log(env, email, ip, "bad_code");
+    return bad();
+  }
+  if ((await countRecent(env, "ip", ip, "bad_code")) >= 20) return json({ error: "Too many tries. Wait an hour." }, 429);
+  const row = await env.ADMIN_DB.prepare("SELECT code_hash, attempts, expires_at FROM admin_codes WHERE email = ?").bind(email).first();
+  if (!row || row.expires_at < Date.now() || row.attempts >= 5) {
+    await log(env, email, ip, "bad_code");
+    return bad();
+  }
+  const ok = same(row.code_hash, await sha256(`${env.SESSION_SECRET}:${email}:${code}`));
+  if (!ok) {
+    await env.ADMIN_DB.prepare("UPDATE admin_codes SET attempts = attempts + 1 WHERE email = ?").bind(email).run();
+    await log(env, email, ip, "bad_code");
+    return bad();
+  }
+  await env.ADMIN_DB.prepare("DELETE FROM admin_codes WHERE email = ?").bind(email).run(); // one use only
+  const token = randomHex(32);
+  const now = Date.now();
+  await env.ADMIN_DB.prepare("INSERT INTO admin_sessions (token_hash, email, ip, expires_at, created_at) VALUES (?, ?, ?, ?, ?)")
+    .bind(await sha256(token), email, ip, now + SESSION_TTL, now)
+    .run();
+  await env.ADMIN_DB.prepare("DELETE FROM admin_sessions WHERE expires_at < ?").bind(now).run();
+  await log(env, email, ip, "signed_in");
+  return json({ ok: true }, 200, { "Set-Cookie": `${COOKIE}=${token}; Max-Age=${SESSION_TTL / 1000}; Path=/; Secure; HttpOnly; SameSite=Strict` });
+}
+
+async function sessionOf(req, env) {
+  const m = (req.headers.get("Cookie") || "").match(new RegExp(`(?:^|; )${COOKIE}=([a-f0-9]{64})`));
+  if (!m) return null;
+  const row = await env.ADMIN_DB.prepare("SELECT email, expires_at FROM admin_sessions WHERE token_hash = ?").bind(await sha256(m[1])).first();
+  if (!row || row.expires_at < Date.now() || !adminList(env).includes(row.email)) return null;
+  return { email: row.email, tokenHash: await sha256(m[1]) };
+}
+
+const num = async (env, sql, ...args) => {
+  try {
+    const r = await env.MAIN_DB.prepare(sql).bind(...args).first();
+    return r ? r.c : 0;
+  } catch {
+    return null; // table missing: show a dash instead of failing the whole page
+  }
+};
+
+async function overview(env) {
+  const day = 24 * HOUR;
+  const now = Date.now();
+  const plans = await env.MAIN_DB.prepare("SELECT plan, COUNT(*) AS c FROM subscriptions GROUP BY plan").all().catch(() => ({ results: [] }));
+  const recent = await env.MAIN_DB.prepare("SELECT id, name, business_name, trade, city, phone, created_at FROM local_leads ORDER BY created_at DESC LIMIT 5")
+    .all()
+    .catch(() => ({ results: [] }));
+  return {
+    leads: await num(env, "SELECT COUNT(*) AS c FROM local_leads"),
+    leadsToday: await num(env, "SELECT COUNT(*) AS c FROM local_leads WHERE created_at > ?", now - day),
+    leads7: await num(env, "SELECT COUNT(*) AS c FROM local_leads WHERE created_at > ?", now - 7 * day),
+    users: await num(env, "SELECT COUNT(*) AS c FROM users"),
+    users7: await num(env, "SELECT COUNT(*) AS c FROM users WHERE created_at > ?", now - 7 * day),
+    organizations: await num(env, "SELECT COUNT(*) AS c FROM organizations"),
+    websites: await num(env, "SELECT COUNT(*) AS c FROM websites"),
+    contacts: await num(env, "SELECT COUNT(*) AS c FROM contacts"),
+    bookings: await num(env, "SELECT COUNT(*) AS c FROM bookings"),
+    plans: plans.results,
+    recentLeads: recent.results,
+  };
+}
+
+const like = (q) => `%${q.replace(/[%_\\]/g, (c) => "\\" + c)}%`;
+
+async function leads(env, url) {
+  const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
+  const where = q ? "WHERE name LIKE ?1 ESCAPE '\\' OR business_name LIKE ?1 ESCAPE '\\' OR trade LIKE ?1 ESCAPE '\\' OR city LIKE ?1 ESCAPE '\\' OR phone LIKE ?1 ESCAPE '\\'" : "";
+  const args = q ? [like(q)] : [];
+  const rows = await env.MAIN_DB.prepare(`SELECT id, name, business_name, trade, city, phone, source, created_at FROM local_leads ${where} ORDER BY created_at DESC LIMIT 500`)
+    .bind(...args)
+    .all();
+  return rows.results;
+}
+
+const csvCell = (v) => {
+  let s = String(v ?? "");
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // stop spreadsheet formula injection from form text
+  return `"${s.replace(/"/g, '""')}"`;
+};
+
+async function users(env, url) {
+  const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
+  const where = q ? "WHERE u.email LIKE ?1 ESCAPE '\\' OR o.name LIKE ?1 ESCAPE '\\'" : "";
+  const args = q ? [like(q)] : [];
+  const rows = await env.MAIN_DB.prepare(
+    `SELECT u.id, u.email, u.role, u.email_verified, u.created_at, o.name AS organization, s.plan, s.status
+     FROM users u LEFT JOIN organizations o ON o.id = u.organization_id LEFT JOIN subscriptions s ON s.organization_id = u.organization_id
+     ${where} ORDER BY u.created_at DESC LIMIT 500`,
+  )
+    .bind(...args)
+    .all();
+  return rows.results;
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const path = url.pathname;
+
+    if (req.method === "GET" && path === "/") {
+      const nonce = randomHex(16);
+      return new Response(page(nonce), {
+        headers: {
+          ...baseHeaders,
+          "Content-Type": "text/html; charset=utf-8",
+          "Content-Security-Policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+        },
+      });
+    }
+    if (path === "/favicon.ico") return new Response(null, { status: 204, headers: baseHeaders });
+    if (!path.startsWith("/api/")) return new Response("Not found", { status: 404, headers: baseHeaders });
+
+    // Writes must come from this site itself.
+    if (req.method !== "GET" && req.headers.get("Origin") !== url.origin) return json({ error: "Bad origin." }, 403);
+
+    if (path === "/api/request-code" && req.method === "POST") return requestCode(req, env);
+    if (path === "/api/verify-code" && req.method === "POST") return verifyCode(req, env);
+
+    const session = await sessionOf(req, env);
+    if (!session) return json({ error: "Not signed in." }, 401);
+
+    if (path === "/api/me") return json({ email: session.email });
+    if (path === "/api/logout" && req.method === "POST") {
+      await env.ADMIN_DB.prepare("DELETE FROM admin_sessions WHERE token_hash = ?").bind(session.tokenHash).run();
+      await log(env, session.email, ipOf(req), "signed_out");
+      return json({ ok: true }, 200, { "Set-Cookie": `${COOKIE}=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Strict` });
+    }
+    if (path === "/api/overview") return json(await overview(env));
+    if (path === "/api/leads") return json(await leads(env, url));
+    if (path === "/api/leads.csv") {
+      const rows = await leads(env, url);
+      const head = ["Name", "Business", "Trade", "City", "Phone", "Source", "Date"];
+      const lines = [head.map(csvCell).join(",")].concat(
+        rows.map((r) => [r.name, r.business_name, r.trade, r.city, r.phone, r.source, new Date(r.created_at).toISOString()].map(csvCell).join(",")),
+      );
+      return new Response(lines.join("\r\n"), {
+        headers: { ...baseHeaders, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="lead-reev-leads.csv"' },
+      });
+    }
+    const del = path.match(/^\/api\/leads\/([0-9a-f-]{36})$/);
+    if (del && req.method === "DELETE") {
+      await env.MAIN_DB.prepare("DELETE FROM local_leads WHERE id = ?").bind(del[1]).run();
+      return json({ ok: true });
+    }
+    if (path === "/api/users") return json(await users(env, url));
+    if (path === "/api/logins") {
+      const rows = await env.ADMIN_DB.prepare("SELECT email, ip, event, created_at FROM admin_login_log ORDER BY id DESC LIMIT 200").all();
+      return json(rows.results);
+    }
+    return json({ error: "Not found." }, 404);
+  },
+};

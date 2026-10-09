@@ -1,0 +1,23 @@
+// Local preview of the admin UI with fake data: node admin/test/serve.mjs  (prints the sign-in code in the terminal)
+import { createServer } from "node:http";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
+import worker from "../src/worker.js";
+const d1 = (db) => ({ prepare: (sql) => { const m = (a) => ({ first: async () => db.prepare(sql).get(...a) ?? null, all: async () => ({ results: db.prepare(sql).all(...a) }), run: async () => db.prepare(sql).run(...a) }); return { ...m([]), bind: (...a) => m(a) }; } });
+const a = new DatabaseSync(":memory:"); a.exec(readFileSync(new URL("../migrations/0001_init.sql", import.meta.url), "utf8"));
+const m = new DatabaseSync(":memory:");
+m.exec(`CREATE TABLE organizations (id TEXT, name TEXT, created_at INTEGER);CREATE TABLE users (id TEXT, organization_id TEXT, email TEXT, role TEXT, email_verified INTEGER, created_at INTEGER);CREATE TABLE subscriptions (id TEXT, organization_id TEXT, plan TEXT, status TEXT);CREATE TABLE local_leads (id TEXT, name TEXT, business_name TEXT, trade TEXT, city TEXT, phone TEXT, source TEXT, ip TEXT, created_at INTEGER);
+INSERT INTO organizations VALUES ('o1','Acme Co',1);INSERT INTO users VALUES ('u1','o1','owner@acme.com','owner',1,${Date.now()});INSERT INTO subscriptions VALUES ('s1','o1','pro','active');
+INSERT INTO local_leads VALUES ('11111111-1111-1111-1111-111111111111','<img src=x onerror=alert(1)>','Bob Roofing','Roofing','Austin','555 0101',null,'1.1.1.1',${Date.now()}),('22222222-2222-2222-2222-222222222222','Sam','Cool HVAC','HVAC','Dallas','555 0102',null,'1.1.1.1',${Date.now() - 86400000});`);
+const env = { ADMIN_DB: d1(a), MAIN_DB: d1(m), ADMIN_EMAILS: "hamzamunyr@gmail.com", SESSION_SECRET: "x", RESEND_API_KEY: "k" };
+globalThis.fetch = async (u, i) => { console.log("CODE", JSON.parse(i.body).html.match(/>(\d{6})</)[1]); return new Response("{}"); };
+createServer(async (req, res) => {
+  const chunks = []; for await (const c of req) chunks.push(c);
+  const origin = "https://admin.leadreev.com";
+  const headers = new Headers(); for (const [k, v] of Object.entries(req.headers)) headers.set(k, v);
+  headers.set("origin", origin); if (headers.get("cookie")) headers.set("cookie", headers.get("cookie").replace("lr_admin=", "__Host-lr_admin="));
+  const r = await worker.fetch(new Request(origin + req.url, { method: req.method, headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : Buffer.concat(chunks) }), env);
+  const h = Object.fromEntries(r.headers); const sc = r.headers.get("set-cookie");
+  if (sc) h["set-cookie"] = sc.replace("__Host-", "").replace("; Secure", "");
+  res.writeHead(r.status, h); res.end(Buffer.from(await r.arrayBuffer()));
+}).listen(8790);
