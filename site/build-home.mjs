@@ -14,6 +14,13 @@ const c = JSON.parse(readFileSync(join(root, "content/home.json"), "utf8"));
 const css = ["site.css", "home.css"].map((f) => readFileSync(join(root, "public/assets", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim()).join("");
 // Scripts are cached for a year; the hash in the URL changes whenever the file does.
 const ver = (f) => createHash("md5").update(readFileSync(join(root, "public/assets", f))).digest("hex").slice(0, 8);
+// Guard: the same demo site must not be listed twice (compare host and path, ignoring case and a trailing slash).
+const seenDemos = new Set();
+for (const d of c.demos.items) {
+  const key = d.url.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
+  if (seenDemos.has(key)) throw new Error("Duplicate demo site: " + d.url);
+  seenDemos.add(key);
+}
 const analytics = readFileSync(join(root, "content/analytics.html"), "utf8").trim();
 
 const esc = (s) =>
