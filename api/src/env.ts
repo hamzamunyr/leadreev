@@ -22,15 +22,10 @@ export interface Env {
   PADDLE_SANDBOX_API_KEY?: string;
   PADDLE_SANDBOX_WEBHOOK_SECRET?: string;
   PADDLE_SANDBOX_CLIENT_TOKEN?: string;
-  PADDLE_SANDBOX_PRICE_ID_PRO?: string;
-  PADDLE_SANDBOX_PRICE_ID_GROWTH?: string;
-  PADDLE_SANDBOX_PRICE_ID_PRO_YEARLY?: string;
-  PADDLE_SANDBOX_PRICE_ID_GROWTH_YEARLY?: string;
+  // One flat $167/mo price now — see services/billing.ts PLAN_LIMITS. Set once the price exists in Paddle.
+  PADDLE_SANDBOX_PRICE_ID_STANDARD?: string;
   PADDLE_API_KEY?: string; // live
   PADDLE_WEBHOOK_SECRET?: string; // live
   PADDLE_CLIENT_TOKEN?: string; // live
-  PADDLE_PRICE_ID_PRO?: string; // live
-  PADDLE_PRICE_ID_GROWTH?: string; // live
-  PADDLE_PRICE_ID_PRO_YEARLY?: string; // live
-  PADDLE_PRICE_ID_GROWTH_YEARLY?: string; // live
+  PADDLE_PRICE_ID_STANDARD?: string; // live
 }

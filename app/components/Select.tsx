@@ -126,10 +126,19 @@ export function Select({
     }
     if (e.key === "Escape") setOpen(false);
     else if (e.key === "Tab") setOpen(false);
-    else if (e.key === "ArrowDown") (e.preventDefault(), setActive((a) => step(a, 1)));
-    else if (e.key === "ArrowUp") (e.preventDefault(), setActive((a) => step(a, -1)));
-    else if (e.key === "Home") (e.preventDefault(), setActive(step(-1, 1)));
-    else if (e.key === "End") (e.preventDefault(), setActive(step(items.length, -1)));
+    else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActive((a) => step(a, 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((a) => step(a, -1));
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setActive(step(-1, 1));
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setActive(step(items.length, -1));
+    }
     else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       if (items[active]) pick(items[active]);

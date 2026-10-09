@@ -2,7 +2,6 @@
 
 import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
-import { initializePaddle, type Paddle } from "@paddle/paddle-js";
 import { useSession } from "@/lib/useSession";
 import { apiFetch } from "@/lib/api";
 import { Card, Button, Input, Textarea, Badge, Avatar, Icon, IconButton, Toggle } from "@/components/ui";
@@ -142,23 +141,19 @@ interface PipelineStage {
 }
 
 interface Subscription {
-  plan: "free" | "pro" | "growth";
+  plan: "free" | "standard";
   status: string;
 }
 
-const PLANS = [
-  { id: "free", name: "Free", price: "$0/mo" },
-  { id: "pro", name: "Pro", price: "$25/mo" },
-  { id: "growth", name: "Growth", price: "$59/mo" },
-] as const;
+// The only paid plan — see api/src/services/billing.ts PLAN_LIMITS. Checkout isn't self-serve:
+// admin.leadreev.com sends the customer a Paddle payment link by email after onboarding.
+const STANDARD_PLAN = { name: "Lead Reev System", price: "$167/mo" };
 
 export default function SettingsPage() {
   const session = useSession();
   const [tab, setTab] = useState<Tab>("profile");
   const [sub, setSub] = useState<Subscription | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  const [paddle, setPaddle] = useState<Paddle | null>(null);
-  const [paddlePriceIds, setPaddlePriceIds] = useState<{ pro: string; growth: string } | null>(null);
   const [bio, setBio] = useState("");
   const [savingBio, setSavingBio] = useState(false);
   const [bioSaved, setBioSaved] = useState(false);
@@ -419,19 +414,6 @@ export default function SettingsPage() {
   }, [session]);
 
   useEffect(() => {
-    if (!session) return;
-    apiFetch("/api/billing/checkout/paddle/config")
-      .then(async (config: { clientToken: string; environment: "sandbox" | "production"; priceIds: { pro: string; growth: string } }) => {
-        const instance = await initializePaddle({ token: config.clientToken, environment: config.environment });
-        if (instance) setPaddle(instance);
-        setPaddlePriceIds(config.priceIds);
-      })
-      .catch(() => {
-        // Paddle not configured on this deployment — the billing tab just won't offer it.
-      });
-  }, [session]);
-
-  useEffect(() => {
     if (session) apiFetch("/auth/profile").then((p) => setBio(p.bio ?? ""));
   }, [session]);
 
@@ -486,19 +468,6 @@ export default function SettingsPage() {
     }
   }
 
-  async function upgrade(plan: "pro" | "growth") {
-    setCheckoutError(null);
-    if (!paddle || !paddlePriceIds) {
-      setCheckoutError("Billing isn't available yet — try again in a moment.");
-      return;
-    }
-    paddle.Checkout.open({
-      items: [{ priceId: paddlePriceIds[plan], quantity: 1 }],
-      customer: session ? { email: session.email } : undefined,
-      customData: { organizationId: session!.organizationId },
-      settings: { successUrl: `${window.location.origin}/dashboard/settings` },
-    });
-  }
 
   return (
     <div>
@@ -932,22 +901,17 @@ export default function SettingsPage() {
 
           <TabsContent value="billing">
             <div className="w-[720px] flex flex-col gap-6">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                {PLANS.map((p) => {
-                  const isCurrent = sub?.plan === p.id;
-                  return (
-                    <Card key={p.id} bordered={!isCurrent} className={isCurrent ? "bg-[#101010] text-white" : ""}>
-                      <div className="flex items-center justify-between">
-                        <div className="text-lg font-semibold tracking-[-0.3px]">{p.name}</div>
-                        {isCurrent && <Badge color="white">Current plan</Badge>}
-                      </div>
-                      <div className="text-[28px] font-semibold tracking-[-0.5px] mt-2">{p.price}</div>
-                      {p.id !== "free" && !isCurrent && (
-                        <Button variant="secondary" className="mt-4 w-full" onClick={() => upgrade(p.id)}>Upgrade</Button>
-                      )}
-                    </Card>
-                  );
-                })}
+              <div className="max-w-sm">
+                <Card bordered={sub?.plan !== "standard"} className={sub?.plan === "standard" ? "bg-[#101010] text-white" : ""}>
+                  <div className="flex items-center justify-between">
+                    <div className="text-lg font-semibold tracking-[-0.3px]">{STANDARD_PLAN.name}</div>
+                    {sub?.plan === "standard" && <Badge color="white">Current plan</Badge>}
+                  </div>
+                  <div className="text-[28px] font-semibold tracking-[-0.5px] mt-2">{STANDARD_PLAN.price}</div>
+                  {sub?.plan !== "standard" && (
+                    <p className="mt-4 text-sm text-muted">We'll email you a payment link once your site's ready to go live.</p>
+                  )}
+                </Card>
               </div>
               {sub && sub.plan !== "free" && (
                 <div className="flex items-center gap-3">

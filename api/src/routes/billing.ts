@@ -14,7 +14,7 @@ billingRoutes.post("/billing/checkout/polar", async (c) => {
     return c.json({ error: "Polar billing is not configured on this deployment" }, 501);
   }
   const session = c.get("session");
-  const { plan, productId, successUrl } = await c.req.json<{ plan: "pro" | "growth"; productId: string; successUrl: string }>();
+  const { plan, productId, successUrl } = await c.req.json<{ plan: "standard"; productId: string; successUrl: string }>();
   try {
     const checkout = await billing.createPolarCheckout(c.env.POLAR_ACCESS_TOKEN!, session.organizationId, plan, productId, successUrl);
     return c.json(checkout);

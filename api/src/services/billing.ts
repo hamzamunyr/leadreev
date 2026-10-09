@@ -1,10 +1,16 @@
 import type { D1Database } from "@cloudflare/workers-types";
 
-// Mirrors prd.md section 3 pricing table.
+// Mirrors prd.md section 3 — one flat plan (done-for-you site + Lead Reev System, $167/mo),
+// not a self-serve tier ladder. "free" is the pre-payment state: an org that exists (e.g. signed
+// up for onboarding) but hasn't had a payment request sent/paid yet via admin.leadreev.com — see
+// architecture notes on that flow. Kept non-zero so the onboarding build (website, first few
+// leads) isn't blocked before billing kicks in; tighten this once the actual pre-payment
+// lifecycle is nailed down. automationRunsPerMonth stays unenforced (no call site checks it)
+// since the pricing copy caps automation *count* ("up to 3"), not monthly runs; enforcing a
+// count cap needs its own checkLimit call in the automations create route.
 const PLAN_LIMITS = {
   free: { websites: 1, leads: 100, eventTypes: 1, aiActionsPerMonth: 10, automationRunsPerMonth: null },
-  pro: { websites: Infinity, leads: Infinity, eventTypes: Infinity, aiActionsPerMonth: 200, automationRunsPerMonth: 1000 },
-  growth: { websites: Infinity, leads: Infinity, eventTypes: Infinity, aiActionsPerMonth: 1000, automationRunsPerMonth: 10000 },
+  standard: { websites: 1, leads: Infinity, eventTypes: Infinity, aiActionsPerMonth: Infinity, automationRunsPerMonth: null },
 } as const;
 
 type Plan = keyof typeof PLAN_LIMITS;
@@ -39,7 +45,7 @@ export function isPolarConfigured(token?: string) {
   return Boolean(token);
 }
 
-export async function createPolarCheckout(token: string, organizationId: string, plan: "pro" | "growth", productId: string, successUrl: string) {
+export async function createPolarCheckout(token: string, organizationId: string, plan: "standard", productId: string, successUrl: string) {
   const res = await fetch("https://api.polar.sh/v1/checkouts/", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -57,7 +63,10 @@ export interface PaddleConfig {
   apiKey: string;
   webhookSecret: string;
   clientToken: string;
-  priceIds: { pro: { month: string; year: string }; growth: { month: string; year: string } };
+  // One flat price now (see PLAN_LIMITS) — admin.leadreev.com sends the customer a payment
+  // link for this price by email rather than a self-serve pricing-page checkout. Env var names
+  // kept as PRICE_ID_STANDARD; update these in Cloudflare once the $167/mo price exists in Paddle.
+  priceIds: { standard: string };
 }
 
 export function getPaddleConfig(env: {
@@ -65,35 +74,26 @@ export function getPaddleConfig(env: {
   PADDLE_SANDBOX_API_KEY?: string;
   PADDLE_SANDBOX_WEBHOOK_SECRET?: string;
   PADDLE_SANDBOX_CLIENT_TOKEN?: string;
-  PADDLE_SANDBOX_PRICE_ID_PRO?: string;
-  PADDLE_SANDBOX_PRICE_ID_GROWTH?: string;
-  PADDLE_SANDBOX_PRICE_ID_PRO_YEARLY?: string;
-  PADDLE_SANDBOX_PRICE_ID_GROWTH_YEARLY?: string;
+  PADDLE_SANDBOX_PRICE_ID_STANDARD?: string;
   PADDLE_API_KEY?: string;
   PADDLE_WEBHOOK_SECRET?: string;
   PADDLE_CLIENT_TOKEN?: string;
-  PADDLE_PRICE_ID_PRO?: string;
-  PADDLE_PRICE_ID_GROWTH?: string;
-  PADDLE_PRICE_ID_PRO_YEARLY?: string;
-  PADDLE_PRICE_ID_GROWTH_YEARLY?: string;
+  PADDLE_PRICE_ID_STANDARD?: string;
 }): PaddleConfig | null {
   const live = env.PADDLE_ENV === "live";
   const apiKey = live ? env.PADDLE_API_KEY : env.PADDLE_SANDBOX_API_KEY;
   const webhookSecret = live ? env.PADDLE_WEBHOOK_SECRET : env.PADDLE_SANDBOX_WEBHOOK_SECRET;
   const clientToken = live ? env.PADDLE_CLIENT_TOKEN : env.PADDLE_SANDBOX_CLIENT_TOKEN;
-  const proMonth = live ? env.PADDLE_PRICE_ID_PRO : env.PADDLE_SANDBOX_PRICE_ID_PRO;
-  const growthMonth = live ? env.PADDLE_PRICE_ID_GROWTH : env.PADDLE_SANDBOX_PRICE_ID_GROWTH;
-  const proYear = live ? env.PADDLE_PRICE_ID_PRO_YEARLY : env.PADDLE_SANDBOX_PRICE_ID_PRO_YEARLY;
-  const growthYear = live ? env.PADDLE_PRICE_ID_GROWTH_YEARLY : env.PADDLE_SANDBOX_PRICE_ID_GROWTH_YEARLY;
+  const standard = live ? env.PADDLE_PRICE_ID_STANDARD : env.PADDLE_SANDBOX_PRICE_ID_STANDARD;
 
-  if (!apiKey || !webhookSecret || !clientToken || !proMonth || !growthMonth || !proYear || !growthYear) return null;
+  if (!apiKey || !webhookSecret || !clientToken || !standard) return null;
 
   return {
     apiHost: live ? "https://api.paddle.com" : "https://sandbox-api.paddle.com",
     apiKey,
     webhookSecret,
     clientToken,
-    priceIds: { pro: { month: proMonth, year: proYear }, growth: { month: growthMonth, year: growthYear } },
+    priceIds: { standard },
   };
 }
 
@@ -122,8 +122,7 @@ export async function verifyPaddleWebhookSignature(
 }
 
 export function planFromPaddlePriceId(priceIds: PaddleConfig["priceIds"], priceId: string): Plan | null {
-  if (priceId === priceIds.pro.month || priceId === priceIds.pro.year) return "pro";
-  if (priceId === priceIds.growth.month || priceId === priceIds.growth.year) return "growth";
+  if (priceId === priceIds.standard) return "standard";
   return null;
 }
 

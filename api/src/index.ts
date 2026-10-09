@@ -97,9 +97,33 @@ app.get("/api/dashboard-summary", async (c) => {
   });
 });
 
-// admin.leadreev.com routes: auth + staff role required. Phase 0 stub — see task.md, no design yet.
+// admin.leadreev.com routes: auth + staff role required.
 app.use("/admin/*", requireAuth, requireStaff);
 app.get("/admin/ping", (c) => c.json({ ok: true }));
+
+app.get("/admin/organizations", async (c) => {
+  const { results } = await c.env.DB.prepare(
+    `SELECT o.id, o.name, o.created_at,
+            COALESCE(s.plan, 'free') as plan, COALESCE(s.status, 'none') as status,
+            (SELECT COUNT(*) FROM contacts WHERE organization_id = o.id) as lead_count,
+            (SELECT COUNT(*) FROM websites WHERE organization_id = o.id) as website_count
+     FROM organizations o
+     LEFT JOIN subscriptions s ON s.organization_id = o.id
+     ORDER BY o.created_at DESC`
+  ).all();
+  return c.json(results);
+});
+
+app.get("/admin/organizations/:id", async (c) => {
+  const id = c.req.param("id");
+  const org = await c.env.DB.prepare("SELECT id, name, created_at FROM organizations WHERE id = ?").bind(id).first();
+  if (!org) return c.json({ error: "not found" }, 404);
+  const sub = await c.env.DB.prepare("SELECT plan, status, current_period_end FROM subscriptions WHERE organization_id = ?").bind(id).first();
+  const { results: users } = await c.env.DB.prepare("SELECT id, email, role, created_at FROM users WHERE organization_id = ?").bind(id).all();
+  const { results: websites } = await c.env.DB.prepare("SELECT id, name, status, created_at FROM websites WHERE organization_id = ? ORDER BY created_at DESC").bind(id).all();
+  const leadCount = await c.env.DB.prepare("SELECT COUNT(*) as c FROM contacts WHERE organization_id = ?").bind(id).first<{ c: number }>();
+  return c.json({ org, subscription: sub ?? null, users, websites, leadCount: leadCount?.c ?? 0 });
+});
 
 export default {
   fetch: app.fetch,
