@@ -73,7 +73,11 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600;letter-spacing:-.2px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:var(--card);padding:8px 14px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-.board{display:flex;gap:12px;overflow-x:auto;align-items:flex-start;padding-bottom:12px}
+.board{display:flex;gap:12px;overflow-x:auto;align-items:flex-start;padding-bottom:12px;scrollbar-width:thin;scrollbar-color:#d1d5db transparent}
+.board::-webkit-scrollbar{height:8px}
+.board::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:999px}
+.board::-webkit-scrollbar-track{background:transparent}
+.table{scrollbar-width:thin;scrollbar-color:#d1d5db transparent}
 .col{flex:0 0 250px;background:var(--bg);border-radius:12px;padding:10px;min-height:120px}
 .col.over{outline:2px dashed var(--muted)}
 .col h3{font-size:14px;margin:4px 6px 10px;display:flex;justify-content:space-between;font-weight:600}
