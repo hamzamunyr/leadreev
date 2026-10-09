@@ -185,7 +185,13 @@ async function clientsOverview(env) {
   const lastRequests = await latestRequestByOrg(env);
   return orgs.map((o) => {
     const lastRequest = lastRequests.get(o.id) || null;
-    const paymentStatus = o.status === "active" || o.status === "trialing" || o.status === "past_due" ? "active" : lastRequest ? lastRequest.status : "none";
+    // past_due means a renewal charge on a live subscription just failed and Paddle is retrying --
+    // that's a real payment failure, not "active", even though the subscription itself isn't
+    // canceled yet. trialing counts as active (nothing's been charged or failed yet).
+    const paymentStatus =
+      o.status === "active" || o.status === "trialing" ? "active" :
+      o.status === "past_due" ? "failed" :
+      lastRequest ? lastRequest.status : "none";
     return { ...o, inCrm: !!(o.owner_email && crmEmails.has(o.owner_email.toLowerCase())), paymentStatus, lastRequestAt: lastRequest ? lastRequest.created_at : null };
   });
 }

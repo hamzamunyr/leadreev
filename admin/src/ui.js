@@ -48,6 +48,7 @@ input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line
 .btn.small{padding:6px 10px;font-size:13px}
 .full{width:100%;margin-top:18px}
 .err{color:var(--error);margin-top:12px;min-height:1.4em;font-size:14px}
+.err.ok{color:inherit}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer}
@@ -98,12 +99,28 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600;letter-spacing:-.2px}
 .board::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:999px}
 .board::-webkit-scrollbar-track{background:transparent}
 .table{scrollbar-width:thin;scrollbar-color:#d1d5db transparent}
-.col{flex:0 0 288px;background:var(--bg);border-radius:12px;padding:12px;min-height:120px}
-.col.over{outline:2px dashed var(--muted)}
+.col{flex:0 0 288px;background:var(--bg);border-radius:12px;padding:12px;min-height:120px;transition:background-color .15s}
+.col.over{background:var(--line)}
 .col h3{font-size:16px;margin:4px 6px 10px;display:flex;justify-content:space-between;font-weight:600}
 .col h3 span{color:var(--muted);font-weight:500;font-size:13px}
-.cardx{background:#fff;border-radius:12px;padding:16px;margin-bottom:8px;cursor:grab;border:1px solid var(--line);transition:box-shadow .15s,border-color .15s}
+.cardx{background:#fff;border-radius:12px;padding:16px;margin-bottom:8px;cursor:grab;border:1px solid var(--line);transition:box-shadow .15s,border-color .15s,opacity .15s;display:flex;align-items:flex-start;gap:12px;touch-action:none}
 .cardx:hover{box-shadow:0 1px 4px rgba(0,0,0,.07);border-color:#d1d5db}
+.cardx.dropped{animation:cardDrop .2s ease-out}
+.cardx.dragging{opacity:.4}
+.ghostcard{position:fixed;z-index:50;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.18);transform:rotate(1deg);margin:0;left:-9999px;top:-9999px}
+body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none!important}
+@keyframes cardDrop{from{transform:scale(.96);opacity:.6}to{transform:scale(1);opacity:1}}
+.minw0{min-width:0}
+.namerow{display:flex;align-items:center;gap:6px}
+.leadcell .leadname{font-weight:600;font-size:14px}
+.cell-sub{font-size:13px;color:var(--muted)}
+.amount-display{padding:10px 0;font-weight:600}
+.row-actions{display:flex;gap:6px}
+.avatar{border-radius:999px;background:var(--bg);flex:none;object-fit:cover}
+.avatar-36{width:36px;height:36px}
+.avatar-32{width:32px;height:32px}
+.stagepill{display:inline-block;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:500;color:var(--ink)}
+.stagepill.sc0{background:#f5f5f5}.stagepill.sc1{background:#fb923c}.stagepill.sc2{background:#ec4899}.stagepill.sc3{background:#34d399}.stagepill.sc4{background:#e5e7eb}
 .cardx b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cardx small{display:block;color:var(--muted);font-size:13px;font-weight:500;margin-top:2px}
 .leadcell{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:none;cursor:pointer;text-align:left}
@@ -134,6 +151,19 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
 (function () {
   var app = document.getElementById("app");
   var state = { email: "", tab: "overview" };
+  // This page's strict CSP (style-src 'nonce-...', no 'unsafe-inline') blocks every form of
+  // inline styling -- style="" attributes AND element.style mutations alike -- so dynamic,
+  // per-pixel values (the drag ghost's position) can only be set by rewriting the textContent of
+  // a <style> element that itself carries this same nonce. Everything else uses plain CSS classes.
+  var CSP_NONCE = document.currentScript && document.currentScript.nonce;
+  function nonceStyleEl() {
+    var el = document.createElement("style");
+    if (CSP_NONCE) el.nonce = CSP_NONCE;
+    document.head.appendChild(el);
+    return el;
+  }
+  var dragStyleEl = nonceStyleEl(); // replaced wholesale on every drag move -- one card drags at a time
+  var segStyleEl = nonceStyleEl(); // appended to once per segmented-control pill (rare, so growth is fine)
 
   function h(tag, attrs, kids) {
     var e = document.createElement(tag);
@@ -159,11 +189,9 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
   // Same DiceBear Notionists avatar the app's own Avatar component uses, seeded by name, so a
   // contact looks identical whether you see them in admin or in app.leadreev.com.
   function avatar(name, size) {
-    size = size || 36;
     return h("img", {
       src: "https://api.dicebear.com/9.x/notionists/svg?seed=" + encodeURIComponent(name) + "&backgroundColor=f5f5f5",
-      alt: name, width: String(size), height: String(size),
-      style: "width:" + size + "px;height:" + size + "px;border-radius:999px;background:var(--bg);flex:none;object-fit:cover"
+      alt: name, "class": "avatar " + (size === 32 ? "avatar-32" : "avatar-36")
     });
   }
 
@@ -185,11 +213,11 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
       if (!sent) {
         api("/api/request-code", { method: "POST", body: { email: email.value, password: pass.value } }).then(function () {
           sent = true; step2.hidden = false; email.readOnly = true; pass.readOnly = true; go.textContent = "Sign in"; code.focus();
-          err.style.color = "inherit"; err.textContent = "A code was sent to your email. It lasts 10 minutes.";
-        }).catch(function (e) { err.style.color = ""; err.textContent = e.message; }).then(function () { go.disabled = false; });
+          err.classList.add("ok"); err.textContent = "A code was sent to your email. It lasts 10 minutes.";
+        }).catch(function (e) { err.classList.remove("ok"); err.textContent = e.message; }).then(function () { go.disabled = false; });
       } else {
         api("/api/verify-code", { method: "POST", body: { email: email.value, code: code.value } }).then(function () { start(); })
-          .catch(function (e) { err.style.color = ""; err.textContent = e.message; go.disabled = false; });
+          .catch(function (e) { err.classList.remove("ok"); err.textContent = e.message; go.disabled = false; });
       }
     });
     app.appendChild(h("div", { "class": "wrap" }, [h("div", { "class": "card login" }, [h("h1", { text: "Lead Reev Admin" }), h("div", { "class": "muted", text: "Staff only. Sign in with your admin email, password and email code." }), form])]));
@@ -285,9 +313,11 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     return root;
   }
 
+  var segPillCount = 0;
   // options: [{value,label}]. value === current value, onChange(value) fires on click.
   function segmented(options, value, onChange) {
-    var pill = h("div", { "class": "seg-pill" });
+    var pillId = "segpill" + (++segPillCount);
+    var pill = h("div", { "class": "seg-pill", id: pillId });
     var btns = options.map(function (o) {
       return h("button", { type: "button", "aria-pressed": String(o.value === value), onclick: function () { onChange(o.value); } }, [h("span", { text: o.label })]);
     });
@@ -295,7 +325,9 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     requestAnimationFrame(function () {
       var i = options.map(function (o) { return o.value; }).indexOf(value);
       var active = btns[i]; if (!active) return;
-      pill.style.left = active.offsetLeft + "px"; pill.style.width = active.offsetWidth + "px";
+      // Appended, not replaced: each segmented control instance gets its own id-scoped rule, and
+      // a stale rule for a control that's since been removed from the DOM is harmless.
+      segStyleEl.textContent += "#" + pillId + "{left:" + active.offsetLeft + "px;width:" + active.offsetWidth + "px}";
     });
     return wrap;
   }
@@ -447,7 +479,7 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         var o = orgs.filter(function (x) { return x.id === orgSel.value; })[0];
         emailInput.value = (o && o.owner_email) || "";
       });
-      var amountLabel = h("div", { text: "$167.00 / month", style: "padding:10px 0;font-weight:600" });
+      var amountLabel = h("div", { text: "$167.00 / month", "class": "amount-display" });
       var recurringBox = h("input", { type: "checkbox", checked: "" });
       recurringBox.checked = true;
       recurringBox.addEventListener("change", function () {
@@ -457,14 +489,14 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         if (!orgSel.value) { msg.textContent = "Pick a client first."; return; }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value)) { msg.textContent = "Enter a valid email."; return; }
         var o = orgs.filter(function (x) { return x.id === orgSel.value; })[0];
-        msg.style.color = ""; msg.textContent = ""; go.disabled = true;
+        msg.classList.remove("ok"); msg.textContent = ""; go.disabled = true;
         api("/api/payments/requests", { method: "POST", body: { organizationId: o.id, organizationName: o.name, email: emailInput.value, recurring: recurringBox.checked } })
           .then(function (d) {
-            msg.style.color = "inherit";
+            msg.classList.add("ok");
             msg.textContent = d.emailed ? "Sent. The payment link was emailed to the client." : "Payment link created, but the email could not be sent — copy it from the history below.";
             loadHist("");
           })
-          .catch(function (e) { msg.style.color = ""; msg.textContent = e.message; })
+          .catch(function (e) { msg.classList.remove("ok"); msg.textContent = e.message; })
           .then(function () { go.disabled = false; });
       } });
       holder.appendChild(h("div", { "class": "card" }, [
@@ -511,7 +543,7 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
                 if (!confirm("Delete this payment request record? This can't be undone.")) return;
                 api("/api/payments/requests/" + r.id, { method: "DELETE" }).then(function () { loadHist(currentQuery); }).catch(function (e) { alert(e.message); });
               } }));
-              return h("div", { style: "display:flex;gap:6px" }, actions);
+              return h("div", { "class": "row-actions" }, actions);
             } }
           ], rows, "No payment requests sent yet."));
         }).catch(fail);
@@ -531,19 +563,29 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
   function clientsView() {
     var holder = h("div");
     body.appendChild(holder);
-    api("/api/payments/clients").then(function (rows) {
-      holder.appendChild(table([
-        { label: "Client", key: "name" },
-        { label: "Owner email", key: "owner_email" },
-        { label: "Plan", key: "plan" },
-        { label: "Payment", key: "paymentStatus", render: function (r) { return h("span", { "class": "tag " + (PAY_TAG[r.paymentStatus] || "c-gray"), text: PAY_LABEL[r.paymentStatus] || r.paymentStatus }); } },
-        { label: "In CRM", key: "inCrm", render: function (r) { return h("span", { "class": "tag " + (r.inCrm ? "c-green" : "c-gray"), text: r.inCrm ? "yes" : "no" }); } },
-        { label: "Websites", key: "websites" },
-        { label: "Contacts", key: "contacts" },
-        { label: "Last request", key: "lastRequestAt", render: function (r) { return h("span", { text: r.lastRequestAt ? fmt(r.lastRequestAt) : "—" }); } },
-        { label: "Joined", key: "created_at", render: function (r) { return h("span", { text: fmt(r.created_at) }); } }
-      ], rows, "No clients yet."));
-    }).catch(fail);
+    function load() {
+      api("/api/payments/clients").then(function (rows) {
+        holder.textContent = "";
+        // "Active clients" means real paid engagement -- a live subscription or a billing
+        // attempt that failed -- not just a CRM lead who was never billed at all. A failed
+        // payment stays visible here (not hidden) since staff need to see and chase it.
+        var engaged = rows.filter(function (r) { return r.paymentStatus === "active" || r.paymentStatus === "failed"; });
+        holder.appendChild(table([
+          { label: "Client", key: "name" },
+          { label: "Owner email", key: "owner_email" },
+          { label: "Plan", key: "plan" },
+          { label: "Payment", key: "paymentStatus", render: function (r) { return h("span", { "class": "tag " + (PAY_TAG[r.paymentStatus] || "c-gray"), text: PAY_LABEL[r.paymentStatus] || r.paymentStatus }); } },
+          { label: "In CRM", key: "inCrm", render: function (r) { return h("span", { "class": "tag " + (r.inCrm ? "c-green" : "c-gray"), text: r.inCrm ? "yes" : "no" }); } },
+          { label: "Websites", key: "websites" },
+          { label: "Contacts", key: "contacts" },
+          { label: "Last request", key: "lastRequestAt", render: function (r) { return h("span", { text: r.lastRequestAt ? fmt(r.lastRequestAt) : "—" }); } },
+          { label: "Joined", key: "created_at", render: function (r) { return h("span", { text: fmt(r.created_at) }); } }
+        ], engaged, "No active or failed clients yet."));
+      }).catch(fail);
+    }
+    load();
+    // Live status: a failed or recovered payment shows up here without a manual reload.
+    pollTimer = setInterval(load, 5000);
   }
 
   function settingsView() {
@@ -560,11 +602,11 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
       h("div", { "class": "gap" }), go, msg
     ]);
     form.addEventListener("submit", function (ev) {
-      ev.preventDefault(); msg.style.color = ""; msg.textContent = "";
+      ev.preventDefault(); msg.classList.remove("ok"); msg.textContent = "";
       if (nw.value !== again.value) { msg.textContent = "The new passwords do not match."; return; }
       go.disabled = true;
       api("/api/password", { method: "POST", body: { current: cur.value, next: nw.value } }).then(function () {
-        msg.style.color = "inherit"; msg.textContent = "Password changed. Other devices were signed out.";
+        msg.classList.add("ok"); msg.textContent = "Password changed. Other devices were signed out.";
         cur.value = ""; nw.value = ""; again.value = "";
       }).catch(function (e) { if (e.status === 401 && e.message === "Not signed in.") return loginView(); msg.textContent = e.message; }).then(function () { go.disabled = false; });
     });
@@ -597,9 +639,19 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
 
   function tagChip(tg) { return h("span", { "class": "tag c-" + tg.color, text: tg.name }); }
   function tagsOf(contact) { return contact.tagIds.map(function (id) { return crm.tags.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean); }
+  // Moves the card in the UI immediately (no waiting on the network), then saves; rolls the
+  // local state back and re-renders if the save fails. loadCrm() still follows on success to
+  // pick up anything else that changed (counts, a stage renamed elsewhere, etc).
   function moveTo(contact, stageId) {
     if (contact.stageId === stageId) return;
-    api("/api/crm/contacts/" + contact.id, { method: "PATCH", body: { stageId: stageId } }).then(loadCrm).catch(fail);
+    var prevStageId = contact.stageId;
+    contact.stageId = stageId;
+    renderCrm();
+    var moved = document.querySelector('.cardx[data-id="' + contact.id + '"]');
+    if (moved) { moved.classList.add("dropped"); setTimeout(function () { moved.classList.remove("dropped"); }, 200); }
+    api("/api/crm/contacts/" + contact.id, { method: "PATCH", body: { stageId: stageId } })
+      .then(loadCrm)
+      .catch(function (e) { contact.stageId = prevStageId; renderCrm(); alert(e.message); });
   }
 
   function loadCrm() {
@@ -649,33 +701,90 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
   }
 
   // Same stage color cycle the app's CRM board/list uses, keyed by stage position (not identity),
-  // so column N looks the same color in both places.
-  var STAGE_COLORS = ["#f5f5f5", "#fb923c", "#ec4899", "#34d399", "#e5e7eb"];
-  function stageColor(stageId) {
+  // so column N looks the same color in both places. Five fixed .sc0..sc4 classes, not an inline
+  // background color, since this page's CSP blocks inline styles entirely.
+  var STAGE_COLOR_COUNT = 5;
+  function stageColorClass(stageId) {
     var i = crm.stages.findIndex(function (s) { return s.id === stageId; });
-    return STAGE_COLORS[Math.max(0, i) % STAGE_COLORS.length];
+    return "sc" + (Math.max(0, i) % STAGE_COLOR_COUNT);
   }
   function stageName(stageId) {
     var s = crm.stages.filter(function (x) { return x.id === stageId; })[0];
     return s ? s.name : "-";
   }
   function stagePill(stageId) {
-    return h("span", { text: stageName(stageId), style: "display:inline-block;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:500;color:var(--ink);background:" + stageColor(stageId) });
+    return h("span", { text: stageName(stageId), "class": "stagepill " + stageColorClass(stageId) });
+  }
+
+  // Pointer-based drag (not native HTML5 drag-and-drop) so the card itself stays visible and
+  // follows the cursor smoothly, with no native drag-ghost or "not allowed" cursor flicker --
+  // same approach the app's own CRM board uses.
+  var suppressCardClick = false;
+  function stageColumnAt(x, y) {
+    var el = document.elementFromPoint(x, y);
+    var col = el && el.closest ? el.closest("[data-stage-id]") : null;
+    return col;
+  }
+  function startCardDrag(ev, c, card) {
+    if (ev.button !== 0) return;
+    var rect = card.getBoundingClientRect();
+    var sx = ev.clientX, sy = ev.clientY, dx = ev.clientX - rect.left, dy = ev.clientY - rect.top, w = rect.width;
+    var started = false, ghost = null, overCol = null;
+
+    function move(e) {
+      if (!started) {
+        if (Math.hypot(e.clientX - sx, e.clientY - sy) < 5) return;
+        started = true;
+        card.classList.add("dragging");
+        document.body.classList.add("grabbing");
+        ghost = card.cloneNode(true);
+        ghost.className = "cardx ghostcard";
+        document.body.appendChild(ghost);
+      }
+      // Neither a style="" attribute nor element.style is allowed under this page's CSP -- the
+      // ghost's per-pixel position is instead a CSS rule rewritten into the nonce'd <style>
+      // element created at startup, which the CSP does permit.
+      dragStyleEl.textContent = ".ghostcard{width:" + w + "px;left:" + (e.clientX - dx) + "px;top:" + (e.clientY - dy) + "px}";
+      var col = stageColumnAt(e.clientX, e.clientY);
+      var stageId = col ? col.getAttribute("data-stage-id") : null;
+      if (stageId !== overCol) {
+        if (overCol) { var prev = document.querySelector('.col[data-stage-id="' + overCol + '"]'); if (prev) prev.classList.remove("over"); }
+        if (col) col.classList.add("over");
+        overCol = stageId;
+      }
+    }
+    function up(e) {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      document.body.classList.remove("grabbing");
+      card.classList.remove("dragging");
+      if (ghost) ghost.remove();
+      dragStyleEl.textContent = "";
+      if (overCol) { var col = document.querySelector('.col[data-stage-id="' + overCol + '"]'); if (col) col.classList.remove("over"); }
+      if (!started) return;
+      suppressCardClick = true;
+      setTimeout(function () { suppressCardClick = false; }, 0);
+      var target = stageColumnAt(e.clientX, e.clientY);
+      if (target) moveTo(c, target.getAttribute("data-stage-id"));
+    }
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
   }
 
   function contactCard(c) {
     var tags = tagsOf(c);
-    var card = h("div", { "class": "cardx", tabindex: "0", role: "button", style: "display:flex;align-items:flex-start;gap:12px" }, [
-      avatar(c.name),
-      h("div", { style: "min-width:0" }, [
+    var card = h("div", { "class": "cardx", tabindex: "0", role: "button", "data-id": c.id }, [
+      avatar(c.name, 36),
+      h("div", { "class": "minw0" }, [
         h("b", { text: c.name }),
         tags.length ? h("div", { "class": "chips" }, tags.map(tagChip)) : null,
         h("small", { text: "Active " + fmtShort(c.updatedAt) })
       ])
     ]);
-    card.draggable = true;
-    card.addEventListener("dragstart", function (ev) { ev.dataTransfer.setData("text/plain", c.id); });
-    card.addEventListener("click", function () { openDrawer(c.id); });
+    card.addEventListener("pointerdown", function (ev) { startCardDrag(ev, c, card); });
+    card.addEventListener("click", function () { if (!suppressCardClick) openDrawer(c.id); });
     card.addEventListener("keydown", function (ev) { if (ev.key === "Enter") openDrawer(c.id); });
     return card;
   }
@@ -684,15 +793,8 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     var board = h("div", { "class": "board" });
     crm.stages.forEach(function (st) {
       var items = crm.contacts.filter(function (c) { return c.stageId === st.id; });
-      var col = h("div", { "class": "col" }, [h("h3", {}, [h("b", { text: st.name }), h("span", { text: String(items.length) })])]);
+      var col = h("div", { "class": "col", "data-stage-id": st.id }, [h("h3", {}, [h("b", { text: st.name }), h("span", { text: String(items.length) })])]);
       items.forEach(function (c) { col.appendChild(contactCard(c)); });
-      col.addEventListener("dragover", function (ev) { ev.preventDefault(); col.classList.add("over"); });
-      col.addEventListener("dragleave", function () { col.classList.remove("over"); });
-      col.addEventListener("drop", function (ev) {
-        ev.preventDefault(); col.classList.remove("over");
-        var c = crm.contacts.filter(function (x) { return x.id === ev.dataTransfer.getData("text/plain"); })[0];
-        if (c) moveTo(c, st.id);
-      });
       board.appendChild(col);
     });
     return board;
@@ -706,9 +808,9 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         var tags = tagsOf(c);
         return h("button", { "class": "leadcell", type: "button", onclick: function () { openDrawer(c.id); } }, [
           avatar(c.name, 32),
-          h("div", { style: "min-width:0" }, [
-            h("div", { style: "display:flex;align-items:center;gap:6px" }, [h("span", { text: c.name, style: "font-weight:600;font-size:14px" })].concat(tags.map(tagChip))),
-            h("div", { "class": "muted", style: "font-size:13px" }, [h("span", { text: c.email || "-" })])
+          h("div", { "class": "minw0" }, [
+            h("div", { "class": "namerow" }, [h("span", { text: c.name, "class": "leadname" })].concat(tags.map(tagChip))),
+            h("div", { "class": "cell-sub" }, [h("span", { text: c.email || "-" })])
           ])
         ]);
       } },
