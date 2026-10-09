@@ -70,9 +70,29 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600;letter-spacing:-.2px}
 .bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .bar2 input[type=search]{max-width:260px}
 .bar2 select{width:auto;padding:9px 12px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{border:0;background:var(--card);padding:8px 14px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg{position:relative;display:inline-flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{position:relative;z-index:1;border:0;background:transparent;padding:7px 16px;border-radius:999px;cursor:pointer;font-weight:500;color:var(--muted);transition:color .2s}
+.seg button[aria-pressed=true]{color:var(--ink)}
+.seg-pill{position:absolute;top:3px;bottom:3px;left:3px;width:0;background:#fff;border-radius:999px;box-shadow:0 1px 2px rgba(0,0,0,.08);transition:left .2s cubic-bezier(.4,0,.2,1),width .2s cubic-bezier(.4,0,.2,1)}
+.dsel{position:relative;display:block;width:100%}
+.dsel-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;text-align:left;font-size:14px}
+.dsel-btn:hover{border-color:#c7cbd1}
+.dsel-btn[aria-expanded=true]{border-color:var(--ink)}
+.dsel-btn svg{width:13px;height:13px;flex:none;color:var(--muted);transition:transform .15s}
+.dsel-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.dsel-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsel-list{position:absolute;z-index:20;top:calc(100% + 4px);left:0;min-width:100%;max-height:260px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.1);padding:4px;scrollbar-width:thin}
+.dsel-opt{padding:8px 10px;border-radius:6px;cursor:pointer;font-size:14px;white-space:nowrap}
+.dsel-opt:hover{background:var(--bg)}
+.dsel-opt.sel{background:var(--bg);font-weight:600}
+.bar2 .dsel,.row .dsel{width:auto;min-width:140px}
+.row .dsel{flex:1}
+.search-wrap{position:relative;display:inline-flex;align-items:center}
+.search-wrap input[type=search]{padding-right:30px}
+.search-wrap input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.search-clear{position:absolute;right:6px;top:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(-50%) scale(.7);transition:opacity .15s,transform .15s}
+.search-clear.show{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
+.search-clear:hover{background:var(--bg);color:var(--ink)}
 .board{display:flex;gap:12px;overflow-x:auto;align-items:flex-start;padding-bottom:12px;scrollbar-width:thin;scrollbar-color:#d1d5db transparent}
 .board::-webkit-scrollbar{height:8px}
 .board::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:999px}
@@ -82,7 +102,8 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600;letter-spacing:-.2px}
 .col.over{outline:2px dashed var(--muted)}
 .col h3{font-size:14px;margin:4px 6px 10px;display:flex;justify-content:space-between;font-weight:600}
 .col h3 span{color:var(--muted);font-weight:400}
-.cardx{background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:grab;border:1px solid var(--line)}
+.cardx{background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:grab;border:1px solid var(--line);transition:box-shadow .15s,border-color .15s}
+.cardx:hover{box-shadow:0 1px 4px rgba(0,0,0,.07);border-color:#d1d5db}
 .cardx b{display:block;font-weight:600;font-size:14px}
 .cardx small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
@@ -195,6 +216,79 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
   }
   function fail(e) { if (e.status === 401) return loginView(); body.appendChild(h("div", { "class": "empty", text: e.message })); }
 
+  // ---- shared controls: dropdown (replaces <select>), sliding-pill segmented control, search
+  //      field with a clear button — same shapes as the app's Select / SegmentedControl / SearchInput ----
+  function svgPath(d, w) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", w || "2");
+    svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round");
+    var path = document.createElementNS(ns, "path"); path.setAttribute("d", d); svg.appendChild(path);
+    return svg;
+  }
+
+  // options: [{value,label}] or plain strings. Keeps a .value getter/setter and dispatches a
+  // real "change" event, so call sites read/assign it exactly like a native <select>.
+  function Dropdown(options, value, ariaLabel) {
+    var opts = options.map(function (o) { return typeof o === "string" ? { value: o, label: o } : o; });
+    var btn = h("button", { type: "button", "class": "dsel-btn", "aria-haspopup": "listbox", "aria-expanded": "false" });
+    if (ariaLabel) btn.setAttribute("aria-label", ariaLabel);
+    var label = h("span", { "class": "dsel-label" });
+    btn.appendChild(label); btn.appendChild(svgPath("M6 9l6 6 6-6", "2.2"));
+    var list = h("div", { "class": "dsel-list", role: "listbox" }); list.hidden = true;
+    var root = h("div", { "class": "dsel" }, [btn, list]);
+    var val = value;
+    function renderLabel() {
+      var m = opts.filter(function (o) { return o.value === val; })[0];
+      label.textContent = m ? m.label : "";
+    }
+    function renderList() {
+      list.textContent = "";
+      opts.forEach(function (o) {
+        list.appendChild(h("div", { "class": "dsel-opt" + (o.value === val ? " sel" : ""), role: "option", "aria-selected": String(o.value === val), onclick: function () {
+          val = o.value; renderLabel(); renderList(); close(); root.dispatchEvent(new Event("change"));
+        } }, [h("span", { text: o.label })]));
+      });
+    }
+    function onDoc(ev) { if (!root.contains(ev.target)) close(); }
+    function open() {
+      document.querySelectorAll(".dsel-list").forEach(function (l) { l.hidden = true; });
+      list.hidden = false; btn.setAttribute("aria-expanded", "true");
+      setTimeout(function () { document.addEventListener("click", onDoc); }, 0);
+    }
+    function close() { list.hidden = true; btn.setAttribute("aria-expanded", "false"); document.removeEventListener("click", onDoc); }
+    btn.addEventListener("click", function (ev) { ev.stopPropagation(); list.hidden ? open() : close(); });
+    Object.defineProperty(root, "value", { get: function () { return val; }, set: function (v) { val = v; renderLabel(); renderList(); } });
+    renderLabel(); renderList();
+    return root;
+  }
+
+  // options: [{value,label}]. value === current value, onChange(value) fires on click.
+  function segmented(options, value, onChange) {
+    var pill = h("div", { "class": "seg-pill" });
+    var btns = options.map(function (o) {
+      return h("button", { type: "button", "aria-pressed": String(o.value === value), onclick: function () { onChange(o.value); } }, [h("span", { text: o.label })]);
+    });
+    var wrap = h("div", { "class": "seg" }, [pill].concat(btns));
+    requestAnimationFrame(function () {
+      var i = options.map(function (o) { return o.value; }).indexOf(value);
+      var active = btns[i]; if (!active) return;
+      pill.style.left = active.offsetLeft + "px"; pill.style.width = active.offsetWidth + "px";
+    });
+    return wrap;
+  }
+
+  // opts: {placeholder, value, onInput, ariaLabel}. onInput(value) fires on every keystroke —
+  // callers debounce themselves, same as the plain <input type=search> this replaces.
+  function searchField(opts) {
+    var inp = h("input", { type: "search", placeholder: opts.placeholder, "aria-label": opts.ariaLabel || opts.placeholder, value: opts.value || "" });
+    var clearBtn = h("button", { type: "button", "aria-label": "Clear search", "class": "search-clear", onclick: function () { inp.value = ""; update(); opts.onInput(""); inp.focus(); } }, [svgPath("M18 6L6 18M6 6l12 12", "2.5")]);
+    function update() { clearBtn.classList.toggle("show", !!inp.value); }
+    inp.addEventListener("input", function () { update(); opts.onInput(inp.value); });
+    update();
+    return h("div", { "class": "search-wrap" }, [inp, clearBtn]);
+  }
+
   function table(cols, rows, emptyText) {
     if (!rows.length) return h("div", { "class": "table" }, [h("div", { "class": "empty", text: emptyText })]);
     return h("div", { "class": "table" }, [h("table", {}, [
@@ -222,9 +316,8 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
   }
 
   function searchBar(placeholder, onSearch, extra) {
-    var q = h("input", { type: "search", placeholder: placeholder, "aria-label": placeholder });
     var t;
-    q.addEventListener("input", function () { clearTimeout(t); t = setTimeout(function () { onSearch(q.value); }, 250); });
+    var q = searchField({ placeholder: placeholder, onInput: function (v) { clearTimeout(t); t = setTimeout(function () { onSearch(v); }, 250); } });
     return h("div", { "class": "bar" }, [q].concat(extra || []));
   }
 
@@ -268,7 +361,7 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     var msg = h("div", { "class": "err", role: "alert" });
     var email = h("input", { type: "email", required: "", placeholder: "client@business.com" });
     var biz = h("input", { required: "", placeholder: "Business name", maxlength: "120" });
-    var plan = h("select", {}, [h("option", { value: "free", text: "No active plan" }), h("option", { value: "standard", text: "Lead Reev System — $167/mo" })]);
+    var plan = Dropdown([{ value: "free", label: "No active plan" }, { value: "standard", label: "Lead Reev System — $167/mo" }], "free", "Plan");
     var mail = h("input", { type: "checkbox" });
     var go = h("button", { "class": "btn", type: "submit", text: "Create account" });
     var form = h("form", { "class": "card" }, [
@@ -387,15 +480,11 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
 
   function renderCrm() {
     crmHost.textContent = "";
-    var search = h("input", { type: "search", placeholder: "Search name, phone, company", "aria-label": "Search contacts", value: crm.q });
     var t;
-    search.addEventListener("input", function () { clearTimeout(t); t = setTimeout(function () { crm.q = search.value; loadCrm(); }, 250); });
-    var tagSel = h("select", { "aria-label": "Filter by tag" }, [h("option", { value: "", text: "All tags" })].concat(crm.tags.map(function (x) { return h("option", { value: x.id, text: x.name }); })));
-    tagSel.value = crm.tag;
+    var search = searchField({ placeholder: "Search name, phone, company", ariaLabel: "Search contacts", value: crm.q, onInput: function (v) { clearTimeout(t); t = setTimeout(function () { crm.q = v; loadCrm(); }, 250); } });
+    var tagSel = Dropdown([{ value: "", label: "All tags" }].concat(crm.tags.map(function (x) { return { value: x.id, label: x.name }; })), crm.tag, "Filter by tag");
     tagSel.addEventListener("change", function () { crm.tag = tagSel.value; loadCrm(); });
-    var seg = h("div", { "class": "seg" }, ["board", "list"].map(function (v) {
-      return h("button", { type: "button", "aria-pressed": String(crm.view === v), text: v === "board" ? "Board" : "List", onclick: function () { crm.view = v; renderCrm(); } });
-    }));
+    var seg = segmented([{ value: "board", label: "Board" }, { value: "list", label: "List" }], crm.view, function (v) { crm.view = v; renderCrm(); });
     var panel = h("div");
     var bar = h("div", { "class": "bar2" }, [
       seg, search, tagSel,
@@ -458,8 +547,8 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
       { label: "Company", key: "x", render: function (c) { return h("span", { text: dash(c.fields.Company || null) }); } },
       { label: "Phone", key: "phone" },
       { label: "Stage", key: "stageId", render: function (c) {
-        var sel = h("select", { "aria-label": "Stage" }, crm.stages.map(function (s) { return h("option", { value: s.id, text: s.name }); }));
-        sel.value = c.stageId; sel.addEventListener("change", function () { moveTo(c, sel.value); }); return sel;
+        var sel = Dropdown(crm.stages.map(function (s) { return { value: s.id, label: s.name }; }), c.stageId, "Stage");
+        sel.addEventListener("change", function () { moveTo(c, sel.value); }); return sel;
       } },
       { label: "Tags", key: "x", render: function (c) { return h("span", { "class": "chips" }, tagsOf(c).map(tagChip)); } },
       { label: "Added", key: "createdAt", render: function (c) { return h("span", { text: fmt(c.createdAt) }); } }
@@ -505,14 +594,15 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         } })]));
     });
     var nn = h("input", { placeholder: "New tag name", maxlength: "30" });
-    var col = h("select", { "aria-label": "Colour" }, COLORS.map(function (c) { return h("option", { value: c, text: c }); }));
+    var col = Dropdown(COLORS, COLORS[0], "Colour");
     var add = h("button", { "class": "btn small", type: "button", text: "Add tag", onclick: function () { api("/api/crm/tags", { method: "POST", body: { name: nn.value, color: col.value } }).then(loadCrm).catch(function (e) { alert(e.message); }); } });
     panel.appendChild(h("div", { "class": "card" }, [h("h2", { text: "Tags" }), list, h("div", { "class": "row" }, [nn, col, add]),
       h("button", { "class": "btn alt small", type: "button", text: "Close", onclick: function () { panel.textContent = ""; } })]));
   }
 
   // contact drawer (new contact when id is null)
-  function closeDrawer() { drawerHost.textContent = ""; }
+  function onDrawerEsc(ev) { if (ev.key === "Escape") closeDrawer(); }
+  function closeDrawer() { drawerHost.textContent = ""; document.removeEventListener("keydown", onDrawerEsc); }
   function openDrawer(id) {
     if (!id) return drawer(null);
     api("/api/crm/contacts/" + id).then(drawer).catch(fail);
@@ -534,8 +624,7 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
       var i = h("input", { type: type || "text", value: val || "", maxlength: "200" }); inputs[key] = i;
       return h("div", {}, [h("label", { text: label }), i]);
     }
-    var stageSel = h("select", { "aria-label": "Stage" }, crm.stages.map(function (s) { return h("option", { value: s.id, text: s.name }); }));
-    stageSel.value = c ? c.stageId : (crm.stages[0] || {}).id;
+    var stageSel = Dropdown(crm.stages.map(function (s) { return { value: s.id, label: s.name }; }), c ? c.stageId : (crm.stages[0] || {}).id, "Stage");
     var msg = h("div", { "class": "err", role: "alert" });
     var grid = h("div", { "class": "grid2" }, [
       field("Name", "name", c && c.name), field("Email", "email", c && c.email, "email"), field("Phone", "phone", c && c.phone), field("Source", "source", c && c.source)
@@ -558,7 +647,7 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         } })]);
       }));
       var free = crm.tags.filter(function (tg) { return c.tagIds.indexOf(tg.id) < 0; });
-      var tagAdd = h("select", { "aria-label": "Add a tag" }, [h("option", { value: "", text: "Add a tag..." })].concat(free.map(function (tg) { return h("option", { value: tg.id, text: tg.name }); })));
+      var tagAdd = Dropdown([{ value: "", label: "Add a tag..." }].concat(free.map(function (tg) { return { value: tg.id, label: tg.name }; })), "", "Add a tag");
       tagAdd.addEventListener("change", function () {
         if (!tagAdd.value) return;
         api("/api/crm/contacts/" + c.id + "/tags", { method: "POST", body: { tagId: tagAdd.value } }).then(function () { openDrawer(c.id); loadCrm(); }).catch(fail);
@@ -579,6 +668,7 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     }
     drawerHost.appendChild(h("div", { "class": "shade", onclick: closeDrawer }));
     drawerHost.appendChild(h("aside", { "class": "drawer", role: "dialog", "aria-label": "Contact" }, kids));
+    document.addEventListener("keydown", onDrawerEsc);
   }
 
   function start() {
