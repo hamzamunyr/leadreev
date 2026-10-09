@@ -139,6 +139,7 @@ export function sitemapXml(posts) {
   const entries = [
     entry("/", "weekly", "1.0"),
     entry("/demos", "monthly", "0.8"),
+    entry("/what-you-get", "monthly", "0.8"),
     entry("/pricing", "weekly", "0.9"),
     entry("/blog", "weekly", "0.7"),
     ...posts.map((p) => entry(`/blog/${p.slug}`, "monthly", "0.6", p.date)),

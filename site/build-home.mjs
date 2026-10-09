@@ -125,8 +125,9 @@ const renderDemosMain = () => `<main>
 </section>${final}
 </main>`;
 
+const whatHead = head(c.whatYouGet);
 const what = `
-<section class="wrap section" id="what-you-get">${head(c.whatYouGet)}
+<section class="wrap section" id="what-you-get">${whatHead}
   <div class="grid">
     ${c.whatYouGet.items
       .map(
@@ -279,6 +280,19 @@ const demoCrumbs = crumbs([
   { name: "Home", href: "/", url: "https://leadreev.com/" },
   { name: c.demos.tag, url: c.demosPage.url },
 ]);
+const whatCrumbs = crumbs([
+  { name: "Home", href: "/", url: "https://leadreev.com/" },
+  { name: c.whatYouGet.tag, url: c.whatPage.url },
+]);
+const renderWhatMain = () => `<main>
+<section class="wrap section page-top" id="what-you-get">${whatCrumbs.html}${whatHead.replace("<h2", "<h1").replace("</h2>", "</h1>")}
+  <div class="grid">
+    ${c.whatYouGet.items
+      .map((it) => `<div class="gcard rv"><span class="gi">${svg(icons[it.icon], 26)}</span><div><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p></div></div>`)
+      .join("\n    ")}
+  </div>
+</section>${final}
+</main>`;
 
 // FAQ data for Google, taken from the same questions shown on the page.
 const faqSchema = JSON.stringify({
@@ -339,7 +353,7 @@ const pages = [
       title: c.meta.title,
       description: c.meta.description,
       url: c.meta.url,
-      main: `<main>${hero}${what}${how}${guarantee}${faq}${final}\n</main>`,
+      main: `<main>${hero}${how}${guarantee}${faq}${final}\n</main>`,
       prefix: "",
       bodyClass: "home",
       extraHead: `<script type="application/ld+json">${siteSchema}</script>\n<script type="application/ld+json">${faqSchema}</script>`,
@@ -358,6 +372,19 @@ const pages = [
     }),
   },
 ];
+
+pages.push({
+  file: "public/what-you-get.html",
+  html: renderPage({
+    title: c.whatPage.title,
+    description: c.whatPage.description,
+    url: c.whatPage.url,
+    main: renderWhatMain(),
+    prefix: "/",
+    bodyClass: "home",
+    extraHead: whatCrumbs.ld,
+  }),
+});
 
 const blog = blogPages({ root, brand: c.brand, esc, head, final, renderPage, crumbs });
 pages.push(...blog.pages);
@@ -387,7 +414,7 @@ for (const { file, html } of pages) {
 }
 
 writeFileSync(join(root, "public/sitemap.xml"), sitemapXml(blog.posts));
-console.log("Wrote site/public/sitemap.xml (" + (blog.posts.length + 9) + " urls)");
+console.log("Wrote site/public/sitemap.xml (" + (blog.posts.length + 10) + " urls)");
 
 const llms = [
   "# " + c.brand,
@@ -397,6 +424,7 @@ const llms = [
   "## Pages",
   "- [Home](https://leadreev.com/): " + c.hero.title,
   "- [Demo sites](https://leadreev.com/demos): " + c.demos.subtitle,
+  "- [What you get](https://leadreev.com/what-you-get): " + c.whatYouGet.subtitle,
   "- [Pricing](https://leadreev.com/pricing): " + c.pricing.planName + " for " + c.pricing.price + c.pricing.per + ", " + c.pricing.setup + ".",
   "- [Blog](https://leadreev.com/blog): " + blog.index.subtitle,
   "",
