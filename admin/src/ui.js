@@ -8,86 +8,91 @@ export const page = (nonce) => `<!doctype html>
 <meta name="robots" content="noindex, nofollow">
 <title>Lead Reev Admin</title>
 <style nonce="${nonce}">
-:root{--bg:#f8f8f8;--card:#fff;--ink:#000;--muted:#666;--line:rgba(0,0,0,.1)}
-@media(prefers-color-scheme:dark){:root{--bg:#0e0e0e;--card:#181818;--ink:#f5f5f5;--muted:#9a9a9a;--line:rgba(255,255,255,.12)}}
+/* Matches app/globals.css (the app.leadreev.com design system) so this admin tool reads as the
+   same product. No external fonts/scripts, per the file header comment — system-ui stack only. */
+:root{--bg:#f8f9fa;--card:#fff;--ink:#111;--muted:#6b7280;--line:#e5e7eb;--success:#10b981;--error:#ef4444}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif}
 button,input{font:inherit;color:inherit}
 .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
 .layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
-.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
-.brand{font-weight:600;font-size:17px;padding:4px 10px 16px}
-.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:0;background:transparent;cursor:pointer;color:var(--muted)}
-.nav:hover{background:var(--bg)}
-.nav[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.nav svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.side{background:var(--bg);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;padding:4px 10px 18px}
+.brand-dot{position:relative;flex:none;width:26px;height:26px;border-radius:999px;background:var(--ink)}
+.brand-dot::after{content:"";position:absolute;inset:0;margin:auto;width:9px;height:9px;border-radius:999px;background:#fff}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-radius:8px;border:0;background:transparent;cursor:pointer;color:var(--muted);font-weight:500}
+.nav:hover{background:rgba(0,0,0,.03)}
+.nav[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.nav svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .spacer{flex:1}
-.who{font-size:12px;color:var(--muted);padding:6px 10px;word-break:break-all}
+.who{font-size:13px;color:var(--muted);padding:6px 10px;word-break:break-all}
 .main{min-width:0}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line);align-items:center}.brand{padding:4px 8px;width:100%}.nav{width:auto;padding:8px 12px}.spacer,.who{display:none}}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end;margin-bottom:12px}
 .form label{margin:0 0 6px}
-select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .check{display:flex;gap:8px;align-items:center;margin:0}
 .check input{width:auto}
-.secret{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:14px;border-radius:12px;border:1px dashed var(--line)}
+.secret{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:14px;border-radius:12px;border:1px dashed var(--line);background:var(--bg)}
 .secret code{font:600 17px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px;user-select:all}
-.card{background:var(--card);border-radius:16px;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
 .login{max-width:380px;margin:12vh auto 0}
-h1{font-size:22px;margin:0 0 6px;font-weight:600}
+h1{font-size:22px;margin:0 0 6px;font-weight:600;letter-spacing:-.3px}
 .muted{color:var(--muted)}
 label{display:block;margin:16px 0 6px;font-size:14px}
-input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:transparent}
-.btn{display:inline-block;padding:10px 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font-weight:500}
-.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.btn{display:inline-block;padding:9px 16px;border-radius:8px;border:0;background:var(--ink);color:#fff;cursor:pointer;font-weight:500}
+.btn:hover{background:#242424}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.alt:hover{background:var(--bg)}
 .btn.small{padding:6px 10px;font-size:13px}
 .full{width:100%;margin-top:18px}
-.err{color:#d33;margin-top:12px;min-height:1.4em;font-size:14px}
+.err{color:var(--error);margin-top:12px;min-height:1.4em;font-size:14px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer}
-.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
-.stat{background:var(--card);border-radius:14px;padding:16px}
-.stat b{display:block;font-size:28px;font-weight:600;line-height:1.2}
-.stat span{color:var(--muted);font-size:13px}
+.tab[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.5px}
+.stat span{color:var(--muted);font-size:13px;font-weight:500}
 .bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .bar input{max-width:320px}
-.table{overflow-x:auto;background:var(--card);border-radius:14px}
+.table{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
 table{width:100%;border-collapse:collapse;white-space:nowrap}
 th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px}
 th{color:var(--muted);font-weight:500}
 tr:last-child td{border-bottom:0}
-h2{font-size:17px;margin:22px 0 10px;font-weight:600}
+h2{font-size:17px;margin:22px 0 10px;font-weight:600;letter-spacing:-.2px}
 .empty{padding:22px;color:var(--muted)}
 .gap{height:10px}
 .narrow{max-width:460px}
 .bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .bar2 input[type=search]{max-width:260px}
 .bar2 select{width:auto;padding:9px 12px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:var(--card);padding:8px 14px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .board{display:flex;gap:12px;overflow-x:auto;align-items:flex-start;padding-bottom:12px}
-.col{flex:0 0 250px;background:var(--card);border-radius:14px;padding:10px;min-height:120px}
+.col{flex:0 0 250px;background:var(--bg);border-radius:12px;padding:10px;min-height:120px}
 .col.over{outline:2px dashed var(--muted)}
 .col h3{font-size:14px;margin:4px 6px 10px;display:flex;justify-content:space-between;font-weight:600}
 .col h3 span{color:var(--muted);font-weight:400}
-.cardx{background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:grab;border:1px solid var(--line)}
+.cardx{background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:grab;border:1px solid var(--line)}
 .cardx b{display:block;font-weight:600;font-size:14px}
 .cardx small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
-.tag{font-size:11px;padding:2px 8px;border-radius:999px;color:#fff;background:#888}
-.c-red{background:#d33}.c-orange{background:#e8801a}.c-yellow{background:#b89400}.c-green{background:#1a9d4a}.c-blue{background:#2f6fe0}.c-purple{background:#8a4fd6}.c-pink{background:#d6489a}.c-gray{background:#888}
+.tag{font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;color:var(--ink);background:#e5e7eb}
+.c-red{background:#fecaca}.c-orange{background:#fed7aa}.c-yellow{background:#fef08a}.c-green{background:#bbf7d0}.c-blue{background:#bfdbfe}.c-purple{background:#e9d5ff}.c-pink{background:#fbcfe8}.c-gray{background:#e5e7eb}
 .shade{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:5}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);z-index:6;overflow-y:auto;padding:20px;box-shadow:-8px 0 30px rgba(0,0,0,.2)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);z-index:6;overflow-y:auto;padding:20px;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
 .drawer h2{margin-top:18px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2 label{margin:10px 0 4px;font-size:13px}
-.note{padding:10px 12px;border-radius:10px;background:var(--bg);margin-bottom:8px;white-space:pre-wrap;word-break:break-word}
+.note{padding:10px 12px;border-radius:8px;background:var(--bg);margin-bottom:8px;white-space:pre-wrap;word-break:break-word}
 .note small,.tl small{color:var(--muted)}
 .tl{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
-textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;font:inherit;color:inherit;min-height:70px}
+textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font:inherit;color:inherit;min-height:70px}
 .row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
 .row input,.row select{width:auto;flex:1;min-width:120px}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
@@ -173,7 +178,7 @@ textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--
   }
   function shell() {
     clear();
-    var side = h("nav", { "class": "side", "aria-label": "Admin" }, [h("div", { "class": "brand", text: "Lead Reev Admin" })]);
+    var side = h("nav", { "class": "side", "aria-label": "Admin" }, [h("div", { "class": "brand" }, [h("span", { "class": "brand-dot" }), h("span", { text: "Leadreev Admin" })])]);
     tabs.forEach(function (t) {
       side.appendChild(h("button", { "class": "nav", type: "button", "aria-pressed": String(state.tab === t[0]), onclick: function () { state.tab = t[0]; shell(); } }, [icon(t[0]), h("span", { text: t[1] })]));
     });
@@ -259,7 +264,7 @@ textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--
     var msg = h("div", { "class": "err", role: "alert" });
     var email = h("input", { type: "email", required: "", placeholder: "client@business.com" });
     var biz = h("input", { required: "", placeholder: "Business name", maxlength: "120" });
-    var plan = h("select", {}, [h("option", { value: "free", text: "Free plan" }), h("option", { value: "pro", text: "Pro plan" }), h("option", { value: "growth", text: "Growth plan" })]);
+    var plan = h("select", {}, [h("option", { value: "free", text: "No active plan" }), h("option", { value: "standard", text: "Lead Reev System — $167/mo" })]);
     var mail = h("input", { type: "checkbox" });
     var go = h("button", { "class": "btn", type: "submit", text: "Create account" });
     var form = h("form", { "class": "card" }, [

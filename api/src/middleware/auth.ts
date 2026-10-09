@@ -16,9 +16,3 @@ export async function requireAuth(c: Context<{ Bindings: Env }>, next: Next) {
   c.set("session", session);
   await next();
 }
-
-export async function requireStaff(c: Context<{ Bindings: Env }>, next: Next) {
-  const session = c.get("session");
-  if (session.role !== "staff") return c.json({ error: "forbidden" }, 403);
-  await next();
-}

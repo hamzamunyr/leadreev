@@ -254,7 +254,7 @@ async function createAccount(req, env, session) {
   const body = await req.json().catch(() => ({}));
   const email = cleanEmail(body.email);
   const org = typeof body.businessName === "string" ? body.businessName.trim().slice(0, 120) : "";
-  const plan = ["free", "pro", "growth"].includes(body.plan) ? body.plan : "free";
+  const plan = body.plan === "standard" ? "standard" : "free";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email." }, 400);
   if (org.length < 2) return json({ error: "Enter the business name." }, 400);
   if (await env.MAIN_DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first()) return json({ error: "That email already has an account." }, 409);

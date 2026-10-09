@@ -99,7 +99,7 @@ const events = (await (await call("/api/logins", { cookie: c })).json()).map((e)
 assert.ok(events.includes("blocked_email") && events.includes("signed_in") && events.includes("bad_code"));
 
 // 5b. create an account, log in material is valid, duplicate refused, reset password
-r = await call("/api/accounts", { method: "POST", cookie: c, body: { email: "Client@Biz.com", businessName: "Biz Roofing", plan: "pro", sendEmail: true } });
+r = await call("/api/accounts", { method: "POST", cookie: c, body: { email: "Client@Biz.com", businessName: "Biz Roofing", plan: "standard", sendEmail: true } });
 assert.equal(r.status, 200);
 const acct = await r.json();
 assert.equal(acct.email, "client@biz.com");
@@ -107,7 +107,7 @@ assert.equal(acct.password.length, 16);
 assert.equal(acct.emailed, true);
 assert.equal(mainDb.prepare("SELECT COUNT(*) c FROM pipeline_stages").get().c, 5);
 assert.equal(mainDb.prepare("SELECT COUNT(*) c FROM contact_fields").get().c, 6);
-assert.equal(mainDb.prepare("SELECT plan FROM subscriptions s JOIN users u ON u.organization_id = s.organization_id WHERE u.email = 'client@biz.com'").get().plan, "pro");
+assert.equal(mainDb.prepare("SELECT plan FROM subscriptions s JOIN users u ON u.organization_id = s.organization_id WHERE u.email = 'client@biz.com'").get().plan, "standard");
 const stored = mainDb.prepare("SELECT password_hash h FROM users WHERE email = 'client@biz.com'").get().h;
 const [saltHex, keyHex] = stored.split(":");
 const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(acct.password), "PBKDF2", false, ["deriveBits"]);
