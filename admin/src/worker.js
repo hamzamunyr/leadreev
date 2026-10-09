@@ -312,7 +312,7 @@ export default {
         headers: {
           ...baseHeaders,
           "Content-Type": "text/html; charset=utf-8",
-          "Content-Security-Policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+          "Content-Security-Policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; img-src 'self' data: https://api.dicebear.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
         },
       });
     }

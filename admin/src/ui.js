@@ -98,16 +98,17 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600;letter-spacing:-.2px}
 .board::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:999px}
 .board::-webkit-scrollbar-track{background:transparent}
 .table{scrollbar-width:thin;scrollbar-color:#d1d5db transparent}
-.col{flex:0 0 250px;background:var(--bg);border-radius:12px;padding:10px;min-height:120px}
+.col{flex:0 0 288px;background:var(--bg);border-radius:12px;padding:12px;min-height:120px}
 .col.over{outline:2px dashed var(--muted)}
-.col h3{font-size:14px;margin:4px 6px 10px;display:flex;justify-content:space-between;font-weight:600}
-.col h3 span{color:var(--muted);font-weight:400}
-.cardx{background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:grab;border:1px solid var(--line);transition:box-shadow .15s,border-color .15s}
+.col h3{font-size:16px;margin:4px 6px 10px;display:flex;justify-content:space-between;font-weight:600}
+.col h3 span{color:var(--muted);font-weight:500;font-size:13px}
+.cardx{background:#fff;border-radius:12px;padding:16px;margin-bottom:8px;cursor:grab;border:1px solid var(--line);transition:box-shadow .15s,border-color .15s}
 .cardx:hover{box-shadow:0 1px 4px rgba(0,0,0,.07);border-color:#d1d5db}
-.cardx b{display:block;font-weight:600;font-size:14px}
-.cardx small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.cardx b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cardx small{display:block;color:var(--muted);font-size:13px;font-weight:500;margin-top:2px}
+.leadcell{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:none;cursor:pointer;text-align:left}
 .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
-.tag{font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;color:var(--ink);background:#e5e7eb}
+.tag{font-size:13px;font-weight:500;padding:2px 8px;border-radius:999px;color:var(--ink);background:#e5e7eb}
 .c-red{background:#fecaca}.c-orange{background:#fed7aa}.c-yellow{background:#fef08a}.c-green{background:#bbf7d0}.c-blue{background:#bfdbfe}.c-purple{background:#e9d5ff}.c-pink{background:#fbcfe8}.c-gray{background:#e5e7eb}
 .shade{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:5}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);z-index:6;overflow-y:auto;padding:20px;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
@@ -153,7 +154,18 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     });
   }
   function fmt(ms) { return new Date(ms).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); }
+  function fmtShort(ms) { return new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" }); }
   function dash(v) { return v === null || v === undefined ? "-" : String(v); }
+  // Same DiceBear Notionists avatar the app's own Avatar component uses, seeded by name, so a
+  // contact looks identical whether you see them in admin or in app.leadreev.com.
+  function avatar(name, size) {
+    size = size || 36;
+    return h("img", {
+      src: "https://api.dicebear.com/9.x/notionists/svg?seed=" + encodeURIComponent(name) + "&backgroundColor=f5f5f5",
+      alt: name, width: String(size), height: String(size),
+      style: "width:" + size + "px;height:" + size + "px;border-radius:999px;background:var(--bg);flex:none;object-fit:cover"
+    });
+  }
 
   // ---- sign in ----
   function loginView() {
@@ -636,10 +648,31 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     return h("span", {}, [file, h("button", { "class": "btn alt small", type: "button", text: "Import CSV", onclick: function () { file.click(); } })]);
   }
 
+  // Same stage color cycle the app's CRM board/list uses, keyed by stage position (not identity),
+  // so column N looks the same color in both places.
+  var STAGE_COLORS = ["#f5f5f5", "#fb923c", "#ec4899", "#34d399", "#e5e7eb"];
+  function stageColor(stageId) {
+    var i = crm.stages.findIndex(function (s) { return s.id === stageId; });
+    return STAGE_COLORS[Math.max(0, i) % STAGE_COLORS.length];
+  }
+  function stageName(stageId) {
+    var s = crm.stages.filter(function (x) { return x.id === stageId; })[0];
+    return s ? s.name : "-";
+  }
+  function stagePill(stageId) {
+    return h("span", { text: stageName(stageId), style: "display:inline-block;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:500;color:var(--ink);background:" + stageColor(stageId) });
+  }
+
   function contactCard(c) {
-    var sub = [c.fields.Company, c.phone].filter(Boolean).join(" - ");
-    var card = h("div", { "class": "cardx", tabindex: "0", role: "button" }, [h("b", { text: c.name }), sub ? h("small", { text: sub }) : null,
-      tagsOf(c).length ? h("div", { "class": "chips" }, tagsOf(c).map(tagChip)) : null]);
+    var tags = tagsOf(c);
+    var card = h("div", { "class": "cardx", tabindex: "0", role: "button", style: "display:flex;align-items:flex-start;gap:12px" }, [
+      avatar(c.name),
+      h("div", { style: "min-width:0" }, [
+        h("b", { text: c.name }),
+        tags.length ? h("div", { "class": "chips" }, tags.map(tagChip)) : null,
+        h("small", { text: "Active " + fmtShort(c.updatedAt) })
+      ])
+    ]);
     card.draggable = true;
     card.addEventListener("dragstart", function (ev) { ev.dataTransfer.setData("text/plain", c.id); });
     card.addEventListener("click", function () { openDrawer(c.id); });
@@ -669,15 +702,19 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     var rows = crm.contacts;
     if (!rows.length) return h("div", { "class": "table" }, [h("div", { "class": "empty", text: "No contacts found." })]);
     return table([
-      { label: "Name", key: "name", render: function (c) { return h("button", { "class": "btn alt small", type: "button", text: c.name, onclick: function () { openDrawer(c.id); } }); } },
-      { label: "Company", key: "x", render: function (c) { return h("span", { text: dash(c.fields.Company || null) }); } },
-      { label: "Phone", key: "phone" },
-      { label: "Stage", key: "stageId", render: function (c) {
-        var sel = Dropdown(crm.stages.map(function (s) { return { value: s.id, label: s.name }; }), c.stageId, "Stage");
-        sel.addEventListener("change", function () { moveTo(c, sel.value); }); return sel;
+      { label: "Lead", key: "name", render: function (c) {
+        var tags = tagsOf(c);
+        return h("button", { "class": "leadcell", type: "button", onclick: function () { openDrawer(c.id); } }, [
+          avatar(c.name, 32),
+          h("div", { style: "min-width:0" }, [
+            h("div", { style: "display:flex;align-items:center;gap:6px" }, [h("span", { text: c.name, style: "font-weight:600;font-size:14px" })].concat(tags.map(tagChip))),
+            h("div", { "class": "muted", style: "font-size:13px" }, [h("span", { text: c.email || "-" })])
+          ])
+        ]);
       } },
-      { label: "Tags", key: "x", render: function (c) { return h("span", { "class": "chips" }, tagsOf(c).map(tagChip)); } },
-      { label: "Added", key: "createdAt", render: function (c) { return h("span", { text: fmt(c.createdAt) }); } }
+      { label: "Stage", key: "stageId", render: function (c) { return stagePill(c.stageId); } },
+      { label: "Source", key: "source", render: function (c) { return h("span", { text: dash(c.source) }); } },
+      { label: "Last activity", key: "updatedAt", render: function (c) { return h("span", { text: fmtShort(c.updatedAt) }); } }
     ], rows, "No contacts found.");
   }
 
