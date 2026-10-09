@@ -17,7 +17,7 @@ const d1 = (db) => ({
   batch: async (stmts) => { for (const st of stmts) await st.run(); },
 });
 const adminDb = new DatabaseSync(":memory:");
-for (const f of ["0001_init", "0002_audit", "0003_credentials", "0004_crm"]) adminDb.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8"));
+for (const f of ["0001_init", "0002_audit", "0003_credentials", "0004_crm", "0005_payments"]) adminDb.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8"));
 const PW = "correct horse battery";
 const salt = randomBytes(16);
 adminDb.prepare("INSERT INTO admin_credentials VALUES (?, ?, ?)").run("hamzamunyr@gmail.com", salt.toString("hex") + ":" + pbkdf2Sync(PW, salt, 100000, 32, "sha256").toString("hex"), Date.now());
@@ -120,6 +120,19 @@ r = await call("/api/accounts/reset-password", { method: "POST", cookie: c, body
 assert.notEqual((await r.json()).password, acct.password);
 assert.equal((await call("/api/accounts/reset-password", { method: "POST", cookie: c, body: { email: "nobody@x.com" } })).status, 404);
 assert.equal((await (await call("/api/audit", { cookie: c })).json()).length, 2);
+
+// 5d. payment requests: org picker surfaces the owner's email, sending fails gracefully with no
+// Paddle secrets configured (no fetch to Paddle happens — the global fetch mock would throw if it did)
+const orgs = await (await call("/api/payments/organizations", { cookie: c })).json();
+const acme = orgs.find((o) => o.name === "Acme");
+assert.equal(acme.owner_email, "owner@acme.com");
+assert.equal(acme.plan, "pro");
+r = await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com" } });
+assert.equal(r.status, 502);
+assert.match((await r.json()).error, /Paddle isn't configured/);
+assert.equal((await (await call("/api/payments/requests", { cookie: c })).json()).length, 0, "the failed attempt was never recorded");
+assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "not-an-email" } })).status, 400);
+assert.equal((await call("/api/payments/requests", { method: "POST", body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com" } })).status, 401);
 
 // 5c. change password: wrong current refused, short refused, then the new one works for sign-in
 assert.equal((await call("/api/password", { method: "POST", cookie: c, body: { current: "nope nope nope", next: "a much longer new password" } })).status, 401);

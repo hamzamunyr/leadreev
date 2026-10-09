@@ -191,9 +191,10 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     leads: "M4 6h16M4 12h16M4 18h10",
     accounts: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
     logins: "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z",
-    settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
+    settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
+    payments: "M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
   };
-  var tabs = [["overview", "Overview"], ["crm", "CRM"], ["leads", "Free-site leads"], ["accounts", "Accounts"], ["logins", "Security log"], ["settings", "My password"]];
+  var tabs = [["overview", "Overview"], ["crm", "CRM"], ["payments", "Payment requests"], ["leads", "Free-site leads"], ["accounts", "Accounts"], ["logins", "Security log"], ["settings", "My password"]];
   var body;
   function icon(name) {
     var ns = "http://www.w3.org/2000/svg";
@@ -212,7 +213,7 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     side.appendChild(h("button", { "class": "nav", type: "button", onclick: function () { api("/api/logout", { method: "POST" }).then(loginView); } }, [h("span", { text: "Sign out" })]));
     body = h("div", { "class": "wrap" }, [h("h1", { text: tabs.filter(function (t) { return t[0] === state.tab; })[0][1] }), h("div", { "class": "gap" })]);
     app.appendChild(h("div", { "class": "layout" }, [side, h("main", { "class": "main" }, [body])]));
-    ({ overview: overviewView, crm: crmView, leads: leadsView, accounts: accountsView, logins: loginsView, settings: settingsView })[state.tab]();
+    ({ overview: overviewView, crm: crmView, payments: paymentsView, leads: leadsView, accounts: accountsView, logins: loginsView, settings: settingsView })[state.tab]();
   }
   function fail(e) { if (e.status === 401) return loginView(); body.appendChild(h("div", { "class": "empty", text: e.message })); }
 
@@ -406,6 +407,76 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     body.appendChild(searchBar("Search email or organization", load));
     body.appendChild(holder);
     load("");
+  }
+
+  // ---- payment requests: pick a client, send a Paddle payment link by email, see the send log ----
+  function paymentsView() {
+    var holder = h("div");
+    body.appendChild(holder);
+
+    function render(orgs) {
+      holder.textContent = "";
+      var msg = h("div", { "class": "err", role: "alert" });
+      var options = orgs.length
+        ? orgs.map(function (o) { return { value: o.id, label: o.name + (o.plan === "standard" && o.status === "active" ? " — already paying" : "") }; })
+        : [{ value: "", label: "No organizations yet" }];
+      var orgSel = Dropdown(options, options[0].value, "Client");
+      var emailInput = h("input", { type: "email", placeholder: "client@business.com", value: (orgs[0] && orgs[0].owner_email) || "" });
+      orgSel.addEventListener("change", function () {
+        var o = orgs.filter(function (x) { return x.id === orgSel.value; })[0];
+        emailInput.value = (o && o.owner_email) || "";
+      });
+      var go = h("button", { "class": "btn", type: "button", text: "Send payment request", onclick: function () {
+        if (!orgSel.value) { msg.textContent = "Pick a client first."; return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value)) { msg.textContent = "Enter a valid email."; return; }
+        var o = orgs.filter(function (x) { return x.id === orgSel.value; })[0];
+        msg.style.color = ""; msg.textContent = ""; go.disabled = true;
+        api("/api/payments/requests", { method: "POST", body: { organizationId: o.id, organizationName: o.name, email: emailInput.value } })
+          .then(function (d) {
+            msg.style.color = "inherit";
+            msg.textContent = d.emailed ? "Sent. The payment link was emailed to the client." : "Payment link created, but the email could not be sent — copy it from the history below.";
+            loadHist("");
+          })
+          .catch(function (e) { msg.style.color = ""; msg.textContent = e.message; })
+          .then(function () { go.disabled = false; });
+      } });
+      holder.appendChild(h("div", { "class": "card" }, [
+        h("h2", { text: "Send a payment request" }),
+        h("div", { "class": "form" }, [
+          h("div", {}, [h("label", { text: "Client" }), orgSel]),
+          h("div", {}, [h("label", { text: "Email" }), emailInput]),
+          h("div", {}, [h("label", { text: "Amount" }), h("div", { text: "$167.00 / month", style: "padding:10px 0;font-weight:600" })])
+        ]),
+        go, msg
+      ]));
+
+      holder.appendChild(h("h2", { text: "History" }));
+      var histHolder = h("div");
+      function loadHist(q) {
+        api("/api/payments/requests" + (q ? "?q=" + encodeURIComponent(q) : "")).then(function (rows) {
+          histHolder.textContent = "";
+          histHolder.appendChild(table([
+            { label: "Client", key: "organization_name" },
+            { label: "Email", key: "email" },
+            { label: "Amount", key: "amount_cents", render: function (r) { return h("span", { text: "$" + (r.amount_cents / 100).toFixed(2) }); } },
+            { label: "Status", key: "status", render: function (r) {
+              return h("span", { "class": "tag " + (r.status === "paid" ? "c-green" : r.status === "failed" ? "c-red" : "c-gray"), text: r.status });
+            } },
+            { label: "Sent", key: "created_at", render: function (r) { return h("span", { text: fmt(r.created_at) }); } },
+            { label: "", key: "id", render: function (r) {
+              if (r.status === "paid") return null;
+              return h("button", { "class": "btn alt small", type: "button", text: "Mark paid", onclick: function () {
+                api("/api/payments/requests/" + r.id + "/mark-paid", { method: "POST" }).then(function () { loadHist(q); }).catch(function (e) { alert(e.message); });
+              } });
+            } }
+          ], rows, "No payment requests sent yet."));
+        }).catch(fail);
+      }
+      holder.appendChild(searchBar("Search client or email", loadHist));
+      holder.appendChild(histHolder);
+      loadHist("");
+    }
+    api("/api/payments/organizations").then(render).catch(fail);
   }
 
   function settingsView() {

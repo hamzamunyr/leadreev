@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { pbkdf2Sync, randomBytes } from "node:crypto";
 import worker from "../src/worker.js";
 const d1 = (db) => ({ prepare: (sql) => { const m = (a) => ({ first: async () => db.prepare(sql).get(...a) ?? null, all: async () => ({ results: db.prepare(sql).all(...a) }), run: async () => db.prepare(sql).run(...a) }); return { ...m([]), bind: (...a) => m(a) }; }, batch: async (st) => { for (const x of st) await x.run(); } });
-const a = new DatabaseSync(":memory:"); for (const f of ["0001_init", "0002_audit", "0003_credentials", "0004_crm"]) a.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8"));
+const a = new DatabaseSync(":memory:"); for (const f of ["0001_init", "0002_audit", "0003_credentials", "0004_crm", "0005_payments"]) a.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8"));
 const salt = randomBytes(16);
 a.prepare("INSERT INTO admin_credentials VALUES (?, ?, ?)").run("hamzamunyr@gmail.com", salt.toString("hex") + ":" + pbkdf2Sync("preview-password-123", salt, 100000, 32, "sha256").toString("hex"), Date.now());
 const m = new DatabaseSync(":memory:");

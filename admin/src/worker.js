@@ -2,6 +2,7 @@
 // with a one-time code sent by email. Sign-in state lives in ADMIN_DB; business data is read from MAIN_DB.
 import { page } from "./ui.js";
 import { crmRoute } from "./crm.js";
+import { paymentsRoute } from "./payments.js";
 
 const CODE_TTL = 10 * 60 * 1000;
 const SESSION_TTL = 8 * 60 * 60 * 1000;
@@ -343,6 +344,8 @@ export default {
     }
     const crm = await crmRoute(req, env, session, url);
     if (crm) return crm;
+    const pay = await paymentsRoute(req, env, session, url);
+    if (pay) return pay;
     if (path === "/api/overview") return json(await overview(env));
     if (path === "/api/leads") return json(await leads(env, url));
     if (path === "/api/leads.csv") {
