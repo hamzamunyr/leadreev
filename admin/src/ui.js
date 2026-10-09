@@ -114,8 +114,11 @@ body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none!importa
 .namerow{display:flex;align-items:center;gap:6px}
 .leadcell .leadname{font-weight:600;font-size:14px}
 .cell-sub{font-size:13px;color:var(--muted)}
-.row-actions{display:flex;gap:6px;align-items:center}
+.row-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .row-actions input[type=number]{width:110px}
+.items-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.item-row{width:100%}
+.item-row input[type=text]{flex:1;min-width:180px}
 .avatar{border-radius:999px;background:var(--bg);flex:none;object-fit:cover}
 .avatar-36{width:36px;height:36px}
 .avatar-32{width:32px;height:32px}
@@ -464,7 +467,7 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         var o = orgs.filter(function (x) { return x.id === orgSel.value; })[0];
         emailInput.value = (o && o.owner_email) || "";
       });
-      var itemsHolder = h("div", { "class": "form" });
+      var itemsHolder = h("div", { "class": "items-list" });
       var items = [];
 
       function addItem() {
@@ -477,7 +480,7 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
           row.remove();
           renderRemoveButtons();
         } });
-        var row = h("div", { "class": "row-actions" }, [
+        var row = h("div", { "class": "row-actions item-row" }, [
           descriptionInput,
           h("span", { text: "$" }),
           amountInput,
