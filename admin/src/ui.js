@@ -14,6 +14,24 @@ export const page = (nonce) => `<!doctype html>
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input{font:inherit;color:inherit}
 .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{font-weight:600;font-size:17px;padding:4px 10px 16px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:0;background:transparent;cursor:pointer;color:var(--muted)}
+.nav:hover{background:var(--bg)}
+.nav[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.nav svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spacer{flex:1}
+.who{font-size:12px;color:var(--muted);padding:6px 10px;word-break:break-all}
+.main{min-width:0}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line);align-items:center}.brand{padding:4px 8px;width:100%}.nav{width:auto;padding:8px 12px}.spacer,.who{display:none}}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end;margin-bottom:12px}
+.form label{margin:0 0 6px}
+select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.check{display:flex;gap:8px;align-items:center;margin:0}
+.check input{width:auto}
+.secret{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:14px;border-radius:12px;border:1px dashed var(--line)}
+.secret code{font:600 17px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px;user-select:all}
 .card{background:var(--card);border-radius:16px;padding:20px}
 .login{max-width:380px;margin:12vh auto 0}
 h1{font-size:22px;margin:0 0 6px;font-weight:600}
@@ -102,18 +120,33 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600}
     email.focus();
   }
 
-  // ---- dashboard shell ----
-  var tabs = [["overview", "Overview"], ["leads", "Free-site leads"], ["users", "Users"], ["logins", "Sign-ins"]];
+  // ---- dashboard shell: sidebar + page ----
+  var ICON = {
+    overview: "M3 12l9-9 9 9M5 10v10h14V10",
+    leads: "M4 6h16M4 12h16M4 18h10",
+    accounts: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+    logins: "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"
+  };
+  var tabs = [["overview", "Overview"], ["leads", "Free-site leads"], ["accounts", "Accounts"], ["logins", "Security log"]];
   var body;
+  function icon(name) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+    var path = document.createElementNS(ns, "path"); path.setAttribute("d", ICON[name]); svg.appendChild(path);
+    return svg;
+  }
   function shell() {
     clear();
-    var tabBar = h("div", { "class": "tabs" }, tabs.map(function (t) {
-      return h("button", { "class": "tab", type: "button", "aria-pressed": String(state.tab === t[0]), text: t[1], onclick: function () { state.tab = t[0]; shell(); } });
-    }));
-    var out = h("button", { "class": "btn alt small", type: "button", text: "Sign out (" + state.email + ")", onclick: function () { api("/api/logout", { method: "POST" }).then(loginView); } });
-    body = h("div");
-    app.appendChild(h("div", { "class": "wrap" }, [h("div", { "class": "top" }, [h("h1", { text: "Lead Reev Admin" }), out]), h("div", { "class": "top" }, [tabBar]), body]));
-    ({ overview: overviewView, leads: leadsView, users: usersView, logins: loginsView })[state.tab]();
+    var side = h("nav", { "class": "side", "aria-label": "Admin" }, [h("div", { "class": "brand", text: "Lead Reev Admin" })]);
+    tabs.forEach(function (t) {
+      side.appendChild(h("button", { "class": "nav", type: "button", "aria-pressed": String(state.tab === t[0]), onclick: function () { state.tab = t[0]; shell(); } }, [icon(t[0]), h("span", { text: t[1] })]));
+    });
+    side.appendChild(h("div", { "class": "spacer" }));
+    side.appendChild(h("div", { "class": "who", text: state.email }));
+    side.appendChild(h("button", { "class": "nav", type: "button", onclick: function () { api("/api/logout", { method: "POST" }).then(loginView); } }, [h("span", { text: "Sign out" })]));
+    body = h("div", { "class": "wrap" }, [h("h1", { text: tabs.filter(function (t) { return t[0] === state.tab; })[0][1] }), h("div", { "class": "gap" })]);
+    app.appendChild(h("div", { "class": "layout" }, [side, h("main", { "class": "main" }, [body])]));
+    ({ overview: overviewView, leads: leadsView, accounts: accountsView, logins: loginsView })[state.tab]();
   }
   function fail(e) { if (e.status === 401) return loginView(); body.appendChild(h("div", { "class": "empty", text: e.message })); }
 
@@ -172,17 +205,64 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600}
     load("");
   }
 
-  function usersView() {
+  function copyBtn(text) {
+    return h("button", { "class": "btn alt small", type: "button", text: "Copy", onclick: function (ev) { var b = ev.target; navigator.clipboard.writeText(text).then(function () { b.textContent = "Copied"; }); } });
+  }
+  function secretBox(box, email, password, note) {
+    box.textContent = "";
+    box.appendChild(h("div", { "class": "secret" }, [
+      h("div", {}, [h("div", { "class": "muted", text: "Login for " + email }), h("code", { text: password })]),
+      copyBtn(password),
+      h("div", { "class": "muted", text: note })
+    ]));
+  }
+
+  function accountsView() {
     var holder = h("div");
+    var box = h("div");
+    var msg = h("div", { "class": "err", role: "alert" });
+    var email = h("input", { type: "email", required: "", placeholder: "client@business.com" });
+    var biz = h("input", { required: "", placeholder: "Business name", maxlength: "120" });
+    var plan = h("select", {}, [h("option", { value: "free", text: "Free plan" }), h("option", { value: "pro", text: "Pro plan" }), h("option", { value: "growth", text: "Growth plan" })]);
+    var mail = h("input", { type: "checkbox" });
+    var go = h("button", { "class": "btn", type: "submit", text: "Create account" });
+    var form = h("form", { "class": "card" }, [
+      h("h2", { text: "Create an account" }),
+      h("div", { "class": "form" }, [
+        h("div", {}, [h("label", { text: "Client email" }), email]),
+        h("div", {}, [h("label", { text: "Business name" }), biz]),
+        h("div", {}, [h("label", { text: "Plan" }), plan]),
+        h("label", { "class": "check" }, [mail, h("span", { text: "Email the login details" })])
+      ]),
+      go, msg, box
+    ]);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault(); msg.textContent = ""; go.disabled = true;
+      api("/api/accounts", { method: "POST", body: { email: email.value, businessName: biz.value, plan: plan.value, sendEmail: mail.checked } }).then(function (d) {
+        secretBox(box, d.email, d.password, "Shown once. " + (d.emailed ? "The login details were also emailed." : "Send it to the client yourself."));
+        email.value = ""; biz.value = ""; load("");
+      }).catch(function (e) { if (e.status === 401) return loginView(); msg.textContent = e.message; }).then(function () { go.disabled = false; });
+    });
+    body.appendChild(form);
+    body.appendChild(h("h2", { text: "All accounts" }));
+
     function load(q) {
       api("/api/users?q=" + encodeURIComponent(q)).then(function (rows) {
         holder.textContent = "";
         holder.appendChild(table([
           { label: "Email", key: "email" }, { label: "Organization", key: "organization" }, { label: "Role", key: "role" },
           { label: "Plan", key: "plan" }, { label: "Status", key: "status" },
-          { label: "Verified", key: "email_verified", render: function (r) { return h("span", { text: r.email_verified ? "Yes" : "No" }); } },
-          { label: "Joined", key: "created_at", render: function (r) { return h("span", { text: fmt(r.created_at) }); } }
-        ], rows, "No users found."));
+          { label: "Joined", key: "created_at", render: function (r) { return h("span", { text: fmt(r.created_at) }); } },
+          { label: "", key: "id", render: function (r) {
+            return h("button", { "class": "btn alt small", type: "button", text: "Reset password", onclick: function () {
+              if (!confirm("Reset the password for " + r.email + "? They will be signed out everywhere.")) return;
+              api("/api/accounts/reset-password", { method: "POST", body: { email: r.email } }).then(function (d) {
+                secretBox(box, d.email, d.password, "Shown once. Send it to the client yourself.");
+                window.scrollTo(0, 0);
+              }).catch(fail);
+            } });
+          } }
+        ], rows, "No accounts found."));
       }).catch(fail);
     }
     body.appendChild(searchBar("Search email or organization", load));
@@ -192,12 +272,19 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600}
 
   function loginsView() {
     api("/api/logins").then(function (rows) {
-      body.appendChild(h("div", { "class": "muted", text: "Latest 200 sign-in events. Blocked emails and wrong codes are listed too." }));
+      body.appendChild(h("h2", { text: "Sign-in attempts" }));
       body.appendChild(h("div", { "class": "gap" }));
       body.appendChild(table([
         { label: "When", key: "created_at", render: function (r) { return h("span", { text: fmt(r.created_at) }); } },
         { label: "Email", key: "email" }, { label: "Event", key: "event" }, { label: "IP", key: "ip" }
       ], rows, "No events yet."));
+      api("/api/audit").then(function (acts) {
+        body.appendChild(h("h2", { text: "Admin actions" }));
+        body.appendChild(table([
+          { label: "When", key: "created_at", render: function (r) { return h("span", { text: fmt(r.created_at) }); } },
+          { label: "Admin", key: "admin_email" }, { label: "Action", key: "action" }, { label: "Target", key: "target" }
+        ], acts, "Nothing yet."));
+      });
     }).catch(fail);
   }
 

@@ -190,6 +190,89 @@ async function users(env, url) {
   return rows.results;
 }
 
+
+// ---- accounts (same steps as signUp in api/src/services/auth.ts: organization, owner user, default fields and stages) ----
+const PBKDF2_ITERATIONS = 100_000;
+const DEFAULT_CONTACT_FIELDS = [
+  ["Company", "text"], ["Job title", "text"], ["Website", "text"], ["Industry", "text"], ["Location", "text"], ["Deal value", "number"],
+];
+const DEFAULT_STAGES = ["New", "Contacted", "Booked", "Won", "Lost"];
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+async function hashPassword(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" }, key, 256);
+  return `${hex(salt)}:${hex(bits)}`;
+}
+
+// 16 characters, no look-alikes (0/O, 1/l/I), from the secure random generator.
+const ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const tempPassword = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => ALPHABET[b % ALPHABET.length]).join("");
+
+const audit = (env, admin, action, target) =>
+  env.ADMIN_DB.prepare("INSERT INTO admin_audit (admin_email, action, target, created_at) VALUES (?, ?, ?, ?)").bind(admin, action, target || null, Date.now()).run();
+
+async function emailLogin(env, to, org, password) {
+  if (!env.RESEND_API_KEY) return false;
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: "Lead Reev <notifications@mail.leadreev.com>",
+      to,
+      subject: "Your Lead Reev account is ready",
+      html: `<p>Your Lead Reev account for ${org.replace(/[<>&"]/g, "")} is ready.</p><p>Sign in at <a href="https://app.leadreev.com/login">app.leadreev.com/login</a></p><p>Email: ${to}<br>Temporary password: <b>${password}</b></p><p>Please change your password after you sign in.</p>`,
+    }),
+  });
+  return res.ok;
+}
+
+async function createAccount(req, env, session) {
+  const body = await req.json().catch(() => ({}));
+  const email = cleanEmail(body.email);
+  const org = typeof body.businessName === "string" ? body.businessName.trim().slice(0, 120) : "";
+  const plan = ["free", "pro", "growth"].includes(body.plan) ? body.plan : "free";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email." }, 400);
+  if (org.length < 2) return json({ error: "Enter the business name." }, 400);
+  if (await env.MAIN_DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first()) return json({ error: "That email already has an account." }, 409);
+
+  const orgId = crypto.randomUUID();
+  const now = Date.now();
+  const password = tempPassword();
+  const passwordHash = await hashPassword(password);
+  const db = env.MAIN_DB;
+  const stmts = [
+    db.prepare("INSERT INTO organizations (id, name, created_at) VALUES (?, ?, ?)").bind(orgId, org, now),
+    db.prepare("INSERT INTO users (id, organization_id, email, password_hash, role, email_verified, created_at) VALUES (?, ?, ?, ?, 'owner', 1, ?)").bind(crypto.randomUUID(), orgId, email, passwordHash, now),
+    ...DEFAULT_CONTACT_FIELDS.map(([name, type], i) =>
+      db.prepare("INSERT INTO contact_fields (id, organization_id, name, type, options, position, created_at) VALUES (?, ?, ?, ?, NULL, ?, ?)").bind(crypto.randomUUID(), orgId, name, type, i, now)),
+    ...DEFAULT_STAGES.map((name, i) =>
+      db.prepare("INSERT INTO pipeline_stages (id, organization_id, name, position, created_at) VALUES (?, ?, ?, ?, ?)").bind(crypto.randomUUID(), orgId, name, i, now)),
+  ];
+  if (plan !== "free") {
+    stmts.push(db.prepare("INSERT INTO subscriptions (id, organization_id, provider, plan, status, created_at, updated_at) VALUES (?, ?, 'manual', ?, 'active', ?, ?)").bind(crypto.randomUUID(), orgId, plan, now, now));
+  }
+  await db.batch(stmts); // all or nothing
+  await audit(env, session.email, "account_created", `${email} (${org}, ${plan})`);
+  const emailed = body.sendEmail ? await emailLogin(env, email, org, password) : false;
+  return json({ ok: true, email, password, emailed });
+}
+
+async function resetPassword(req, env, session) {
+  const body = await req.json().catch(() => ({}));
+  const email = cleanEmail(body.email);
+  const user = await env.MAIN_DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+  if (!user) return json({ error: "No account with that email." }, 404);
+  const password = tempPassword();
+  await env.MAIN_DB.batch([
+    env.MAIN_DB.prepare("UPDATE users SET password_hash = ? WHERE id = ?").bind(await hashPassword(password), user.id),
+    env.MAIN_DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id), // signs them out everywhere
+  ]);
+  await audit(env, session.email, "password_reset", email);
+  return json({ ok: true, email, password });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -238,9 +321,13 @@ export default {
     const del = path.match(/^\/api\/leads\/([0-9a-f-]{36})$/);
     if (del && req.method === "DELETE") {
       await env.MAIN_DB.prepare("DELETE FROM local_leads WHERE id = ?").bind(del[1]).run();
+      await audit(env, session.email, "lead_deleted", del[1]);
       return json({ ok: true });
     }
     if (path === "/api/users") return json(await users(env, url));
+    if (path === "/api/accounts" && req.method === "POST") return createAccount(req, env, session);
+    if (path === "/api/accounts/reset-password" && req.method === "POST") return resetPassword(req, env, session);
+    if (path === "/api/audit") return json((await env.ADMIN_DB.prepare("SELECT admin_email, action, target, created_at FROM admin_audit ORDER BY id DESC LIMIT 100").all()).results);
     if (path === "/api/logins") {
       const rows = await env.ADMIN_DB.prepare("SELECT email, ip, event, created_at FROM admin_login_log ORDER BY id DESC LIMIT 200").all();
       return json(rows.results);
