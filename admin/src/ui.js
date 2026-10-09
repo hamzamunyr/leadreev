@@ -464,22 +464,48 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         var o = orgs.filter(function (x) { return x.id === orgSel.value; })[0];
         emailInput.value = (o && o.owner_email) || "";
       });
-      var amountInput = h("input", { type: "number", min: "1", step: "0.01", value: "167.00", "aria-label": "Amount in dollars" });
-      var amountSuffix = h("span", { "class": "cell-sub", text: "/ month" });
-      var descriptionInput = h("input", { type: "text", placeholder: "Lead Reev System", maxlength: "120", "aria-label": "What this invoice is for" });
-      var recurringBox = h("input", { type: "checkbox", checked: "" });
-      recurringBox.checked = true;
-      recurringBox.addEventListener("change", function () {
-        amountSuffix.textContent = recurringBox.checked ? "/ month" : "one-time";
-      });
+      var itemsHolder = h("div", { "class": "form" });
+      var items = [];
+
+      function addItem() {
+        var descriptionInput = h("input", { type: "text", placeholder: "Lead Reev System", maxlength: "120", "aria-label": "What this item is for" });
+        var amountInput = h("input", { type: "number", min: "1", step: "0.01", value: items.length ? "" : "167.00", "aria-label": "Amount in dollars" });
+        var recurringBox = h("input", { type: "checkbox", checked: "" });
+        recurringBox.checked = true;
+        var removeBtn = h("button", { "class": "btn alt small", type: "button", text: "Remove", onclick: function () {
+          items = items.filter(function (it) { return it.row !== row; });
+          row.remove();
+          renderRemoveButtons();
+        } });
+        var row = h("div", { "class": "row-actions" }, [
+          descriptionInput,
+          h("span", { text: "$" }),
+          amountInput,
+          h("label", { "class": "check" }, [recurringBox, h("span", { text: "monthly" })]),
+          removeBtn
+        ]);
+        itemsHolder.appendChild(row);
+        items.push({ row: row, descriptionInput: descriptionInput, amountInput: amountInput, recurringBox: recurringBox });
+        renderRemoveButtons();
+      }
+      function renderRemoveButtons() {
+        items.forEach(function (it) { it.row.querySelector("button").style.display = items.length > 1 ? "" : "none"; });
+      }
+      addItem();
+      var addItemBtn = h("button", { "class": "btn alt small", type: "button", text: "+ Add another item", onclick: addItem });
+
       var go = h("button", { "class": "btn", type: "button", text: "Send payment request", onclick: function () {
         if (!orgSel.value) { msg.textContent = "Pick a client first."; return; }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value)) { msg.textContent = "Enter a valid email."; return; }
-        var amountCents = Math.round(parseFloat(amountInput.value) * 100);
-        if (!amountCents || amountCents < 100) { msg.textContent = "Enter an amount of at least $1.00."; return; }
+        var lineItems = [];
+        for (var i = 0; i < items.length; i++) {
+          var amountCents = Math.round(parseFloat(items[i].amountInput.value) * 100);
+          if (!amountCents || amountCents < 100) { msg.textContent = "Enter an amount of at least $1.00 for every item."; return; }
+          lineItems.push({ description: items[i].descriptionInput.value, amountCents: amountCents, recurring: items[i].recurringBox.checked });
+        }
         var o = orgs.filter(function (x) { return x.id === orgSel.value; })[0];
         msg.classList.remove("ok"); msg.textContent = ""; go.disabled = true;
-        api("/api/payments/requests", { method: "POST", body: { organizationId: o.id, organizationName: o.name, email: emailInput.value, recurring: recurringBox.checked, amountCents: amountCents, description: descriptionInput.value } })
+        api("/api/payments/requests", { method: "POST", body: { organizationId: o.id, organizationName: o.name, email: emailInput.value, items: lineItems } })
           .then(function (d) {
             msg.classList.add("ok");
             msg.textContent = d.emailed ? "Sent. The payment link was emailed to the client." : "Payment link created, but the email could not be sent — copy it from the history below.";
@@ -492,11 +518,11 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         h("h2", { text: "Send a payment request" }),
         h("div", { "class": "form" }, [
           h("div", {}, [h("label", { text: "Client" }), orgSel]),
-          h("div", {}, [h("label", { text: "Email" }), emailInput]),
-          h("div", {}, [h("label", { text: "What's this for? (optional)" }), descriptionInput]),
-          h("div", {}, [h("label", { text: "Amount" }), h("div", { "class": "row-actions" }, [h("span", { text: "$" }), amountInput, amountSuffix])]),
-          h("label", { "class": "check" }, [recurringBox, h("span", { text: "Collect payment from client on a monthly basis" })])
+          h("div", {}, [h("label", { text: "Email" }), emailInput])
         ]),
+        h("label", { text: "What's this for?" }),
+        itemsHolder,
+        addItemBtn,
         go, msg
       ]));
 
@@ -512,9 +538,18 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
           histHolder.appendChild(table([
             { label: "Client", key: "organization_name" },
             { label: "Email", key: "email" },
-            { label: "For", key: "description", render: function (r) { return h("span", { "class": "cell-sub", text: r.description || "Lead Reev System" }); } },
+            { label: "For", key: "description", render: function (r) {
+              return h("span", { "class": "cell-sub", text: r.description || "Lead Reev System" });
+            } },
             { label: "Amount", key: "amount_cents", render: function (r) { return h("span", { text: "$" + (r.amount_cents / 100).toFixed(2) }); } },
-            { label: "Billing", key: "recurring", render: function (r) { return h("span", { text: r.recurring ? "Monthly" : "One-time" }); } },
+            { label: "Billing", key: "recurring", render: function (r) {
+              if (r.items && r.items.length > 1) {
+                var anyRecurring = r.items.some(function (it) { return it.recurring; });
+                var allRecurring = r.items.every(function (it) { return it.recurring; });
+                return h("span", { text: allRecurring ? "Monthly" : anyRecurring ? "Mixed" : "One-time" });
+              }
+              return h("span", { text: r.recurring ? "Monthly" : "One-time" });
+            } },
             { label: "Status", key: "status", render: function (r) {
               return h("span", { "class": "tag " + (STATUS_TAG[r.status] || "c-yellow"), text: STATUS_LABEL[r.status] || r.status });
             } },

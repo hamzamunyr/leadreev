@@ -24,37 +24,43 @@ async function getPaddleConfig(env) {
   return { apiHost: live ? "https://api.paddle.com" : "https://sandbox-api.paddle.com", apiKey, priceIdMonthly, priceIdOneTime, productId, webhookSecret };
 }
 
-async function createPaddleTransaction(env, { email, organizationId, recurring, amountCents, description }) {
+// items: [{ description, amountCents, recurring }, ...] -- one or more line items on the same
+// invoice/transaction. Paddle allows mixing one-time (billing_cycle null) and recurring items in
+// one transaction as long as all recurring items share the same interval -- true here since the
+// only interval this admin offers is monthly.
+async function createPaddleTransaction(env, { email, organizationId, items }) {
   const config = await getPaddleConfig(env);
   if (!config) {
     return { error: "Paddle isn't configured on this deployment yet. Add PADDLE_API_KEY (or PADDLE_SANDBOX_API_KEY) and PADDLE_PRICE_ID_STANDARD (or PADDLE_SANDBOX_PRICE_ID_STANDARD) as Worker secrets." };
   }
-  let item;
-  if (amountCents === AMOUNT_CENTS && !description) {
-    // The common case: bill the catalog price so Paddle's own reporting groups these together.
-    const priceId = recurring ? config.priceIdMonthly : config.priceIdOneTime;
-    if (!priceId) return { error: "One-time billing isn't configured yet. Add PADDLE_PRICE_ID_STANDARD_ONETIME (or PADDLE_SANDBOX_PRICE_ID_STANDARD_ONETIME) as a Worker secret, or tick \"bill monthly\"." };
-    item = { price_id: priceId, quantity: 1 };
-  } else {
-    // A custom amount or a custom description: Paddle supports a one-off, non-catalog price inline
-    // on the transaction -- no need to pre-create a price in the dashboard for every amount/name
-    // staff might type in.
+  const paddleItems = [];
+  for (const line of items) {
+    if (items.length === 1 && line.amountCents === AMOUNT_CENTS && !line.description) {
+      // The common case: bill the catalog price so Paddle's own reporting groups these together.
+      const priceId = line.recurring ? config.priceIdMonthly : config.priceIdOneTime;
+      if (!priceId) return { error: "One-time billing isn't configured yet. Add PADDLE_PRICE_ID_STANDARD_ONETIME (or PADDLE_SANDBOX_PRICE_ID_STANDARD_ONETIME) as a Worker secret, or tick \"bill monthly\"." };
+      paddleItems.push({ price_id: priceId, quantity: 1 });
+      continue;
+    }
+    // A custom amount, a custom description, or more than one line item: Paddle supports a
+    // one-off, non-catalog price inline on the transaction -- no need to pre-create a price in
+    // the dashboard for every amount/name staff might type in.
     if (!config.productId) return { error: "Custom amounts aren't configured yet. Add PADDLE_PRODUCT_ID (or PADDLE_SANDBOX_PRODUCT_ID) as a Worker secret." };
-    item = {
+    paddleItems.push({
       quantity: 1,
       price: {
-        description: (description || DEFAULT_DESCRIPTION) + (recurring ? " (custom monthly)" : " (custom one-time)"),
+        description: (line.description || DEFAULT_DESCRIPTION) + (line.recurring ? " (custom monthly)" : " (custom one-time)"),
         product_id: config.productId,
-        unit_price: { amount: String(amountCents), currency_code: "USD" },
-        billing_cycle: recurring ? { interval: "month", frequency: 1 } : null,
+        unit_price: { amount: String(line.amountCents), currency_code: "USD" },
+        billing_cycle: line.recurring ? { interval: "month", frequency: 1 } : null,
       },
-    };
+    });
   }
   const res = await fetch(`${config.apiHost}/transactions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      items: [item],
+      items: paddleItems,
       customer: { email },
       collection_mode: "automatic",
       custom_data: { organizationId },
@@ -73,13 +79,23 @@ async function createPaddleTransaction(env, { email, organizationId, recurring, 
 
 // invoiceNumber: short, stable, non-guessable-enough id shown to the client (first 8 chars of
 // the payment_requests row id) -- not a sequential counter, since we don't need one.
-async function emailPaymentLink(env, { to, businessName, checkoutUrl, recurring, invoiceNumber, createdAt, amountCents, description }) {
+async function emailPaymentLink(env, { to, businessName, checkoutUrl, invoiceNumber, createdAt, items }) {
   if (!env.RESEND_API_KEY) return false;
-  const amount = (amountCents / 100).toFixed(2);
+  const totalCents = items.reduce((sum, line) => sum + line.amountCents, 0);
+  const amount = (totalCents / 100).toFixed(2);
+  const anyRecurring = items.some((line) => line.recurring);
   const safeName = businessName.replace(/[<>&"]/g, "");
-  const safeDescription = (description || DEFAULT_DESCRIPTION).replace(/[<>&"]/g, "");
   const dateStr = new Date(createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-  const billingLine = recurring ? `$${amount} <span style="color:#6b7280">/ month, billed automatically</span>` : `$${amount} <span style="color:#6b7280">one-time</span>`;
+  const rows = items.map((line) => {
+    const lineAmount = (line.amountCents / 100).toFixed(2);
+    const safeDescription = (line.description || DEFAULT_DESCRIPTION).replace(/[<>&"]/g, "");
+    const lineBilling = line.recurring ? `$${lineAmount} <span style="color:#6b7280">/ month</span>` : `$${lineAmount} <span style="color:#6b7280">one-time</span>`;
+    return `
+      <tr style="border-bottom:1px solid #e5e7eb">
+        <td style="padding:14px 0;font-size:14px">${safeDescription}${line.recurring ? " (monthly)" : " (one-time)"}</td>
+        <td style="padding:14px 0;font-size:14px;text-align:right">${lineBilling}</td>
+      </tr>`;
+  }).join("");
   const html = `
 <div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;color:#111">
   <div style="padding:28px 0 20px;border-bottom:2px solid #111">
@@ -104,11 +120,7 @@ async function emailPaymentLink(env, { to, businessName, checkoutUrl, recurring,
         <th style="text-align:right;padding:10px 0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280">Amount</th>
       </tr>
     </thead>
-    <tbody>
-      <tr style="border-bottom:1px solid #e5e7eb">
-        <td style="padding:14px 0;font-size:14px">${safeDescription}${recurring ? " (monthly)" : " (one-time)"}</td>
-        <td style="padding:14px 0;font-size:14px;text-align:right">${billingLine}</td>
-      </tr>
+    <tbody>${rows}
     </tbody>
     <tfoot>
       <tr>
@@ -131,7 +143,7 @@ async function emailPaymentLink(env, { to, businessName, checkoutUrl, recurring,
     body: JSON.stringify({
       from: "Lead Reev <notifications@mail.leadreev.com>",
       to,
-      subject: `Invoice #${invoiceNumber} from Lead Reev — $${amount}${recurring ? "/mo" : ""}`,
+      subject: `Invoice #${invoiceNumber} from Lead Reev — $${amount}${anyRecurring ? "/mo" : ""}`,
       html,
     }),
   });
@@ -240,37 +252,50 @@ export async function paymentsRoute(req, env, session, url) {
     const where = q ? "WHERE organization_name LIKE ?1 ESCAPE '\\' OR email LIKE ?1 ESCAPE '\\'" : "";
     const args = q ? [`%${q.replace(/[%_\\]/g, (c) => "\\" + c)}%`] : [];
     const { results } = await db
-      .prepare(`SELECT id, organization_id, organization_name, email, amount_cents, currency, status, checkout_url, recurring, description, created_by, created_at, paid_at FROM payment_requests ${where} ORDER BY created_at DESC LIMIT 500`)
+      .prepare(`SELECT id, organization_id, organization_name, email, amount_cents, currency, status, checkout_url, recurring, description, items, created_by, created_at, paid_at FROM payment_requests ${where} ORDER BY created_at DESC LIMIT 500`)
       .bind(...args)
       .all();
-    return jsonRes(results);
+    // items is stored as a JSON string; hand the parsed array to the client instead.
+    return jsonRes(results.map((r) => ({ ...r, items: r.items ? JSON.parse(r.items) : null })));
   }
 
   if (path === "/api/payments/requests" && method === "POST") {
     const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
     const organizationName = typeof body.organizationName === "string" ? body.organizationName.trim().slice(0, 120) : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase().slice(0, 200) : "";
-    const recurring = body.recurring !== false; // defaults to true (bill monthly) unless explicitly unticked
-    const amountCents = body.amountCents === undefined ? AMOUNT_CENTS : Math.round(Number(body.amountCents));
-    const description = typeof body.description === "string" ? body.description.trim().slice(0, 120) : "";
+    const rawItems = Array.isArray(body.items) ? body.items : [];
     if (!organizationId || !organizationName) return err("Pick a client first.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err("Enter a valid email.");
-    if (!Number.isInteger(amountCents) || amountCents < MIN_AMOUNT_CENTS || amountCents > MAX_AMOUNT_CENTS) {
-      return err(`Enter an amount between $${(MIN_AMOUNT_CENTS / 100).toFixed(2)} and $${(MAX_AMOUNT_CENTS / 100).toFixed(2)}.`);
+    if (!rawItems.length) return err("Add at least one line item.");
+    if (rawItems.length > 10) return err("Too many line items (max 10).");
+    const items = [];
+    for (const raw of rawItems) {
+      const amountCents = Math.round(Number(raw.amountCents));
+      if (!Number.isInteger(amountCents) || amountCents < MIN_AMOUNT_CENTS || amountCents > MAX_AMOUNT_CENTS) {
+        return err(`Enter an amount between $${(MIN_AMOUNT_CENTS / 100).toFixed(2)} and $${(MAX_AMOUNT_CENTS / 100).toFixed(2)}.`);
+      }
+      items.push({
+        description: typeof raw.description === "string" ? raw.description.trim().slice(0, 120) : "",
+        amountCents,
+        recurring: raw.recurring !== false, // defaults to true (bill monthly) unless explicitly unticked
+      });
     }
 
-    const result = await createPaddleTransaction(env, { email, organizationId, recurring, amountCents, description });
+    const result = await createPaddleTransaction(env, { email, organizationId, items });
     if (result.error) return err(result.error, 502);
 
     const id = crypto.randomUUID();
     const now = Date.now();
+    const amountCents = items.reduce((sum, line) => sum + line.amountCents, 0);
+    const recurring = items.some((line) => line.recurring);
+    const description = items.map((line) => line.description || DEFAULT_DESCRIPTION).join(", ").slice(0, 120);
     await db
       .prepare(
-        "INSERT INTO payment_requests (id, organization_id, organization_name, email, amount_cents, currency, status, checkout_url, paddle_transaction_id, recurring, description, created_by, created_at) VALUES (?, ?, ?, ?, ?, 'usd', 'sent', ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO payment_requests (id, organization_id, organization_name, email, amount_cents, currency, status, checkout_url, paddle_transaction_id, recurring, description, items, created_by, created_at) VALUES (?, ?, ?, ?, ?, 'usd', 'sent', ?, ?, ?, ?, ?, ?, ?)"
       )
-      .bind(id, organizationId, organizationName, email, amountCents, result.checkoutUrl, result.transactionId, recurring ? 1 : 0, description || null, session.email, now)
+      .bind(id, organizationId, organizationName, email, amountCents, result.checkoutUrl, result.transactionId, recurring ? 1 : 0, description, JSON.stringify(items), session.email, now)
       .run();
-    const emailed = await emailPaymentLink(env, { to: email, businessName: organizationName, checkoutUrl: result.checkoutUrl, recurring, invoiceNumber: id.slice(0, 8), createdAt: now, amountCents, description });
+    const emailed = await emailPaymentLink(env, { to: email, businessName: organizationName, checkoutUrl: result.checkoutUrl, invoiceNumber: id.slice(0, 8), createdAt: now, items });
     await audit(env, session.email, "payment_request_sent", `${organizationName} (${email})`);
     return jsonRes({ ok: true, checkoutUrl: result.checkoutUrl, emailed });
   }

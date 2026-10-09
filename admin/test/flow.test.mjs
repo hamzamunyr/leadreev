@@ -17,7 +17,7 @@ const d1 = (db) => ({
   batch: async (stmts) => { for (const st of stmts) await st.run(); },
 });
 const adminDb = new DatabaseSync(":memory:");
-for (const f of ["0001_init", "0002_audit", "0003_credentials", "0004_crm", "0005_payments", "0006_payments_recurring", "0007_payments_description"]) adminDb.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8"));
+for (const f of ["0001_init", "0002_audit", "0003_credentials", "0004_crm", "0005_payments", "0006_payments_recurring", "0007_payments_description", "0008_payments_items"]) adminDb.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8"));
 const PW = "correct horse battery";
 const salt = randomBytes(16);
 adminDb.prepare("INSERT INTO admin_credentials VALUES (?, ?, ?)").run("hamzamunyr@gmail.com", salt.toString("hex") + ":" + pbkdf2Sync(PW, salt, 100000, 32, "sha256").toString("hex"), Date.now());
@@ -142,16 +142,46 @@ assert.equal(clients.find((o) => o.name === "Acme").inCrm, true);
 assert.equal(clients.find((o) => o.name === "Acme").paymentStatus, "active");
 assert.equal(clients.find((o) => o.name === "NotInCrm").inCrm, false);
 assert.equal(clients.find((o) => o.name === "NotInCrm").paymentStatus, "none");
-r = await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com" } });
+const oneItem = [{ amountCents: 16700, recurring: true }];
+r = await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", items: oneItem } });
 assert.equal(r.status, 502);
 assert.match((await r.json()).error, /Paddle isn't configured/);
 assert.equal((await (await call("/api/payments/requests", { cookie: c })).json()).length, 0, "the failed attempt was never recorded");
-assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "not-an-email" } })).status, 400);
-assert.equal((await call("/api/payments/requests", { method: "POST", body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com" } })).status, 401);
+assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "not-an-email", items: oneItem } })).status, 400);
+assert.equal((await call("/api/payments/requests", { method: "POST", body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", items: oneItem } })).status, 401);
+// no line items at all: refused before ever touching Paddle
+assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", items: [] } })).status, 400);
 // custom amount: must be a sane positive number, not arbitrary garbage or a typo-sized charge
-assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", amountCents: 0 } })).status, 400);
-assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", amountCents: -500 } })).status, 400);
-assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", amountCents: 999999999 } })).status, 400);
+assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", items: [{ amountCents: 0 }] } })).status, 400);
+assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", items: [{ amountCents: -500 }] } })).status, 400);
+assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", items: [{ amountCents: 999999999 }] } })).status, 400);
+// multiple line items, some recurring some not: each gets its own non-catalog price on the transaction
+const multiMock = globalThis.fetch;
+globalThis.fetch = async (url, opts) => {
+  if (String(url).includes("/transactions")) {
+    const sent = JSON.parse(opts.body);
+    assert.equal(sent.items.length, 2, "both line items reach Paddle");
+    assert.equal(sent.items[0].price.billing_cycle.interval, "month");
+    assert.equal(sent.items[1].price.billing_cycle, null);
+    return { ok: true, json: async () => ({ data: { id: "txn_multi", checkout: { url: "https://pay.example/multi" } } }) };
+  }
+  if (String(url).includes("resend.com")) return new Response("{}", { status: 200 });
+  return multiMock(url, opts);
+};
+env.PADDLE_SANDBOX_API_KEY = "sk_test";
+env.PADDLE_SANDBOX_PRICE_ID_STANDARD = "pri_standard";
+env.PADDLE_SANDBOX_PRODUCT_ID = "pro_1";
+r = await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", items: [{ description: "Lead Reev System", amountCents: 16700, recurring: true }, { description: "Setup fee", amountCents: 5000, recurring: false }] } });
+assert.equal(r.status, 200);
+const multiRow = (await (await call("/api/payments/requests", { cookie: c })).json())[0];
+assert.equal(multiRow.amount_cents, 21700, "amount_cents is the sum of all line items");
+assert.equal(multiRow.items.length, 2);
+assert.equal(multiRow.items[1].description, "Setup fee");
+await call(`/api/payments/requests/${multiRow.id}`, { method: "DELETE", cookie: c });
+globalThis.fetch = multiMock;
+delete env.PADDLE_SANDBOX_API_KEY;
+delete env.PADDLE_SANDBOX_PRICE_ID_STANDARD;
+delete env.PADDLE_SANDBOX_PRODUCT_ID;
 
 // Paddle's webhook calls server-to-server: no session cookie, no matching Origin header, so it
 // must be routed before both checks. With no Paddle secrets configured it reports that plainly.
