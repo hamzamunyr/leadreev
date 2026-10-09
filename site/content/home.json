@@ -104,6 +104,12 @@
         "name": "Example Plumbing",
         "url": "https://hydrowell.framer.website/",
         "image": "/assets/demos/plumbing.webp"
+      },
+      {
+        "trade": "Dental",
+        "name": "Example Dental Care",
+        "url": "https://oralcare.framer.media/",
+        "image": "/assets/demos/dental.webp"
       }
     ]
   },
