@@ -46,7 +46,7 @@ const countRecent = async (env, column, value, event) =>
   ).c;
 
 async function sendCode(env, to, code) {
-  if (!env.RESEND_API_KEY) return false;
+  if (!env.RESEND_API_KEY) return "no_email_key";
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
@@ -57,7 +57,7 @@ async function sendCode(env, to, code) {
       html: `<p>Your admin sign-in code is:</p><p style="font-size:28px;font-weight:600;letter-spacing:4px">${code}</p><p>It expires in 10 minutes. If you did not ask for it, ignore this email.</p>`,
     }),
   });
-  return res.ok;
+  return res.ok ? "sent" : "send_failed_" + res.status;
 }
 
 async function requestCode(req, env) {
@@ -81,7 +81,8 @@ async function requestCode(req, env) {
   )
     .bind(email, await sha256(`${env.SESSION_SECRET}:${email}:${code}`), now + CODE_TTL, now)
     .run();
-  if (await sendCode(env, email, code)) await log(env, email, ip, "code_sent");
+  const result = await sendCode(env, email, code);
+  await log(env, email, ip, result === "sent" ? "code_sent" : result); // failures show in the Sign-ins tab
   return reply;
 }
 
