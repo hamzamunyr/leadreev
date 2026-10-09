@@ -2,7 +2,7 @@
 // with a one-time code sent by email. Sign-in state lives in ADMIN_DB; business data is read from MAIN_DB.
 import { page } from "./ui.js";
 import { crmRoute } from "./crm.js";
-import { paymentsRoute } from "./payments.js";
+import { paymentsRoute, paddleWebhookRoute } from "./payments.js";
 
 const CODE_TTL = 10 * 60 * 1000;
 const SESSION_TTL = 8 * 60 * 60 * 1000;
@@ -313,6 +313,10 @@ export default {
     }
     if (path === "/favicon.ico") return new Response(null, { status: 204, headers: baseHeaders });
     if (!path.startsWith("/api/")) return new Response("Not found", { status: 404, headers: baseHeaders });
+
+    // Paddle calls this server-to-server (no session cookie, no matching Origin) -- it's
+    // authenticated by verifying the Paddle-Signature header instead, inside paddleWebhookRoute.
+    if (path === "/api/payments/webhook" && req.method === "POST") return paddleWebhookRoute(req, env);
 
     // Writes must come from this site itself.
     if (req.method !== "GET" && req.headers.get("Origin") !== url.origin) return json({ error: "Bad origin." }, 403);

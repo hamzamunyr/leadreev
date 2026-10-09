@@ -2,7 +2,7 @@
 // scripts which live in app/(marketing)/layout.tsx. Gate manually so PostHog only tracks the
 // public marketing pages, not the dashboard or funnel/booking pages customers build for their
 // own visitors.
-const MARKETING_PATHS = ["/", "/pricing", "/login", "/signup", "/welcome"];
+const MARKETING_PATHS = ["/", "/pricing", "/login", "/signup", "/welcome", "/pay"];
 
 // PostHog is loaded on demand (first touch/scroll/key, or a few seconds after load) so it never
 // competes with the page's first paint. The library stays out of the main bundle.

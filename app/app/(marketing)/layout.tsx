@@ -4,8 +4,8 @@ const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID;
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 // Tracking only runs on the public marketing/landing pages in this group (/, /pricing, /login,
-// /signup, /welcome) — never on the dashboard or on website/booking pages customers build and
-// show to their own visitors. See instrumentation-client.ts for the same scoping on PostHog.
+// /signup, /welcome, /pay) — never on the dashboard or on website/booking pages customers build
+// and show to their own visitors. See instrumentation-client.ts for the same scoping on PostHog.
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
     <>

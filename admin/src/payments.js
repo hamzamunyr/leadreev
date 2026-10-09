@@ -13,24 +13,34 @@ const AMOUNT_CENTS = 16700; // $167.00 -- the only plan, see prd.md section 3
 async function getPaddleConfig(env) {
   const live = env.PADDLE_ENV === "live";
   const apiKey = live ? env.PADDLE_API_KEY : env.PADDLE_SANDBOX_API_KEY;
-  const priceId = live ? env.PADDLE_PRICE_ID_STANDARD : env.PADDLE_SANDBOX_PRICE_ID_STANDARD;
-  if (!apiKey || !priceId) return null;
-  return { apiHost: live ? "https://api.paddle.com" : "https://sandbox-api.paddle.com", apiKey, priceId };
+  const priceIdMonthly = live ? env.PADDLE_PRICE_ID_STANDARD : env.PADDLE_SANDBOX_PRICE_ID_STANDARD;
+  const priceIdOneTime = live ? env.PADDLE_PRICE_ID_STANDARD_ONETIME : env.PADDLE_SANDBOX_PRICE_ID_STANDARD_ONETIME;
+  const webhookSecret = live ? env.PADDLE_WEBHOOK_SECRET : env.PADDLE_SANDBOX_WEBHOOK_SECRET;
+  if (!apiKey || !priceIdMonthly) return null; // the one-time price is optional -- recurring-only still works
+  return { apiHost: live ? "https://api.paddle.com" : "https://sandbox-api.paddle.com", apiKey, priceIdMonthly, priceIdOneTime, webhookSecret };
 }
 
-async function createPaddleTransaction(env, { email, organizationId }) {
+async function createPaddleTransaction(env, { email, organizationId, recurring }) {
   const config = await getPaddleConfig(env);
   if (!config) {
     return { error: "Paddle isn't configured on this deployment yet. Add PADDLE_API_KEY (or PADDLE_SANDBOX_API_KEY) and PADDLE_PRICE_ID_STANDARD (or PADDLE_SANDBOX_PRICE_ID_STANDARD) as Worker secrets." };
+  }
+  const priceId = recurring ? config.priceIdMonthly : config.priceIdOneTime;
+  if (!priceId) {
+    return { error: "One-time billing isn't configured yet. Add PADDLE_PRICE_ID_STANDARD_ONETIME (or PADDLE_SANDBOX_PRICE_ID_STANDARD_ONETIME) as a Worker secret, or tick \"bill monthly\"." };
   }
   const res = await fetch(`${config.apiHost}/transactions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      items: [{ price_id: config.priceId, quantity: 1 }],
+      items: [{ price_id: priceId, quantity: 1 }],
       customer: { email },
       collection_mode: "automatic",
       custom_data: { organizationId },
+      // app.leadreev.com isn't an approved Paddle domain; leadreev.com/pay is (see
+      // app/app/(marketing)/pay/page.tsx) -- this overrides Paddle's account-level default
+      // payment link so the emailed URL always lands on leadreev.com, never app.leadreev.com.
+      checkout: { url: "https://leadreev.com/pay" },
     }),
   });
   const data = await res.json().catch(() => ({}));
@@ -40,21 +50,105 @@ async function createPaddleTransaction(env, { email, organizationId }) {
   return { transactionId: data.data.id, checkoutUrl };
 }
 
-async function emailPaymentLink(env, to, businessName, checkoutUrl) {
+// invoiceNumber: short, stable, non-guessable-enough id shown to the client (first 8 chars of
+// the payment_requests row id) -- not a sequential counter, since we don't need one.
+async function emailPaymentLink(env, { to, businessName, checkoutUrl, recurring, invoiceNumber, createdAt }) {
   if (!env.RESEND_API_KEY) return false;
   const amount = (AMOUNT_CENTS / 100).toFixed(2);
   const safeName = businessName.replace(/[<>&"]/g, "");
+  const dateStr = new Date(createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  const billingLine = recurring ? `$${amount} <span style="color:#6b7280">/ month, billed automatically</span>` : `$${amount} <span style="color:#6b7280">one-time</span>`;
+  const html = `
+<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;color:#111">
+  <div style="padding:28px 0 20px;border-bottom:2px solid #111">
+    <div style="font-size:20px;font-weight:700;letter-spacing:-0.02em">Lead Reev</div>
+  </div>
+  <div style="padding:24px 0 8px;display:flex;justify-content:space-between">
+    <div>
+      <div style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280">Invoice to</div>
+      <div style="font-size:15px;font-weight:600;margin-top:4px">${safeName}</div>
+      <div style="font-size:14px;color:#6b7280">${to}</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280">Invoice</div>
+      <div style="font-size:14px;margin-top:4px">#${invoiceNumber}</div>
+      <div style="font-size:14px;color:#6b7280">${dateStr}</div>
+    </div>
+  </div>
+  <table style="width:100%;border-collapse:collapse;margin-top:20px">
+    <thead>
+      <tr style="border-bottom:1px solid #e5e7eb">
+        <th style="text-align:left;padding:10px 0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280">Description</th>
+        <th style="text-align:right;padding:10px 0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid #e5e7eb">
+        <td style="padding:14px 0;font-size:14px">Lead Reev System${recurring ? " (monthly)" : " (one-time)"}</td>
+        <td style="padding:14px 0;font-size:14px;text-align:right">${billingLine}</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td style="padding:14px 0;font-size:15px;font-weight:700">Total due</td>
+        <td style="padding:14px 0;font-size:15px;font-weight:700;text-align:right">$${amount}</td>
+      </tr>
+    </tfoot>
+  </table>
+  <div style="text-align:center;margin:28px 0">
+    <a href="${checkoutUrl}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 28px;border-radius:8px">Pay this invoice</a>
+  </div>
+  <div style="font-size:13px;color:#6b7280;line-height:1.6;padding-top:12px;border-top:1px solid #e5e7eb">
+    No setup fee, price locked for life, 30 day money back guarantee. Payments are processed securely by Paddle.
+    <br>Questions? Just reply to this email.
+  </div>
+</div>`;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: "Lead Reev <notifications@mail.leadreev.com>",
       to,
-      subject: "Your Lead Reev payment link",
-      html: `<p>Hi,</p><p>Your Lead Reev site for ${safeName} is ready to go live. Set up billing at $${amount}/month to activate your Lead Reev System:</p><p><a href="${checkoutUrl}">${checkoutUrl}</a></p><p>No setup fee, price locked for life, 30 day money back guarantee.</p>`,
+      subject: `Invoice #${invoiceNumber} from Lead Reev — $${amount}${recurring ? "/mo" : ""}`,
+      html,
     }),
   });
   return res.ok;
+}
+
+// Paddle's webhook signature: header is "ts=<unix-seconds>;h1=<hex-hmac>" where
+// h1 = HMAC-SHA256(secret, `${ts}:${rawBody}`). Same scheme as api/src/services/billing.ts.
+async function verifyPaddleSignature(rawBody, signatureHeader, secret) {
+  if (!signatureHeader) return false;
+  const parts = Object.fromEntries(signatureHeader.split(";").map((p) => p.split("=")));
+  if (!parts.ts || !parts.h1) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signed = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${parts.ts}:${rawBody}`));
+  const computed = Array.from(new Uint8Array(signed)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (computed.length !== parts.h1.length) return false;
+  let diff = 0;
+  for (let i = 0; i < computed.length; i++) diff |= computed.charCodeAt(i) ^ parts.h1.charCodeAt(i);
+  return diff === 0;
+}
+
+// Public (no session) -- Paddle calls this server-to-server. Auto-updates a payment request's
+// status so staff don't have to click "Mark paid" by hand; that button stays as a manual fallback.
+export async function paddleWebhookRoute(req, env) {
+  const config = await getPaddleConfig(env);
+  if (!config || !config.webhookSecret) return jsonRes({ error: "Paddle webhook isn't configured." }, 501);
+
+  const rawBody = await req.text();
+  const valid = await verifyPaddleSignature(rawBody, req.headers.get("Paddle-Signature"), config.webhookSecret);
+  if (!valid) return jsonRes({ error: "invalid signature" }, 401); // never 2xx an unverified delivery
+
+  const event = JSON.parse(rawBody);
+  const db = env.ADMIN_DB;
+  if (event.event_type === "transaction.completed") {
+    await db.prepare("UPDATE payment_requests SET status = 'paid', paid_at = ? WHERE paddle_transaction_id = ? AND status != 'paid'").bind(Date.now(), event.data.id).run();
+  } else if (event.event_type === "transaction.payment_failed") {
+    await db.prepare("UPDATE payment_requests SET status = 'failed' WHERE paddle_transaction_id = ? AND status = 'sent'").bind(event.data.id).run();
+  }
+  return jsonRes({ ok: true });
 }
 
 const audit = (env, admin, action, target) =>
@@ -118,7 +212,7 @@ export async function paymentsRoute(req, env, session, url) {
     const where = q ? "WHERE organization_name LIKE ?1 ESCAPE '\\' OR email LIKE ?1 ESCAPE '\\'" : "";
     const args = q ? [`%${q.replace(/[%_\\]/g, (c) => "\\" + c)}%`] : [];
     const { results } = await db
-      .prepare(`SELECT id, organization_id, organization_name, email, amount_cents, currency, status, checkout_url, created_by, created_at, paid_at FROM payment_requests ${where} ORDER BY created_at DESC LIMIT 500`)
+      .prepare(`SELECT id, organization_id, organization_name, email, amount_cents, currency, status, checkout_url, recurring, created_by, created_at, paid_at FROM payment_requests ${where} ORDER BY created_at DESC LIMIT 500`)
       .bind(...args)
       .all();
     return jsonRes(results);
@@ -128,21 +222,22 @@ export async function paymentsRoute(req, env, session, url) {
     const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
     const organizationName = typeof body.organizationName === "string" ? body.organizationName.trim().slice(0, 120) : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase().slice(0, 200) : "";
+    const recurring = body.recurring !== false; // defaults to true (bill monthly) unless explicitly unticked
     if (!organizationId || !organizationName) return err("Pick a client first.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err("Enter a valid email.");
 
-    const result = await createPaddleTransaction(env, { email, organizationId });
+    const result = await createPaddleTransaction(env, { email, organizationId, recurring });
     if (result.error) return err(result.error, 502);
 
     const id = crypto.randomUUID();
     const now = Date.now();
     await db
       .prepare(
-        "INSERT INTO payment_requests (id, organization_id, organization_name, email, amount_cents, currency, status, checkout_url, paddle_transaction_id, created_by, created_at) VALUES (?, ?, ?, ?, ?, 'usd', 'sent', ?, ?, ?, ?)"
+        "INSERT INTO payment_requests (id, organization_id, organization_name, email, amount_cents, currency, status, checkout_url, paddle_transaction_id, recurring, created_by, created_at) VALUES (?, ?, ?, ?, ?, 'usd', 'sent', ?, ?, ?, ?, ?)"
       )
-      .bind(id, organizationId, organizationName, email, AMOUNT_CENTS, result.checkoutUrl, result.transactionId, session.email, now)
+      .bind(id, organizationId, organizationName, email, AMOUNT_CENTS, result.checkoutUrl, result.transactionId, recurring ? 1 : 0, session.email, now)
       .run();
-    const emailed = await emailPaymentLink(env, email, organizationName, result.checkoutUrl);
+    const emailed = await emailPaymentLink(env, { to: email, businessName: organizationName, checkoutUrl: result.checkoutUrl, recurring, invoiceNumber: id.slice(0, 8), createdAt: now });
     await audit(env, session.email, "payment_request_sent", `${organizationName} (${email})`);
     return jsonRes({ ok: true, checkoutUrl: result.checkoutUrl, emailed });
   }

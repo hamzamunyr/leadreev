@@ -427,12 +427,18 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         var o = orgs.filter(function (x) { return x.id === orgSel.value; })[0];
         emailInput.value = (o && o.owner_email) || "";
       });
+      var amountLabel = h("div", { text: "$167.00 / month", style: "padding:10px 0;font-weight:600" });
+      var recurringBox = h("input", { type: "checkbox", checked: "" });
+      recurringBox.checked = true;
+      recurringBox.addEventListener("change", function () {
+        amountLabel.textContent = recurringBox.checked ? "$167.00 / month" : "$167.00 one-time";
+      });
       var go = h("button", { "class": "btn", type: "button", text: "Send payment request", onclick: function () {
         if (!orgSel.value) { msg.textContent = "Pick a client first."; return; }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value)) { msg.textContent = "Enter a valid email."; return; }
         var o = orgs.filter(function (x) { return x.id === orgSel.value; })[0];
         msg.style.color = ""; msg.textContent = ""; go.disabled = true;
-        api("/api/payments/requests", { method: "POST", body: { organizationId: o.id, organizationName: o.name, email: emailInput.value } })
+        api("/api/payments/requests", { method: "POST", body: { organizationId: o.id, organizationName: o.name, email: emailInput.value, recurring: recurringBox.checked } })
           .then(function (d) {
             msg.style.color = "inherit";
             msg.textContent = d.emailed ? "Sent. The payment link was emailed to the client." : "Payment link created, but the email could not be sent — copy it from the history below.";
@@ -446,13 +452,15 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         h("div", { "class": "form" }, [
           h("div", {}, [h("label", { text: "Client" }), orgSel]),
           h("div", {}, [h("label", { text: "Email" }), emailInput]),
-          h("div", {}, [h("label", { text: "Amount" }), h("div", { text: "$167.00 / month", style: "padding:10px 0;font-weight:600" })])
+          h("div", {}, [h("label", { text: "Amount" }), amountLabel]),
+          h("label", { "class": "check" }, [recurringBox, h("span", { text: "Collect payment from client on a monthly basis" })])
         ]),
         go, msg
       ]));
 
       holder.appendChild(h("h2", { text: "History" }));
       var histHolder = h("div");
+      var STATUS_LABEL = { sent: "pending", paid: "paid", failed: "failed" };
       function loadHist(q) {
         api("/api/payments/requests" + (q ? "?q=" + encodeURIComponent(q) : "")).then(function (rows) {
           histHolder.textContent = "";
@@ -460,8 +468,9 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
             { label: "Client", key: "organization_name" },
             { label: "Email", key: "email" },
             { label: "Amount", key: "amount_cents", render: function (r) { return h("span", { text: "$" + (r.amount_cents / 100).toFixed(2) }); } },
+            { label: "Billing", key: "recurring", render: function (r) { return h("span", { text: r.recurring ? "Monthly" : "One-time" }); } },
             { label: "Status", key: "status", render: function (r) {
-              return h("span", { "class": "tag " + (r.status === "paid" ? "c-green" : r.status === "failed" ? "c-red" : "c-gray"), text: r.status });
+              return h("span", { "class": "tag " + (r.status === "paid" ? "c-green" : r.status === "failed" ? "c-red" : "c-yellow"), text: STATUS_LABEL[r.status] || r.status });
             } },
             { label: "Sent", key: "created_at", render: function (r) { return h("span", { text: fmt(r.created_at) }); } },
             { label: "", key: "id", render: function (r) {
@@ -482,6 +491,7 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
 
   // ---- active clients: every organization with its CRM/payment status at a glance ----
   var PAY_TAG = { active: "c-green", paid: "c-green", sent: "c-yellow", failed: "c-red", none: "c-gray" };
+  var PAY_LABEL = { active: "active", paid: "paid", sent: "pending", failed: "failed", none: "none" };
   function clientsView() {
     var holder = h("div");
     body.appendChild(holder);
@@ -490,7 +500,7 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         { label: "Client", key: "name" },
         { label: "Owner email", key: "owner_email" },
         { label: "Plan", key: "plan" },
-        { label: "Payment", key: "paymentStatus", render: function (r) { return h("span", { "class": "tag " + (PAY_TAG[r.paymentStatus] || "c-gray"), text: r.paymentStatus }); } },
+        { label: "Payment", key: "paymentStatus", render: function (r) { return h("span", { "class": "tag " + (PAY_TAG[r.paymentStatus] || "c-gray"), text: PAY_LABEL[r.paymentStatus] || r.paymentStatus }); } },
         { label: "In CRM", key: "inCrm", render: function (r) { return h("span", { "class": "tag " + (r.inCrm ? "c-green" : "c-gray"), text: r.inCrm ? "yes" : "no" }); } },
         { label: "Websites", key: "websites" },
         { label: "Contacts", key: "contacts" },

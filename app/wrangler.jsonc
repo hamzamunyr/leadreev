@@ -16,6 +16,7 @@
     // Paddle checkout can launch from the domain that's actually approved. See prd.md /
     // architecture notes: leadreev.com is the permanent home for pricing/signup/checkout,
     // app.leadreev.com is the authenticated app only.
+    { "pattern": "leadreev.com/pay*", "zone_name": "leadreev.com" },
     { "pattern": "leadreev.com/pricing*", "zone_name": "leadreev.com" },
     { "pattern": "leadreev.com/signup*", "zone_name": "leadreev.com" },
     { "pattern": "leadreev.com/login*", "zone_name": "leadreev.com" },
