@@ -2,9 +2,12 @@
 import { createServer } from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
+import { pbkdf2Sync, randomBytes } from "node:crypto";
 import worker from "../src/worker.js";
 const d1 = (db) => ({ prepare: (sql) => { const m = (a) => ({ first: async () => db.prepare(sql).get(...a) ?? null, all: async () => ({ results: db.prepare(sql).all(...a) }), run: async () => db.prepare(sql).run(...a) }); return { ...m([]), bind: (...a) => m(a) }; }, batch: async (st) => { for (const x of st) await x.run(); } });
-const a = new DatabaseSync(":memory:"); for (const f of ["0001_init", "0002_audit"]) a.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8"));
+const a = new DatabaseSync(":memory:"); for (const f of ["0001_init", "0002_audit", "0003_credentials"]) a.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8"));
+const salt = randomBytes(16);
+a.prepare("INSERT INTO admin_credentials VALUES (?, ?, ?)").run("hamzamunyr@gmail.com", salt.toString("hex") + ":" + pbkdf2Sync("preview-password-123", salt, 100000, 32, "sha256").toString("hex"), Date.now());
 const m = new DatabaseSync(":memory:");
 m.exec(`CREATE TABLE organizations (id TEXT, name TEXT, created_at INTEGER);CREATE TABLE users (id TEXT, organization_id TEXT, email TEXT, password_hash TEXT, role TEXT, email_verified INTEGER, created_at INTEGER);CREATE TABLE subscriptions (id TEXT, organization_id TEXT, provider TEXT, plan TEXT, status TEXT, created_at INTEGER, updated_at INTEGER);CREATE TABLE contact_fields (id TEXT, organization_id TEXT, name TEXT, type TEXT, options TEXT, position INTEGER, created_at INTEGER);CREATE TABLE pipeline_stages (id TEXT, organization_id TEXT, name TEXT, position INTEGER, created_at INTEGER);CREATE TABLE sessions (id TEXT, user_id TEXT, organization_id TEXT, expires_at INTEGER, created_at INTEGER);CREATE TABLE local_leads (id TEXT, name TEXT, business_name TEXT, trade TEXT, city TEXT, phone TEXT, source TEXT, ip TEXT, created_at INTEGER);
 INSERT INTO organizations VALUES ('o1','Acme Co',1);INSERT INTO users VALUES ('u1','o1','owner@acme.com','x','owner',1,${Date.now()});INSERT INTO subscriptions (id, organization_id, plan, status) VALUES ('s1','o1','pro','active');

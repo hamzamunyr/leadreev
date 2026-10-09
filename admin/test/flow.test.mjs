@@ -2,6 +2,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { pbkdf2Sync, randomBytes } from "node:crypto";
 import worker from "../src/worker.js";
 
 const d1 = (db) => ({
@@ -16,7 +17,10 @@ const d1 = (db) => ({
   batch: async (stmts) => { for (const st of stmts) await st.run(); },
 });
 const adminDb = new DatabaseSync(":memory:");
-for (const f of ["0001_init", "0002_audit"]) adminDb.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8"));
+for (const f of ["0001_init", "0002_audit", "0003_credentials"]) adminDb.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8"));
+const PW = "correct horse battery";
+const salt = randomBytes(16);
+adminDb.prepare("INSERT INTO admin_credentials VALUES (?, ?, ?)").run("hamzamunyr@gmail.com", salt.toString("hex") + ":" + pbkdf2Sync(PW, salt, 100000, 32, "sha256").toString("hex"), Date.now());
 const mainDb = new DatabaseSync(":memory:");
 mainDb.exec(`
 CREATE TABLE organizations (id TEXT PRIMARY KEY, name TEXT, created_at INTEGER);
@@ -54,17 +58,22 @@ assert.match(r.headers.get("x-robots-tag"), /noindex/);
 for (const p of ["/api/overview", "/api/leads", "/api/users", "/api/logins", "/api/leads.csv", "/api/me"]) assert.equal((await call(p)).status, 401, p);
 
 // 2. an email that is not on the list gets the same answer but no code
-r = await call("/api/request-code", { method: "POST", body: { email: "hacker@evil.com" } });
-assert.equal(r.status, 200);
+r = await call("/api/request-code", { method: "POST", body: { email: "hacker@evil.com", password: PW } });
+assert.equal(r.status, 401);
 assert.equal(sentCode, null);
 assert.equal((await call("/api/verify-code", { method: "POST", body: { email: "hacker@evil.com", code: "123456" } })).status, 401);
+
+r = await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", password: "wrong password!!" } });
+assert.equal(r.status, 401);
+assert.equal(sentCode, null, "wrong password sends no code");
+assert.equal((await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com" } })).status, 400, "password is required");
 
 // 3. wrong origin is refused
 r = await worker.fetch(new Request(O + "/api/request-code", { method: "POST", headers: { Origin: "https://evil.com" }, body: "{}" }), env);
 assert.equal(r.status, 403);
 
 // 4. the admin gets a code; wrong code fails, right code works once
-await call("/api/request-code", { method: "POST", body: { email: "HamzaMunyr@gmail.com " } });
+assert.equal((await call("/api/request-code", { method: "POST", body: { email: "HamzaMunyr@gmail.com ", password: PW } })).status, 200);
 assert.match(sentCode, /^\d{6}$/);
 const wrong = sentCode === "000000" ? "111111" : "000000";
 assert.equal((await call("/api/verify-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", code: wrong } })).status, 401);
@@ -112,6 +121,14 @@ assert.notEqual((await r.json()).password, acct.password);
 assert.equal((await call("/api/accounts/reset-password", { method: "POST", cookie: c, body: { email: "nobody@x.com" } })).status, 404);
 assert.equal((await (await call("/api/audit", { cookie: c })).json()).length, 2);
 
+// 5c. change password: wrong current refused, short refused, then the new one works for sign-in
+assert.equal((await call("/api/password", { method: "POST", cookie: c, body: { current: "nope nope nope", next: "a much longer new password" } })).status, 401);
+assert.equal((await call("/api/password", { method: "POST", cookie: c, body: { current: PW, next: "short" } })).status, 400);
+assert.equal((await call("/api/password", { method: "POST", cookie: c, body: { current: PW, next: "a much longer new password" } })).status, 200);
+assert.equal((await call("/api/me", { cookie: c })).status, 200, "this session stays signed in");
+assert.equal((await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", password: PW } })).status, 401, "old password no longer works");
+assert.equal((await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", password: "a much longer new password" } })).status, 200);
+
 // 6. delete a lead, then sign out kills the session
 assert.equal((await call("/api/leads/11111111-1111-1111-1111-111111111111", { method: "DELETE", cookie: c })).status, 200);
 assert.equal((await (await call("/api/leads", { cookie: c })).json()).length, 0);
@@ -120,7 +137,7 @@ assert.equal((await call("/api/me", { cookie: c })).status, 401);
 
 // 7. five wrong guesses lock the code
 sentCode = null;
-await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com" } });
+await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", password: "a much longer new password" } });
 const good = sentCode;
 for (let i = 0; i < 5; i++) await call("/api/verify-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", code: good === "222222" ? "333333" : "222222" } });
 assert.equal((await call("/api/verify-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", code: good } })).status, 401, "locked after 5 bad guesses");

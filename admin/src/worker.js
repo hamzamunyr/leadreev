@@ -60,19 +60,40 @@ async function sendCode(env, to, code) {
   return res.ok ? "sent" : "send_failed_" + res.status;
 }
 
+async function verifyPassword(password, stored) {
+  const [saltHex, keyHex] = (stored || "").split(":");
+  if (!saltHex || !keyHex) return false;
+  const salt = Uint8Array.from(saltHex.match(/../g).map((x) => parseInt(x, 16)));
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" }, key, 256);
+  return same(hex(bits), keyHex);
+}
+
+// Step 1 of sign-in: email and password. Only if both are right is an email code sent (step 2).
 async function requestCode(req, env) {
   const ip = ipOf(req);
   const body = await req.json().catch(() => ({}));
   const email = cleanEmail(body.email);
-  if (!email.includes("@")) return json({ error: "Enter a valid email." }, 400);
+  const password = typeof body.password === "string" ? body.password.slice(0, 200) : "";
+  if (!email.includes("@") || !password) return json({ error: "Enter your email and password." }, 400);
   if ((await countRecent(env, "ip", ip, "code_requested")) >= 10) return json({ error: "Too many tries. Wait an hour." }, 429);
   await log(env, email, ip, "code_requested");
-  // Same answer for allowed and not allowed emails, so nobody can learn who is an admin.
-  const reply = json({ ok: true });
-  if (!adminList(env).includes(email)) {
-    await log(env, email, ip, "blocked_email");
-    return reply;
+  // One answer for every failure (not an admin, no password set, wrong password), so nobody can learn who is an admin.
+  const denied = () => json({ error: "Email or password is wrong." }, 401);
+  if ((await countRecent(env, "email", email, "bad_password")) >= 10 || (await countRecent(env, "ip", ip, "bad_password")) >= 10) {
+    return json({ error: "Too many tries. Wait an hour." }, 429);
   }
+  if (!adminList(env).includes(email)) {
+    await hashPassword(password); // same work as a real check, so timing does not give the answer away
+    await log(env, email, ip, "blocked_email");
+    return denied();
+  }
+  const cred = await env.ADMIN_DB.prepare("SELECT password_hash FROM admin_credentials WHERE email = ?").bind(email).first();
+  if (!cred || !(await verifyPassword(password, cred.password_hash))) {
+    await log(env, email, ip, "bad_password");
+    return denied();
+  }
+  const reply = json({ ok: true });
   if ((await countRecent(env, "email", email, "code_sent")) >= 5) return reply;
   const code = sixDigits();
   const now = Date.now();
@@ -305,6 +326,19 @@ export default {
       await env.ADMIN_DB.prepare("DELETE FROM admin_sessions WHERE token_hash = ?").bind(session.tokenHash).run();
       await log(env, session.email, ipOf(req), "signed_out");
       return json({ ok: true }, 200, { "Set-Cookie": `${COOKIE}=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Strict` });
+    }
+    if (path === "/api/password" && req.method === "POST") {
+      const b = await req.json().catch(() => ({}));
+      const next = typeof b.next === "string" ? b.next : "";
+      if (next.length < 12) return json({ error: "Use at least 12 characters." }, 400);
+      const cred = await env.ADMIN_DB.prepare("SELECT password_hash FROM admin_credentials WHERE email = ?").bind(session.email).first();
+      if (!cred || typeof b.current !== "string" || !(await verifyPassword(b.current, cred.password_hash))) return json({ error: "Your current password is wrong." }, 401);
+      await env.ADMIN_DB.batch([
+        env.ADMIN_DB.prepare("UPDATE admin_credentials SET password_hash = ?, updated_at = ? WHERE email = ?").bind(await hashPassword(next), Date.now(), session.email),
+        env.ADMIN_DB.prepare("DELETE FROM admin_sessions WHERE email = ? AND token_hash != ?").bind(session.email, session.tokenHash), // other devices sign out
+      ]);
+      await audit(env, session.email, "admin_password_changed", session.email);
+      return json({ ok: true });
     }
     if (path === "/api/overview") return json(await overview(env));
     if (path === "/api/leads") return json(await leads(env, url));

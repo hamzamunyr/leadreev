@@ -61,6 +61,7 @@ tr:last-child td{border-bottom:0}
 h2{font-size:17px;margin:22px 0 10px;font-weight:600}
 .empty{padding:22px;color:var(--muted)}
 .gap{height:10px}
+.narrow{max-width:460px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -97,26 +98,27 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600}
     clear();
     var err = h("div", { "class": "err", role: "alert" });
     var email = h("input", { type: "email", autocomplete: "username", required: "", placeholder: "you@example.com" });
+    var pass = h("input", { type: "password", autocomplete: "current-password", required: "", placeholder: "Your password" });
     var code = h("input", { inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", placeholder: "6-digit code" });
     var step2 = h("div", { hidden: "" }, [h("label", { text: "Code from your email" }), code]);
-    var go = h("button", { "class": "btn full", type: "submit", text: "Send code" });
-    var form = h("form", {}, [h("label", { text: "Admin email" }), email, step2, go, err]);
+    var go = h("button", { "class": "btn full", type: "submit", text: "Continue" });
+    var form = h("form", {}, [h("label", { text: "Admin email" }), email, h("label", { text: "Password" }), pass, step2, go, err]);
     var sent = false;
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       err.textContent = "";
       go.disabled = true;
       if (!sent) {
-        api("/api/request-code", { method: "POST", body: { email: email.value } }).then(function () {
-          sent = true; step2.hidden = false; email.readOnly = true; go.textContent = "Sign in"; code.focus();
-          err.style.color = "inherit"; err.textContent = "If this email is allowed, a code is on its way. It lasts 10 minutes.";
+        api("/api/request-code", { method: "POST", body: { email: email.value, password: pass.value } }).then(function () {
+          sent = true; step2.hidden = false; email.readOnly = true; pass.readOnly = true; go.textContent = "Sign in"; code.focus();
+          err.style.color = "inherit"; err.textContent = "A code was sent to your email. It lasts 10 minutes.";
         }).catch(function (e) { err.style.color = ""; err.textContent = e.message; }).then(function () { go.disabled = false; });
       } else {
         api("/api/verify-code", { method: "POST", body: { email: email.value, code: code.value } }).then(function () { start(); })
           .catch(function (e) { err.style.color = ""; err.textContent = e.message; go.disabled = false; });
       }
     });
-    app.appendChild(h("div", { "class": "wrap" }, [h("div", { "class": "card login" }, [h("h1", { text: "Lead Reev Admin" }), h("div", { "class": "muted", text: "Staff only. Sign in with your admin email." }), form])]));
+    app.appendChild(h("div", { "class": "wrap" }, [h("div", { "class": "card login" }, [h("h1", { text: "Lead Reev Admin" }), h("div", { "class": "muted", text: "Staff only. Sign in with your admin email, password and email code." }), form])]));
     email.focus();
   }
 
@@ -125,9 +127,10 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600}
     overview: "M3 12l9-9 9 9M5 10v10h14V10",
     leads: "M4 6h16M4 12h16M4 18h10",
     accounts: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
-    logins: "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"
+    logins: "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z",
+    settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
   };
-  var tabs = [["overview", "Overview"], ["leads", "Free-site leads"], ["accounts", "Accounts"], ["logins", "Security log"]];
+  var tabs = [["overview", "Overview"], ["leads", "Free-site leads"], ["accounts", "Accounts"], ["logins", "Security log"], ["settings", "My password"]];
   var body;
   function icon(name) {
     var ns = "http://www.w3.org/2000/svg";
@@ -146,7 +149,7 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600}
     side.appendChild(h("button", { "class": "nav", type: "button", onclick: function () { api("/api/logout", { method: "POST" }).then(loginView); } }, [h("span", { text: "Sign out" })]));
     body = h("div", { "class": "wrap" }, [h("h1", { text: tabs.filter(function (t) { return t[0] === state.tab; })[0][1] }), h("div", { "class": "gap" })]);
     app.appendChild(h("div", { "class": "layout" }, [side, h("main", { "class": "main" }, [body])]));
-    ({ overview: overviewView, leads: leadsView, accounts: accountsView, logins: loginsView })[state.tab]();
+    ({ overview: overviewView, leads: leadsView, accounts: accountsView, logins: loginsView, settings: settingsView })[state.tab]();
   }
   function fail(e) { if (e.status === 401) return loginView(); body.appendChild(h("div", { "class": "empty", text: e.message })); }
 
@@ -268,6 +271,31 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600}
     body.appendChild(searchBar("Search email or organization", load));
     body.appendChild(holder);
     load("");
+  }
+
+  function settingsView() {
+    var msg = h("div", { "class": "err", role: "alert" });
+    var cur = h("input", { type: "password", autocomplete: "current-password", required: "" });
+    var nw = h("input", { type: "password", autocomplete: "new-password", required: "", minlength: "12" });
+    var again = h("input", { type: "password", autocomplete: "new-password", required: "", minlength: "12" });
+    var go = h("button", { "class": "btn", type: "submit", text: "Change password" });
+    var form = h("form", { "class": "card narrow" }, [
+      h("h2", { text: "Change your admin password" }),
+      h("label", { text: "Current password" }), cur,
+      h("label", { text: "New password (at least 12 characters)" }), nw,
+      h("label", { text: "New password again" }), again,
+      h("div", { "class": "gap" }), go, msg
+    ]);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault(); msg.style.color = ""; msg.textContent = "";
+      if (nw.value !== again.value) { msg.textContent = "The new passwords do not match."; return; }
+      go.disabled = true;
+      api("/api/password", { method: "POST", body: { current: cur.value, next: nw.value } }).then(function () {
+        msg.style.color = "inherit"; msg.textContent = "Password changed. Other devices were signed out.";
+        cur.value = ""; nw.value = ""; again.value = "";
+      }).catch(function (e) { if (e.status === 401 && e.message === "Not signed in.") return loginView(); msg.textContent = e.message; }).then(function () { go.disabled = false; });
+    });
+    body.appendChild(form);
   }
 
   function loginsView() {
