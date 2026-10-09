@@ -76,6 +76,22 @@
     } else buildGallery();
   }
 
+  // Demo page: filter the cards by business type (the chips stay hidden without JavaScript).
+  var bar = document.querySelector("[data-filters]");
+  if (bar) {
+    var cards = document.querySelectorAll(".demo[data-trade]");
+    var chips = bar.querySelectorAll(".chip");
+    var apply = function (trade) {
+      chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c.getAttribute("data-trade") === trade)); });
+      cards.forEach(function (card) { card.hidden = !!trade && card.getAttribute("data-trade") !== trade; });
+      try { history.replaceState(null, "", trade ? "#" + trade.toLowerCase() : location.pathname); } catch (e) {}
+    };
+    chips.forEach(function (c) { c.addEventListener("click", function () { apply(c.getAttribute("data-trade")); }); });
+    var wanted = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+    chips.forEach(function (c) { if (wanted && c.getAttribute("data-trade").toLowerCase() === wanted) apply(c.getAttribute("data-trade")); });
+    bar.hidden = false;
+  }
+
   // FAQ accordion
   document.querySelectorAll(".q").forEach(function (q) {
     q.addEventListener("click", function () {

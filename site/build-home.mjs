@@ -110,7 +110,7 @@ const demoGrid = `
   <div class="demo-grid">
     ${c.demos.items
       .map(
-        (d, i) => `<article class="demo rv">
+        (d, i) => `<article class="demo rv" data-trade="${esc(d.trade)}">
       ${
         d.image
           ? `<div class="shot has-img"><div class="browser"><i></i><i></i><i></i></div><img src="${esc(d.image)}" alt="Screenshot of the ${esc(d.trade)} demo website" width="720" height="540" ${i === 0 ? "fetchpriority=\"high\"" : "loading=\"lazy\""} decoding="async"></div>`
@@ -127,8 +127,14 @@ const demoGrid = `
       .join("\n    ")}
   </div>`;
 
+// Filter chips by trade. Hidden until home.js runs, so without JavaScript every demo is simply shown.
+const trades = [...new Set(c.demos.items.map((d) => d.trade))];
+const demoFilter = `<div class="filters" data-filters hidden role="group" aria-label="Filter demo sites by business type"><button type="button" class="chip" data-trade="" aria-pressed="true">All</button>${trades
+  .map((t) => `<button type="button" class="chip" data-trade="${esc(t)}" aria-pressed="false">${esc(t)}</button>`)
+  .join("")}</div>`;
+
 const renderDemosMain = () => `<main>
-<section class="wrap section page-top" id="demos">${demoCrumbs.html}${head(c.demos).replace("<h2", "<h1").replace("</h2>", "</h1>")}${demoGrid}
+<section class="wrap section page-top" id="demos">${demoCrumbs.html}${head(c.demos).replace("<h2", "<h1").replace("</h2>", "</h1>")}${demoFilter}${demoGrid}
 </section>${final}
 </main>`;
 

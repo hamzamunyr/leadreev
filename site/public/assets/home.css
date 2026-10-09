@@ -130,3 +130,11 @@ dialog .btn[disabled]{opacity:.6;cursor:wait}
 .more-posts{padding-top:96px}
 .more-posts h2{font-size:clamp(28px,3vw,36px);line-height:1.2;text-align:center}
 .more-posts .blog-grid{margin-top:36px}
+
+.filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:40px}
+.filters[hidden]{display:flex;visibility:hidden}
+.filters+.demo-grid{margin-top:28px}
+.chip{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:#fff;color:#000;cursor:pointer;transition:background .2s,color .2s}
+.chip:hover{background:#f0f0f0}
+.chip[aria-pressed="true"]{background:#000;color:#fff;border-color:#000}
+.demo[hidden]{display:none}
