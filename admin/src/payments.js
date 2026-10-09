@@ -60,15 +60,46 @@ async function emailPaymentLink(env, to, businessName, checkoutUrl) {
 const audit = (env, admin, action, target) =>
   env.ADMIN_DB.prepare("INSERT INTO admin_audit (admin_email, action, target, created_at) VALUES (?, ?, ?, ?)").bind(admin, action, target || null, Date.now()).run();
 
-async function organizationsForPicker(env) {
-  const { results } = await env.MAIN_DB.prepare(
-    `SELECT o.id, o.name,
+// Emails of everyone tracked in Lead Reev's own sales CRM (see crm.js) -- used to tell a real
+// lead/client apart from a raw signup that never went through the pipeline.
+async function crmEmailSet(env) {
+  const { results } = await env.ADMIN_DB.prepare("SELECT DISTINCT email FROM crm_contacts WHERE email IS NOT NULL").all();
+  return new Set(results.map((r) => r.email.toLowerCase()));
+}
+
+async function latestRequestByOrg(env) {
+  const { results } = await env.ADMIN_DB.prepare("SELECT organization_id, status, created_at FROM payment_requests ORDER BY created_at DESC").all();
+  const map = new Map();
+  for (const r of results) if (!map.has(r.organization_id)) map.set(r.organization_id, r);
+  return map;
+}
+
+// Every organization, enriched with whether it's a tracked CRM lead and its payment status:
+// "active" once a real subscription is live, else the most recent payment request's status
+// (sent/paid/failed), else "none".
+async function clientsOverview(env) {
+  const { results: orgs } = await env.MAIN_DB.prepare(
+    `SELECT o.id, o.name, o.created_at,
             (SELECT u.email FROM users u WHERE u.organization_id = o.id AND u.role = 'owner' ORDER BY u.created_at ASC LIMIT 1) AS owner_email,
-            COALESCE(s.plan, 'free') AS plan, COALESCE(s.status, 'none') AS status
+            COALESCE(s.plan, 'free') AS plan, COALESCE(s.status, 'none') AS status,
+            (SELECT COUNT(*) FROM websites w WHERE w.organization_id = o.id) AS websites,
+            (SELECT COUNT(*) FROM contacts c WHERE c.organization_id = o.id) AS contacts
      FROM organizations o LEFT JOIN subscriptions s ON s.organization_id = o.id
      ORDER BY o.created_at DESC LIMIT 500`
   ).all();
-  return results;
+  const crmEmails = await crmEmailSet(env);
+  const lastRequests = await latestRequestByOrg(env);
+  return orgs.map((o) => {
+    const lastRequest = lastRequests.get(o.id) || null;
+    const paymentStatus = o.status === "active" || o.status === "trialing" || o.status === "past_due" ? "active" : lastRequest ? lastRequest.status : "none";
+    return { ...o, inCrm: !!(o.owner_email && crmEmails.has(o.owner_email.toLowerCase())), paymentStatus, lastRequestAt: lastRequest ? lastRequest.created_at : null };
+  });
+}
+
+// Only clients that actually came through the lead/CRM pipeline can be sent a payment request --
+// not every raw organization signup.
+async function organizationsForPicker(env) {
+  return (await clientsOverview(env)).filter((c) => c.inCrm);
 }
 
 // Returns a Response for /api/payments/* paths, or null if the path is not one of these.
@@ -80,6 +111,7 @@ export async function paymentsRoute(req, env, session, url) {
   const db = env.ADMIN_DB;
 
   if (path === "/api/payments/organizations" && method === "GET") return jsonRes(await organizationsForPicker(env));
+  if (path === "/api/payments/clients" && method === "GET") return jsonRes(await clientsOverview(env));
 
   if (path === "/api/payments/requests" && method === "GET") {
     const q = (url.searchParams.get("q") || "").trim().slice(0, 100);

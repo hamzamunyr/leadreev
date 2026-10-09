@@ -21,14 +21,18 @@ for (const f of ["0001_init", "0002_audit", "0003_credentials", "0004_crm", "000
 const PW = "correct horse battery";
 const salt = randomBytes(16);
 adminDb.prepare("INSERT INTO admin_credentials VALUES (?, ?, ?)").run("hamzamunyr@gmail.com", salt.toString("hex") + ":" + pbkdf2Sync(PW, salt, 100000, 32, "sha256").toString("hex"), Date.now());
+// Acme's owner is a tracked CRM lead; NotInCrm's owner is not -- used to test the payment-request picker filter.
+adminDb.prepare("INSERT INTO crm_contacts (id, stage_id, name, email, custom_fields, created_at, updated_at) VALUES ('ct1','stage-new','Acme Contact','owner@acme.com','{}',1,1)").run();
 const mainDb = new DatabaseSync(":memory:");
 mainDb.exec(`
 CREATE TABLE organizations (id TEXT PRIMARY KEY, name TEXT, created_at INTEGER);
 CREATE TABLE users (id TEXT PRIMARY KEY, organization_id TEXT, email TEXT, password_hash TEXT, role TEXT, email_verified INTEGER, created_at INTEGER);
 CREATE TABLE subscriptions (id TEXT, organization_id TEXT, provider TEXT, plan TEXT, status TEXT, created_at INTEGER, updated_at INTEGER);CREATE TABLE contact_fields (id TEXT, organization_id TEXT, name TEXT, type TEXT, options TEXT, position INTEGER, created_at INTEGER);CREATE TABLE pipeline_stages (id TEXT, organization_id TEXT, name TEXT, position INTEGER, created_at INTEGER);CREATE TABLE sessions (id TEXT, user_id TEXT, organization_id TEXT, expires_at INTEGER, created_at INTEGER);
 CREATE TABLE local_leads (id TEXT PRIMARY KEY, name TEXT, business_name TEXT, trade TEXT, city TEXT, phone TEXT, source TEXT, ip TEXT, created_at INTEGER);
-INSERT INTO organizations VALUES ('o1','Acme',1);
-INSERT INTO users VALUES ('u1','o1','owner@acme.com','x','owner',1,1);
+CREATE TABLE websites (id TEXT PRIMARY KEY, organization_id TEXT);
+CREATE TABLE contacts (id TEXT PRIMARY KEY, organization_id TEXT);
+INSERT INTO organizations VALUES ('o1','Acme',1),('o2','NotInCrm',1);
+INSERT INTO users VALUES ('u1','o1','owner@acme.com','x','owner',1,1),('u2','o2','owner@notincrm.com','x','owner',1,1);
 INSERT INTO subscriptions (id, organization_id, plan, status) VALUES ('s1','o1','pro','active');
 INSERT INTO local_leads VALUES ('11111111-1111-1111-1111-111111111111','=Evil','Bob Roofing','Roofing','Austin','555',null,'1.1.1.1',${Date.now()});
 `);
@@ -88,7 +92,7 @@ assert.equal((await call("/api/verify-code", { method: "POST", body: { email: "h
 assert.equal((await (await call("/api/me", { cookie: c })).json()).email, "hamzamunyr@gmail.com");
 const ov = await (await call("/api/overview", { cookie: c })).json();
 assert.equal(ov.leads, 1);
-assert.equal(ov.users, 1);
+assert.equal(ov.users, 2);
 assert.equal(ov.plans[0].plan, "pro");
 assert.equal((await (await call("/api/users?q=acme", { cookie: c })).json())[0].plan, "pro");
 assert.equal((await (await call("/api/leads?q=roofing", { cookie: c })).json()).length, 1);
@@ -121,12 +125,22 @@ assert.notEqual((await r.json()).password, acct.password);
 assert.equal((await call("/api/accounts/reset-password", { method: "POST", cookie: c, body: { email: "nobody@x.com" } })).status, 404);
 assert.equal((await (await call("/api/audit", { cookie: c })).json()).length, 2);
 
-// 5d. payment requests: org picker surfaces the owner's email, sending fails gracefully with no
-// Paddle secrets configured (no fetch to Paddle happens — the global fetch mock would throw if it did)
+// 5d. payment requests: org picker surfaces the owner's email, only lists clients tracked in the
+// CRM, and sending fails gracefully with no Paddle secrets configured (no fetch to Paddle happens
+// — the global fetch mock would throw if it did)
 const orgs = await (await call("/api/payments/organizations", { cookie: c })).json();
 const acme = orgs.find((o) => o.name === "Acme");
 assert.equal(acme.owner_email, "owner@acme.com");
 assert.equal(acme.plan, "pro");
+assert.equal(orgs.find((o) => o.name === "NotInCrm"), undefined, "the picker excludes clients not in the CRM");
+
+// active clients sidebar: the full list, unfiltered, with CRM + payment status attached
+const clients = await (await call("/api/payments/clients", { cookie: c })).json();
+assert.equal(clients.length, 3);
+assert.equal(clients.find((o) => o.name === "Acme").inCrm, true);
+assert.equal(clients.find((o) => o.name === "Acme").paymentStatus, "active");
+assert.equal(clients.find((o) => o.name === "NotInCrm").inCrm, false);
+assert.equal(clients.find((o) => o.name === "NotInCrm").paymentStatus, "none");
 r = await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com" } });
 assert.equal(r.status, 502);
 assert.match((await r.json()).error, /Paddle isn't configured/);
@@ -148,13 +162,13 @@ const send = (method, path, body) => call(path, { method, cookie: c, body });
 let stages = await get("/api/crm/stages");
 assert.deepEqual(stages.map((x) => x.name), ["New", "Contacted", "Booked", "Won", "Lost"]);
 let contacts = await get("/api/crm/contacts");
-assert.equal(contacts.length, 1, "free-site lead became a contact");
-assert.equal(contacts[0].source, "Free-site form");
-assert.equal(contacts[0].fields.Company, "Bob Roofing");
-assert.equal(contacts[0].stageId, "stage-new");
-assert.deepEqual(contacts[0].tagIds, ["tag-free-site"]);
-assert.equal((await get("/api/crm/contacts")).length, 1, "importing again adds nothing");
-const lead = contacts[0];
+assert.equal(contacts.length, 2, "free-site lead became a contact, alongside the seeded Acme contact");
+const imported = contacts.find((x) => x.source === "Free-site form");
+assert.equal(imported.fields.Company, "Bob Roofing");
+assert.equal(imported.stageId, "stage-new");
+assert.deepEqual(imported.tagIds, ["tag-free-site"]);
+assert.equal((await get("/api/crm/contacts")).length, 2, "importing again adds nothing");
+const lead = imported;
 assert.equal((await send("PATCH", `/api/crm/contacts/${lead.id}`, { stageId: "stage-contacted", phone: "555 9999", fields: { "Deal value": "167" } })).status, 200);
 let detail = await get(`/api/crm/contacts/${lead.id}`);
 assert.equal(detail.stageId, "stage-contacted");

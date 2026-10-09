@@ -192,9 +192,10 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     accounts: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
     logins: "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z",
     settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
-    payments: "M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+    payments: "M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
+    clients: "M5 21V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v16M3 21h18M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1"
   };
-  var tabs = [["overview", "Overview"], ["crm", "CRM"], ["payments", "Payment requests"], ["leads", "Free-site leads"], ["accounts", "Accounts"], ["logins", "Security log"], ["settings", "My password"]];
+  var tabs = [["overview", "Overview"], ["crm", "CRM"], ["payments", "Payment requests"], ["clients", "Active clients"], ["leads", "Free-site leads"], ["accounts", "Accounts"], ["logins", "Security log"], ["settings", "My password"]];
   var body;
   function icon(name) {
     var ns = "http://www.w3.org/2000/svg";
@@ -213,7 +214,7 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     side.appendChild(h("button", { "class": "nav", type: "button", onclick: function () { api("/api/logout", { method: "POST" }).then(loginView); } }, [h("span", { text: "Sign out" })]));
     body = h("div", { "class": "wrap" }, [h("h1", { text: tabs.filter(function (t) { return t[0] === state.tab; })[0][1] }), h("div", { "class": "gap" })]);
     app.appendChild(h("div", { "class": "layout" }, [side, h("main", { "class": "main" }, [body])]));
-    ({ overview: overviewView, crm: crmView, payments: paymentsView, leads: leadsView, accounts: accountsView, logins: loginsView, settings: settingsView })[state.tab]();
+    ({ overview: overviewView, crm: crmView, payments: paymentsView, clients: clientsView, leads: leadsView, accounts: accountsView, logins: loginsView, settings: settingsView })[state.tab]();
   }
   function fail(e) { if (e.status === 401) return loginView(); body.appendChild(h("div", { "class": "empty", text: e.message })); }
 
@@ -418,8 +419,8 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
       holder.textContent = "";
       var msg = h("div", { "class": "err", role: "alert" });
       var options = orgs.length
-        ? orgs.map(function (o) { return { value: o.id, label: o.name + (o.plan === "standard" && o.status === "active" ? " — already paying" : "") }; })
-        : [{ value: "", label: "No organizations yet" }];
+        ? orgs.map(function (o) { return { value: o.id, label: o.name + (o.paymentStatus === "active" ? " — already paying" : "") }; })
+        : [{ value: "", label: "No CRM clients yet" }];
       var orgSel = Dropdown(options, options[0].value, "Client");
       var emailInput = h("input", { type: "email", placeholder: "client@business.com", value: (orgs[0] && orgs[0].owner_email) || "" });
       orgSel.addEventListener("change", function () {
@@ -477,6 +478,26 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
       loadHist("");
     }
     api("/api/payments/organizations").then(render).catch(fail);
+  }
+
+  // ---- active clients: every organization with its CRM/payment status at a glance ----
+  var PAY_TAG = { active: "c-green", paid: "c-green", sent: "c-yellow", failed: "c-red", none: "c-gray" };
+  function clientsView() {
+    var holder = h("div");
+    body.appendChild(holder);
+    api("/api/payments/clients").then(function (rows) {
+      holder.appendChild(table([
+        { label: "Client", key: "name" },
+        { label: "Owner email", key: "owner_email" },
+        { label: "Plan", key: "plan" },
+        { label: "Payment", key: "paymentStatus", render: function (r) { return h("span", { "class": "tag " + (PAY_TAG[r.paymentStatus] || "c-gray"), text: r.paymentStatus }); } },
+        { label: "In CRM", key: "inCrm", render: function (r) { return h("span", { "class": "tag " + (r.inCrm ? "c-green" : "c-gray"), text: r.inCrm ? "yes" : "no" }); } },
+        { label: "Websites", key: "websites" },
+        { label: "Contacts", key: "contacts" },
+        { label: "Last request", key: "lastRequestAt", render: function (r) { return h("span", { text: r.lastRequestAt ? fmt(r.lastRequestAt) : "—" }); } },
+        { label: "Joined", key: "created_at", render: function (r) { return h("span", { text: fmt(r.created_at) }); } }
+      ], rows, "No clients yet."));
+    }).catch(fail);
   }
 
   function settingsView() {
