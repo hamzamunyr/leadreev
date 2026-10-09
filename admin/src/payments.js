@@ -251,5 +251,24 @@ export async function paymentsRoute(req, env, session, url) {
     return jsonRes({ ok: true });
   }
 
+  const cancelMatch = path.match(/^\/api\/payments\/requests\/([0-9a-f-]{36})\/cancel$/);
+  if (cancelMatch && method === "POST") {
+    const row = await db.prepare("SELECT organization_name, status FROM payment_requests WHERE id = ?").bind(cancelMatch[1]).first();
+    if (!row) return err("Not found.", 404);
+    if (row.status === "paid") return err("This request was already paid — nothing to cancel.");
+    await db.prepare("UPDATE payment_requests SET status = 'canceled' WHERE id = ?").bind(cancelMatch[1]).run();
+    await audit(env, session.email, "payment_request_canceled", row.organization_name);
+    return jsonRes({ ok: true });
+  }
+
+  const deleteMatch = path.match(/^\/api\/payments\/requests\/([0-9a-f-]{36})$/);
+  if (deleteMatch && method === "DELETE") {
+    const row = await db.prepare("SELECT organization_name FROM payment_requests WHERE id = ?").bind(deleteMatch[1]).first();
+    if (!row) return err("Not found.", 404);
+    await db.prepare("DELETE FROM payment_requests WHERE id = ?").bind(deleteMatch[1]).run();
+    await audit(env, session.email, "payment_request_deleted", row.organization_name);
+    return jsonRes({ ok: true });
+  }
+
   return err("Not found.", 404);
 }

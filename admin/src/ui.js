@@ -196,7 +196,14 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     clients: "M5 21V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v16M3 21h18M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1"
   };
   var tabs = [["overview", "Overview"], ["crm", "CRM"], ["payments", "Payment requests"], ["clients", "Active clients"], ["leads", "Free-site leads"], ["accounts", "Accounts"], ["logins", "Security log"], ["settings", "My password"]];
+  // Keep in sync with the PAGE_PATHS set in worker.js, which serves the app shell at each of these.
+  var TAB_PATH = { overview: "/", crm: "/crm", payments: "/payments", clients: "/clients", leads: "/leads", accounts: "/accounts", logins: "/logins", settings: "/settings" };
+  function tabForPath(path) {
+    for (var k in TAB_PATH) if (TAB_PATH[k] === path) return k;
+    return "overview";
+  }
   var body;
+  var pollTimer = null; // payment history auto-refresh -- cleared on every tab switch, see shell()
   function icon(name) {
     var ns = "http://www.w3.org/2000/svg";
     var svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
@@ -204,10 +211,11 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     return svg;
   }
   function shell() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
     clear();
     var side = h("nav", { "class": "side", "aria-label": "Admin" }, [h("div", { "class": "brand" }, [h("span", { "class": "brand-dot" }), h("span", { text: "Leadreev Admin" })])]);
     tabs.forEach(function (t) {
-      side.appendChild(h("button", { "class": "nav", type: "button", "aria-pressed": String(state.tab === t[0]), onclick: function () { state.tab = t[0]; shell(); } }, [icon(t[0]), h("span", { text: t[1] })]));
+      side.appendChild(h("button", { "class": "nav", type: "button", "aria-pressed": String(state.tab === t[0]), onclick: function () { state.tab = t[0]; history.pushState(null, "", TAB_PATH[t[0]]); shell(); } }, [icon(t[0]), h("span", { text: t[1] })]));
     });
     side.appendChild(h("div", { "class": "spacer" }));
     side.appendChild(h("div", { "class": "who", text: state.email }));
@@ -460,8 +468,11 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
 
       holder.appendChild(h("h2", { text: "History" }));
       var histHolder = h("div");
-      var STATUS_LABEL = { sent: "pending", paid: "paid", failed: "failed" };
+      var STATUS_LABEL = { sent: "pending", paid: "paid", failed: "failed", canceled: "canceled" };
+      var STATUS_TAG = { paid: "c-green", failed: "c-red", canceled: "c-gray" };
+      var currentQuery = "";
       function loadHist(q) {
+        currentQuery = q;
         api("/api/payments/requests" + (q ? "?q=" + encodeURIComponent(q) : "")).then(function (rows) {
           histHolder.textContent = "";
           histHolder.appendChild(table([
@@ -470,14 +481,25 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
             { label: "Amount", key: "amount_cents", render: function (r) { return h("span", { text: "$" + (r.amount_cents / 100).toFixed(2) }); } },
             { label: "Billing", key: "recurring", render: function (r) { return h("span", { text: r.recurring ? "Monthly" : "One-time" }); } },
             { label: "Status", key: "status", render: function (r) {
-              return h("span", { "class": "tag " + (r.status === "paid" ? "c-green" : r.status === "failed" ? "c-red" : "c-yellow"), text: STATUS_LABEL[r.status] || r.status });
+              return h("span", { "class": "tag " + (STATUS_TAG[r.status] || "c-yellow"), text: STATUS_LABEL[r.status] || r.status });
             } },
             { label: "Sent", key: "created_at", render: function (r) { return h("span", { text: fmt(r.created_at) }); } },
             { label: "", key: "id", render: function (r) {
-              if (r.status === "paid") return null;
-              return h("button", { "class": "btn alt small", type: "button", text: "Mark paid", onclick: function () {
-                api("/api/payments/requests/" + r.id + "/mark-paid", { method: "POST" }).then(function () { loadHist(q); }).catch(function (e) { alert(e.message); });
-              } });
+              var actions = [];
+              if (r.status === "sent") {
+                actions.push(h("button", { "class": "btn alt small", type: "button", text: "Mark paid", onclick: function () {
+                  api("/api/payments/requests/" + r.id + "/mark-paid", { method: "POST" }).then(function () { loadHist(currentQuery); }).catch(function (e) { alert(e.message); });
+                } }));
+                actions.push(h("button", { "class": "btn alt small", type: "button", text: "Cancel", onclick: function () {
+                  if (!confirm("Cancel the payment request to " + r.organization_name + "?")) return;
+                  api("/api/payments/requests/" + r.id + "/cancel", { method: "POST" }).then(function () { loadHist(currentQuery); }).catch(function (e) { alert(e.message); });
+                } }));
+              }
+              actions.push(h("button", { "class": "btn alt small", type: "button", text: "Delete", onclick: function () {
+                if (!confirm("Delete this payment request record? This can't be undone.")) return;
+                api("/api/payments/requests/" + r.id, { method: "DELETE" }).then(function () { loadHist(currentQuery); }).catch(function (e) { alert(e.message); });
+              } }));
+              return h("div", { style: "display:flex;gap:6px" }, actions);
             } }
           ], rows, "No payment requests sent yet."));
         }).catch(fail);
@@ -485,6 +507,8 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
       holder.appendChild(searchBar("Search client or email", loadHist));
       holder.appendChild(histHolder);
       loadHist("");
+      // Picks up a webhook-driven status change (e.g. a client paying) without a manual reload.
+      pollTimer = setInterval(function () { loadHist(currentQuery); }, 5000);
     }
     api("/api/payments/organizations").then(render).catch(fail);
   }
@@ -774,8 +798,17 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
   }
 
   function start() {
-    api("/api/me").then(function (d) { state.email = d.email; shell(); }).catch(loginView);
+    api("/api/me").then(function (d) {
+      state.email = d.email;
+      state.tab = tabForPath(location.pathname);
+      shell();
+    }).catch(loginView);
   }
+  window.addEventListener("popstate", function () {
+    if (!state.email) return; // not signed in yet -- no tabs to route to
+    state.tab = tabForPath(location.pathname);
+    shell();
+  });
   start();
 })();
 </script>

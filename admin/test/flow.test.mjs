@@ -54,11 +54,13 @@ const O = "https://admin.leadreev.com";
 const call = (path, { method = "GET", body, cookie } = {}) =>
   worker.fetch(new Request(O + path, { method, headers: { Origin: O, "Content-Type": "application/json", "CF-Connecting-IP": "9.9.9.9", ...(cookie ? { Cookie: cookie } : {}) }, body: body ? JSON.stringify(body) : undefined }), env);
 
-// 1. page has noindex + CSP; data routes need a session
+// 1. page has noindex + CSP; data routes need a session; every sidebar tab is its own real
+// page (deep-linkable / survives a refresh), not just client-side state
 let r = await call("/");
 assert.equal(r.status, 200);
 assert.match(r.headers.get("content-security-policy"), /script-src 'nonce-/);
 assert.match(r.headers.get("x-robots-tag"), /noindex/);
+for (const p of ["/crm", "/payments", "/clients", "/leads", "/accounts", "/logins", "/settings"]) assert.equal((await call(p)).status, 200, p);
 for (const p of ["/api/overview", "/api/leads", "/api/users", "/api/logins", "/api/leads.csv", "/api/me"]) assert.equal((await call(p)).status, 401, p);
 
 // 2. an email that is not on the list gets the same answer but no code
@@ -153,6 +155,18 @@ assert.equal((await call("/api/payments/requests", { method: "POST", body: { org
 r = await worker.fetch(new Request(O + "/api/payments/webhook", { method: "POST", body: "{}" }), env);
 assert.equal(r.status, 501);
 assert.match((await r.json()).error, /isn't configured/);
+
+// cancel / delete a payment request (seeded directly since Paddle isn't configured in this test env)
+const prId = "11111111-2222-3333-4444-555555555555";
+adminDb.prepare("INSERT INTO payment_requests (id, organization_id, organization_name, email, amount_cents, currency, status, recurring, created_by, created_at) VALUES (?,'o1','Acme','owner@acme.com',16700,'usd','sent',1,'hamzamunyr@gmail.com',1)").run(prId);
+assert.equal((await call(`/api/payments/requests/${prId}/cancel`, { method: "POST", cookie: c })).status, 200);
+assert.equal(adminDb.prepare("SELECT status FROM payment_requests WHERE id = ?").get(prId).status, "canceled");
+assert.equal((await call(`/api/payments/requests/${prId}/cancel`, { method: "POST" })).status, 401, "cancel requires a session");
+adminDb.prepare("UPDATE payment_requests SET status = 'paid' WHERE id = ?").run(prId);
+assert.equal((await call(`/api/payments/requests/${prId}/cancel`, { method: "POST", cookie: c })).status, 400, "an already-paid request can't be canceled");
+assert.equal((await call(`/api/payments/requests/${prId}`, { method: "DELETE", cookie: c })).status, 200);
+assert.equal(adminDb.prepare("SELECT COUNT(*) c FROM payment_requests WHERE id = ?").get(prId).c, 0);
+assert.equal((await call(`/api/payments/requests/${prId}`, { method: "DELETE", cookie: c })).status, 404, "already deleted");
 
 // 5c. change password: wrong current refused, short refused, then the new one works for sign-in
 assert.equal((await call("/api/password", { method: "POST", cookie: c, body: { current: "nope nope nope", next: "a much longer new password" } })).status, 401);

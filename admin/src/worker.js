@@ -296,12 +296,17 @@ async function resetPassword(req, env, session) {
   return json({ ok: true, email, password });
 }
 
+// Every sidebar tab is a real URL (deep-linkable, survives a refresh) that all serve the same
+// SPA shell -- client-side routing then picks the right tab from location.pathname. Keep this in
+// sync with the TAB_PATH map in ui.js.
+const PAGE_PATHS = new Set(["/", "/crm", "/payments", "/clients", "/leads", "/accounts", "/logins", "/settings"]);
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     const path = url.pathname;
 
-    if (req.method === "GET" && path === "/") {
+    if (req.method === "GET" && PAGE_PATHS.has(path)) {
       const nonce = randomHex(16);
       return new Response(page(nonce), {
         headers: {
