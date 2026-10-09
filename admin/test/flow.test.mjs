@@ -60,8 +60,8 @@ let r = await call("/");
 assert.equal(r.status, 200);
 assert.match(r.headers.get("content-security-policy"), /script-src 'nonce-/);
 assert.match(r.headers.get("x-robots-tag"), /noindex/);
-for (const p of ["/crm", "/payments", "/clients", "/leads", "/accounts", "/logins", "/settings"]) assert.equal((await call(p)).status, 200, p);
-for (const p of ["/api/overview", "/api/leads", "/api/users", "/api/logins", "/api/leads.csv", "/api/me"]) assert.equal((await call(p)).status, 401, p);
+for (const p of ["/crm", "/payments", "/clients", "/accounts", "/logins", "/settings"]) assert.equal((await call(p)).status, 200, p);
+for (const p of ["/api/overview", "/api/users", "/api/logins", "/api/me"]) assert.equal((await call(p)).status, 401, p);
 
 // 2. an email that is not on the list gets the same answer but no code
 r = await call("/api/request-code", { method: "POST", body: { email: "hacker@evil.com", password: PW } });
@@ -97,10 +97,9 @@ assert.equal(ov.leads, 1);
 assert.equal(ov.users, 2);
 assert.equal(ov.plans[0].plan, "pro");
 assert.equal((await (await call("/api/users?q=acme", { cookie: c })).json())[0].plan, "pro");
-assert.equal((await (await call("/api/leads?q=roofing", { cookie: c })).json()).length, 1);
-assert.equal((await (await call("/api/leads?q=nomatch", { cookie: c })).json()).length, 0);
-const csv = await (await call("/api/leads.csv", { cookie: c })).text();
-assert.match(csv, /"'=Evil"/, "formula injection is neutralised");
+const activeAccounts = await (await call("/api/users", { cookie: c })).json();
+assert.ok(activeAccounts.every((u) => u.email !== "owner@notincrm.com"), "accounts with no active subscription are excluded");
+assert.ok(activeAccounts[0].organization_id, "the account row carries an organization_id for the delete button");
 const events = (await (await call("/api/logins", { cookie: c })).json()).map((e) => e.event);
 assert.ok(events.includes("blocked_email") && events.includes("signed_in") && events.includes("bad_code"));
 
@@ -149,6 +148,10 @@ assert.match((await r.json()).error, /Paddle isn't configured/);
 assert.equal((await (await call("/api/payments/requests", { cookie: c })).json()).length, 0, "the failed attempt was never recorded");
 assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "not-an-email" } })).status, 400);
 assert.equal((await call("/api/payments/requests", { method: "POST", body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com" } })).status, 401);
+// custom amount: must be a sane positive number, not arbitrary garbage or a typo-sized charge
+assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", amountCents: 0 } })).status, 400);
+assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", amountCents: -500 } })).status, 400);
+assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", amountCents: 999999999 } })).status, 400);
 
 // Paddle's webhook calls server-to-server: no session cookie, no matching Origin header, so it
 // must be routed before both checks. With no Paddle secrets configured it reports that plainly.
@@ -228,9 +231,15 @@ assert.equal((await send("POST", "/api/crm/contacts", { name: "" })).status, 400
 assert.equal((await send("DELETE", `/api/crm/contacts/${lead.id}`)).status, 200);
 assert.equal((await call("/api/crm/contacts")).status, 401, "crm needs a session");
 
-// 6. delete a lead, then sign out kills the session
-assert.equal((await call("/api/leads/11111111-1111-1111-1111-111111111111", { method: "DELETE", cookie: c })).status, 200);
-assert.equal((await (await call("/api/leads", { cookie: c })).json()).length, 0);
+// delete account: cascades across the org-scoped tables, not just the organizations row
+const acmeBefore = activeAccounts.find((u) => u.organization === "Acme");
+assert.equal((await call(`/api/accounts/${acmeBefore.organization_id}`, { method: "DELETE", cookie: c })).status, 200);
+assert.equal(mainDb.prepare("SELECT COUNT(*) c FROM organizations WHERE id = ?").get(acmeBefore.organization_id).c, 0);
+assert.equal(mainDb.prepare("SELECT COUNT(*) c FROM users WHERE organization_id = ?").get(acmeBefore.organization_id).c, 0);
+assert.equal(mainDb.prepare("SELECT COUNT(*) c FROM subscriptions WHERE organization_id = ?").get(acmeBefore.organization_id).c, 0);
+assert.equal((await call(`/api/accounts/${acmeBefore.organization_id}`, { method: "DELETE", cookie: c })).status, 404, "already deleted");
+
+// 6. sign out kills the session
 await call("/api/logout", { method: "POST", cookie: c });
 assert.equal((await call("/api/me", { cookie: c })).status, 401);
 

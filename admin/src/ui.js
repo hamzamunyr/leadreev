@@ -114,8 +114,8 @@ body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none!importa
 .namerow{display:flex;align-items:center;gap:6px}
 .leadcell .leadname{font-weight:600;font-size:14px}
 .cell-sub{font-size:13px;color:var(--muted)}
-.amount-display{padding:10px 0;font-weight:600}
-.row-actions{display:flex;gap:6px}
+.row-actions{display:flex;gap:6px;align-items:center}
+.row-actions input[type=number]{width:110px}
 .avatar{border-radius:999px;background:var(--bg);flex:none;object-fit:cover}
 .avatar-36{width:36px;height:36px}
 .avatar-32{width:32px;height:32px}
@@ -228,16 +228,15 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
   var ICON = {
     overview: "M3 12l9-9 9 9M5 10v10h14V10",
     crm: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z",
-    leads: "M4 6h16M4 12h16M4 18h10",
     accounts: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
     logins: "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z",
     settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
     payments: "M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
     clients: "M5 21V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v16M3 21h18M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1"
   };
-  var tabs = [["overview", "Overview"], ["crm", "CRM"], ["payments", "Payment requests"], ["clients", "Active clients"], ["leads", "Free-site leads"], ["accounts", "Accounts"], ["logins", "Security log"], ["settings", "My password"]];
+  var tabs = [["overview", "Overview"], ["crm", "CRM"], ["payments", "Payment requests"], ["clients", "Active clients"], ["accounts", "Accounts"], ["logins", "Security log"], ["settings", "My password"]];
   // Keep in sync with the PAGE_PATHS set in worker.js, which serves the app shell at each of these.
-  var TAB_PATH = { overview: "/", crm: "/crm", payments: "/payments", clients: "/clients", leads: "/leads", accounts: "/accounts", logins: "/logins", settings: "/settings" };
+  var TAB_PATH = { overview: "/", crm: "/crm", payments: "/payments", clients: "/clients", accounts: "/accounts", logins: "/logins", settings: "/settings" };
   function tabForPath(path) {
     for (var k in TAB_PATH) if (TAB_PATH[k] === path) return k;
     return "overview";
@@ -262,7 +261,7 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     side.appendChild(h("button", { "class": "nav", type: "button", onclick: function () { api("/api/logout", { method: "POST" }).then(loginView); } }, [h("span", { text: "Sign out" })]));
     body = h("div", { "class": "wrap" }, [h("h1", { text: tabs.filter(function (t) { return t[0] === state.tab; })[0][1] }), h("div", { "class": "gap" })]);
     app.appendChild(h("div", { "class": "layout" }, [side, h("main", { "class": "main" }, [body])]));
-    ({ overview: overviewView, crm: crmView, payments: paymentsView, clients: clientsView, leads: leadsView, accounts: accountsView, logins: loginsView, settings: settingsView })[state.tab]();
+    ({ overview: overviewView, crm: crmView, payments: paymentsView, clients: clientsView, accounts: accountsView, logins: loginsView, settings: settingsView })[state.tab]();
   }
   function fail(e) { if (e.status === 401) return loginView(); body.appendChild(h("div", { "class": "empty", text: e.message })); }
 
@@ -375,28 +374,6 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     return h("div", { "class": "bar" }, [q].concat(extra || []));
   }
 
-  function leadsView() {
-    var holder = h("div");
-    var current = "";
-    function load(q) {
-      current = q;
-      api("/api/leads?q=" + encodeURIComponent(q)).then(function (rows) {
-        holder.textContent = "";
-        var cols = leadCols.concat([{ label: "", key: "id", render: function (r) {
-          return h("button", { "class": "btn alt small", type: "button", text: "Delete", onclick: function () {
-            if (!confirm("Delete the lead from " + r.name + "?")) return;
-            api("/api/leads/" + r.id, { method: "DELETE" }).then(function () { load(current); }).catch(fail);
-          } });
-        } }]);
-        holder.appendChild(table(cols, rows, "No leads found."));
-      }).catch(fail);
-    }
-    var csv = h("button", { "class": "btn alt small", type: "button", text: "Download CSV", onclick: function () { location.href = "/api/leads.csv?q=" + encodeURIComponent(current); } });
-    body.appendChild(searchBar("Search name, business, trade, city or phone", load, [csv]));
-    body.appendChild(holder);
-    load("");
-  }
-
   function copyBtn(text) {
     return h("button", { "class": "btn alt small", type: "button", text: "Copy", onclick: function (ev) { var b = ev.target; navigator.clipboard.writeText(text).then(function () { b.textContent = "Copied"; }); } });
   }
@@ -438,7 +415,9 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     body.appendChild(form);
     body.appendChild(h("h2", { text: "All accounts" }));
 
+    var current = "";
     function load(q) {
+      current = q;
       api("/api/users?q=" + encodeURIComponent(q)).then(function (rows) {
         holder.textContent = "";
         holder.appendChild(table([
@@ -446,15 +425,21 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
           { label: "Plan", key: "plan" }, { label: "Status", key: "status" },
           { label: "Joined", key: "created_at", render: function (r) { return h("span", { text: fmt(r.created_at) }); } },
           { label: "", key: "id", render: function (r) {
-            return h("button", { "class": "btn alt small", type: "button", text: "Reset password", onclick: function () {
-              if (!confirm("Reset the password for " + r.email + "? They will be signed out everywhere.")) return;
-              api("/api/accounts/reset-password", { method: "POST", body: { email: r.email } }).then(function (d) {
-                secretBox(box, d.email, d.password, "Shown once. Send it to the client yourself.");
-                window.scrollTo(0, 0);
-              }).catch(fail);
-            } });
+            return h("div", { "class": "row-actions" }, [
+              h("button", { "class": "btn alt small", type: "button", text: "Reset password", onclick: function () {
+                if (!confirm("Reset the password for " + r.email + "? They will be signed out everywhere.")) return;
+                api("/api/accounts/reset-password", { method: "POST", body: { email: r.email } }).then(function (d) {
+                  secretBox(box, d.email, d.password, "Shown once. Send it to the client yourself.");
+                  window.scrollTo(0, 0);
+                }).catch(fail);
+              } }),
+              h("button", { "class": "btn alt small", type: "button", text: "Delete account", onclick: function () {
+                if (!confirm("Permanently delete " + r.organization + " (" + r.email + ")? This removes the organization and all its data -- websites, contacts, bookings, everything. This can't be undone.")) return;
+                api("/api/accounts/" + r.organization_id, { method: "DELETE" }).then(function () { load(current); }).catch(fail);
+              } })
+            ]);
           } }
-        ], rows, "No accounts found."));
+        ], rows, "No active accounts found."));
       }).catch(fail);
     }
     body.appendChild(searchBar("Search email or organization", load));
@@ -479,18 +464,21 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         var o = orgs.filter(function (x) { return x.id === orgSel.value; })[0];
         emailInput.value = (o && o.owner_email) || "";
       });
-      var amountLabel = h("div", { text: "$167.00 / month", "class": "amount-display" });
+      var amountInput = h("input", { type: "number", min: "1", step: "0.01", value: "167.00", "aria-label": "Amount in dollars" });
+      var amountSuffix = h("span", { "class": "cell-sub", text: "/ month" });
       var recurringBox = h("input", { type: "checkbox", checked: "" });
       recurringBox.checked = true;
       recurringBox.addEventListener("change", function () {
-        amountLabel.textContent = recurringBox.checked ? "$167.00 / month" : "$167.00 one-time";
+        amountSuffix.textContent = recurringBox.checked ? "/ month" : "one-time";
       });
       var go = h("button", { "class": "btn", type: "button", text: "Send payment request", onclick: function () {
         if (!orgSel.value) { msg.textContent = "Pick a client first."; return; }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value)) { msg.textContent = "Enter a valid email."; return; }
+        var amountCents = Math.round(parseFloat(amountInput.value) * 100);
+        if (!amountCents || amountCents < 100) { msg.textContent = "Enter an amount of at least $1.00."; return; }
         var o = orgs.filter(function (x) { return x.id === orgSel.value; })[0];
         msg.classList.remove("ok"); msg.textContent = ""; go.disabled = true;
-        api("/api/payments/requests", { method: "POST", body: { organizationId: o.id, organizationName: o.name, email: emailInput.value, recurring: recurringBox.checked } })
+        api("/api/payments/requests", { method: "POST", body: { organizationId: o.id, organizationName: o.name, email: emailInput.value, recurring: recurringBox.checked, amountCents: amountCents } })
           .then(function (d) {
             msg.classList.add("ok");
             msg.textContent = d.emailed ? "Sent. The payment link was emailed to the client." : "Payment link created, but the email could not be sent — copy it from the history below.";
@@ -504,7 +492,7 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         h("div", { "class": "form" }, [
           h("div", {}, [h("label", { text: "Client" }), orgSel]),
           h("div", {}, [h("label", { text: "Email" }), emailInput]),
-          h("div", {}, [h("label", { text: "Amount" }), amountLabel]),
+          h("div", {}, [h("label", { text: "Amount" }), h("div", { "class": "row-actions" }, [h("span", { text: "$" }), amountInput, amountSuffix])]),
           h("label", { "class": "check" }, [recurringBox, h("span", { text: "Collect payment from client on a monthly basis" })])
         ]),
         go, msg

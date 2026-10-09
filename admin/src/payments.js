@@ -8,32 +8,51 @@ const jsonRes = (data, status = 200) =>
   });
 const err = (message, status = 400) => jsonRes({ error: message }, status);
 
-const AMOUNT_CENTS = 16700; // $167.00 -- the only plan, see prd.md section 3
+const AMOUNT_CENTS = 16700; // $167.00 -- the default/standard plan, see prd.md section 3
+const MIN_AMOUNT_CENTS = 100; // $1.00
+const MAX_AMOUNT_CENTS = 100000000; // $1,000,000.00 -- just a sanity ceiling against a typo
 
 async function getPaddleConfig(env) {
   const live = env.PADDLE_ENV === "live";
   const apiKey = live ? env.PADDLE_API_KEY : env.PADDLE_SANDBOX_API_KEY;
   const priceIdMonthly = live ? env.PADDLE_PRICE_ID_STANDARD : env.PADDLE_SANDBOX_PRICE_ID_STANDARD;
   const priceIdOneTime = live ? env.PADDLE_PRICE_ID_STANDARD_ONETIME : env.PADDLE_SANDBOX_PRICE_ID_STANDARD_ONETIME;
+  const productId = live ? env.PADDLE_PRODUCT_ID : env.PADDLE_SANDBOX_PRODUCT_ID;
   const webhookSecret = live ? env.PADDLE_WEBHOOK_SECRET : env.PADDLE_SANDBOX_WEBHOOK_SECRET;
-  if (!apiKey || !priceIdMonthly) return null; // the one-time price is optional -- recurring-only still works
-  return { apiHost: live ? "https://api.paddle.com" : "https://sandbox-api.paddle.com", apiKey, priceIdMonthly, priceIdOneTime, webhookSecret };
+  if (!apiKey || !priceIdMonthly) return null; // the one-time price/product id are optional -- the default $167 monthly flow still works
+  return { apiHost: live ? "https://api.paddle.com" : "https://sandbox-api.paddle.com", apiKey, priceIdMonthly, priceIdOneTime, productId, webhookSecret };
 }
 
-async function createPaddleTransaction(env, { email, organizationId, recurring }) {
+async function createPaddleTransaction(env, { email, organizationId, recurring, amountCents }) {
   const config = await getPaddleConfig(env);
   if (!config) {
     return { error: "Paddle isn't configured on this deployment yet. Add PADDLE_API_KEY (or PADDLE_SANDBOX_API_KEY) and PADDLE_PRICE_ID_STANDARD (or PADDLE_SANDBOX_PRICE_ID_STANDARD) as Worker secrets." };
   }
-  const priceId = recurring ? config.priceIdMonthly : config.priceIdOneTime;
-  if (!priceId) {
-    return { error: "One-time billing isn't configured yet. Add PADDLE_PRICE_ID_STANDARD_ONETIME (or PADDLE_SANDBOX_PRICE_ID_STANDARD_ONETIME) as a Worker secret, or tick \"bill monthly\"." };
+  let item;
+  if (amountCents === AMOUNT_CENTS) {
+    // The common case: bill the catalog price so Paddle's own reporting groups these together.
+    const priceId = recurring ? config.priceIdMonthly : config.priceIdOneTime;
+    if (!priceId) return { error: "One-time billing isn't configured yet. Add PADDLE_PRICE_ID_STANDARD_ONETIME (or PADDLE_SANDBOX_PRICE_ID_STANDARD_ONETIME) as a Worker secret, or tick \"bill monthly\"." };
+    item = { price_id: priceId, quantity: 1 };
+  } else {
+    // A custom amount: Paddle supports a one-off, non-catalog price inline on the transaction --
+    // no need to pre-create a price in the dashboard for every amount staff might type in.
+    if (!config.productId) return { error: "Custom amounts aren't configured yet. Add PADDLE_PRODUCT_ID (or PADDLE_SANDBOX_PRODUCT_ID) as a Worker secret." };
+    item = {
+      quantity: 1,
+      price: {
+        description: "Lead Reev System" + (recurring ? " (custom monthly)" : " (custom one-time)"),
+        product_id: config.productId,
+        unit_price: { amount: String(amountCents), currency_code: "USD" },
+        billing_cycle: recurring ? { interval: "month", frequency: 1 } : null,
+      },
+    };
   }
   const res = await fetch(`${config.apiHost}/transactions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      items: [{ price_id: priceId, quantity: 1 }],
+      items: [item],
       customer: { email },
       collection_mode: "automatic",
       custom_data: { organizationId },
@@ -52,9 +71,9 @@ async function createPaddleTransaction(env, { email, organizationId, recurring }
 
 // invoiceNumber: short, stable, non-guessable-enough id shown to the client (first 8 chars of
 // the payment_requests row id) -- not a sequential counter, since we don't need one.
-async function emailPaymentLink(env, { to, businessName, checkoutUrl, recurring, invoiceNumber, createdAt }) {
+async function emailPaymentLink(env, { to, businessName, checkoutUrl, recurring, invoiceNumber, createdAt, amountCents }) {
   if (!env.RESEND_API_KEY) return false;
-  const amount = (AMOUNT_CENTS / 100).toFixed(2);
+  const amount = (amountCents / 100).toFixed(2);
   const safeName = businessName.replace(/[<>&"]/g, "");
   const dateStr = new Date(createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
   const billingLine = recurring ? `$${amount} <span style="color:#6b7280">/ month, billed automatically</span>` : `$${amount} <span style="color:#6b7280">one-time</span>`;
@@ -229,10 +248,14 @@ export async function paymentsRoute(req, env, session, url) {
     const organizationName = typeof body.organizationName === "string" ? body.organizationName.trim().slice(0, 120) : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase().slice(0, 200) : "";
     const recurring = body.recurring !== false; // defaults to true (bill monthly) unless explicitly unticked
+    const amountCents = body.amountCents === undefined ? AMOUNT_CENTS : Math.round(Number(body.amountCents));
     if (!organizationId || !organizationName) return err("Pick a client first.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err("Enter a valid email.");
+    if (!Number.isInteger(amountCents) || amountCents < MIN_AMOUNT_CENTS || amountCents > MAX_AMOUNT_CENTS) {
+      return err(`Enter an amount between $${(MIN_AMOUNT_CENTS / 100).toFixed(2)} and $${(MAX_AMOUNT_CENTS / 100).toFixed(2)}.`);
+    }
 
-    const result = await createPaddleTransaction(env, { email, organizationId, recurring });
+    const result = await createPaddleTransaction(env, { email, organizationId, recurring, amountCents });
     if (result.error) return err(result.error, 502);
 
     const id = crypto.randomUUID();
@@ -241,9 +264,9 @@ export async function paymentsRoute(req, env, session, url) {
       .prepare(
         "INSERT INTO payment_requests (id, organization_id, organization_name, email, amount_cents, currency, status, checkout_url, paddle_transaction_id, recurring, created_by, created_at) VALUES (?, ?, ?, ?, ?, 'usd', 'sent', ?, ?, ?, ?, ?)"
       )
-      .bind(id, organizationId, organizationName, email, AMOUNT_CENTS, result.checkoutUrl, result.transactionId, recurring ? 1 : 0, session.email, now)
+      .bind(id, organizationId, organizationName, email, amountCents, result.checkoutUrl, result.transactionId, recurring ? 1 : 0, session.email, now)
       .run();
-    const emailed = await emailPaymentLink(env, { to: email, businessName: organizationName, checkoutUrl: result.checkoutUrl, recurring, invoiceNumber: id.slice(0, 8), createdAt: now });
+    const emailed = await emailPaymentLink(env, { to: email, businessName: organizationName, checkoutUrl: result.checkoutUrl, recurring, invoiceNumber: id.slice(0, 8), createdAt: now, amountCents });
     await audit(env, session.email, "payment_request_sent", `${organizationName} (${email})`);
     return jsonRes({ ok: true, checkoutUrl: result.checkoutUrl, emailed });
   }

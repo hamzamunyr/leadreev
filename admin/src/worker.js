@@ -183,34 +183,48 @@ async function overview(env) {
 
 const like = (q) => `%${q.replace(/[%_\\]/g, (c) => "\\" + c)}%`;
 
-async function leads(env, url) {
+
+// Only accounts with a live subscription -- not every raw signup, most of which never paid.
+async function users(env, url) {
   const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
-  const where = q ? "WHERE name LIKE ?1 ESCAPE '\\' OR business_name LIKE ?1 ESCAPE '\\' OR trade LIKE ?1 ESCAPE '\\' OR city LIKE ?1 ESCAPE '\\' OR phone LIKE ?1 ESCAPE '\\'" : "";
-  const args = q ? [like(q)] : [];
-  const rows = await env.MAIN_DB.prepare(`SELECT id, name, business_name, trade, city, phone, source, created_at FROM local_leads ${where} ORDER BY created_at DESC LIMIT 500`)
+  const where = ["s.status = 'active'"];
+  const args = [];
+  if (q) { where.push("(u.email LIKE ?1 ESCAPE '\\' OR o.name LIKE ?1 ESCAPE '\\')"); args.push(like(q)); }
+  const rows = await env.MAIN_DB.prepare(
+    `SELECT u.id, u.email, u.role, u.email_verified, u.created_at, u.organization_id, o.name AS organization, s.plan, s.status
+     FROM users u LEFT JOIN organizations o ON o.id = u.organization_id LEFT JOIN subscriptions s ON s.organization_id = u.organization_id
+     WHERE ${where.join(" AND ")} ORDER BY u.created_at DESC LIMIT 500`,
+  )
     .bind(...args)
     .all();
   return rows.results;
 }
 
-const csvCell = (v) => {
-  let s = String(v ?? "");
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // stop spreadsheet formula injection from form text
-  return `"${s.replace(/"/g, '""')}"`;
-};
+// Every table in the main app's schema that's scoped by organization_id (api/src/db/migrations).
+// D1/SQLite here doesn't enforce foreign keys, so deleting across these in any order is safe.
+const ACCOUNT_TABLES = [
+  "ai_action_logs", "automation_runs", "automations", "availability", "booking_waitlist", "bookings",
+  "calendar_connections", "contact_activity", "contact_fields", "contact_notes", "contact_tags", "contacts",
+  "event_types", "form_delete_tokens", "form_responses", "forms", "funnel_page_views", "funnel_pages", "funnels",
+  "notifications", "paddle_customers", "pipeline_stages", "sessions", "subscriptions", "tags", "tasks",
+  "templates", "users",
+];
 
-async function users(env, url) {
-  const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
-  const where = q ? "WHERE u.email LIKE ?1 ESCAPE '\\' OR o.name LIKE ?1 ESCAPE '\\'" : "";
-  const args = q ? [like(q)] : [];
-  const rows = await env.MAIN_DB.prepare(
-    `SELECT u.id, u.email, u.role, u.email_verified, u.created_at, o.name AS organization, s.plan, s.status
-     FROM users u LEFT JOIN organizations o ON o.id = u.organization_id LEFT JOIN subscriptions s ON s.organization_id = u.organization_id
-     ${where} ORDER BY u.created_at DESC LIMIT 500`,
-  )
-    .bind(...args)
-    .all();
-  return rows.results;
+async function deleteAccount(env, session, organizationId) {
+  const org = await env.MAIN_DB.prepare("SELECT name FROM organizations WHERE id = ?").bind(organizationId).first();
+  if (!org) return json({ error: "Account not found." }, 404);
+  // One statement at a time, not a batch: this list can drift from the real schema over time
+  // (a table renamed or removed), and a single missing table shouldn't abort the whole deletion.
+  for (const t of ACCOUNT_TABLES) {
+    try {
+      await env.MAIN_DB.prepare(`DELETE FROM ${t} WHERE organization_id = ?`).bind(organizationId).run();
+    } catch {
+      // table doesn't exist (or some other per-table issue) -- keep going, this is cleanup, not a critical path
+    }
+  }
+  await env.MAIN_DB.prepare("DELETE FROM organizations WHERE id = ?").bind(organizationId).run();
+  await audit(env, session.email, "account_deleted", org.name);
+  return json({ ok: true });
 }
 
 
@@ -299,7 +313,7 @@ async function resetPassword(req, env, session) {
 // Every sidebar tab is a real URL (deep-linkable, survives a refresh) that all serve the same
 // SPA shell -- client-side routing then picks the right tab from location.pathname. Keep this in
 // sync with the TAB_PATH map in ui.js.
-const PAGE_PATHS = new Set(["/", "/crm", "/payments", "/clients", "/leads", "/accounts", "/logins", "/settings"]);
+const PAGE_PATHS = new Set(["/", "/crm", "/payments", "/clients", "/accounts", "/logins", "/settings"]);
 
 export default {
   async fetch(req, env) {
@@ -356,26 +370,11 @@ export default {
     const pay = await paymentsRoute(req, env, session, url);
     if (pay) return pay;
     if (path === "/api/overview") return json(await overview(env));
-    if (path === "/api/leads") return json(await leads(env, url));
-    if (path === "/api/leads.csv") {
-      const rows = await leads(env, url);
-      const head = ["Name", "Business", "Trade", "City", "Phone", "Source", "Date"];
-      const lines = [head.map(csvCell).join(",")].concat(
-        rows.map((r) => [r.name, r.business_name, r.trade, r.city, r.phone, r.source, new Date(r.created_at).toISOString()].map(csvCell).join(",")),
-      );
-      return new Response(lines.join("\r\n"), {
-        headers: { ...baseHeaders, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="lead-reev-leads.csv"' },
-      });
-    }
-    const del = path.match(/^\/api\/leads\/([0-9a-f-]{36})$/);
-    if (del && req.method === "DELETE") {
-      await env.MAIN_DB.prepare("DELETE FROM local_leads WHERE id = ?").bind(del[1]).run();
-      await audit(env, session.email, "lead_deleted", del[1]);
-      return json({ ok: true });
-    }
     if (path === "/api/users") return json(await users(env, url));
     if (path === "/api/accounts" && req.method === "POST") return createAccount(req, env, session);
     if (path === "/api/accounts/reset-password" && req.method === "POST") return resetPassword(req, env, session);
+    const delAcct = path.match(/^\/api\/accounts\/([^/]+)$/);
+    if (delAcct && req.method === "DELETE") return deleteAccount(env, session, delAcct[1]);
     if (path === "/api/audit") return json((await env.ADMIN_DB.prepare("SELECT admin_email, action, target, created_at FROM admin_audit ORDER BY id DESC LIMIT 100").all()).results);
     if (path === "/api/logins") {
       const rows = await env.ADMIN_DB.prepare("SELECT email, ip, event, created_at FROM admin_login_log ORDER BY id DESC LIMIT 200").all();
