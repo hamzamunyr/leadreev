@@ -1,6 +1,7 @@
 // admin.leadreev.com: a separate Worker from the app and the API. Only emails in ADMIN_EMAILS can sign in,
 // with a one-time code sent by email. Sign-in state lives in ADMIN_DB; business data is read from MAIN_DB.
 import { page } from "./ui.js";
+import { crmRoute } from "./crm.js";
 
 const CODE_TTL = 10 * 60 * 1000;
 const SESSION_TTL = 8 * 60 * 60 * 1000;
@@ -340,6 +341,8 @@ export default {
       await audit(env, session.email, "admin_password_changed", session.email);
       return json({ ok: true });
     }
+    const crm = await crmRoute(req, env, session, url);
+    if (crm) return crm;
     if (path === "/api/overview") return json(await overview(env));
     if (path === "/api/leads") return json(await leads(env, url));
     if (path === "/api/leads.csv") {

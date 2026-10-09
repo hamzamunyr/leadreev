@@ -17,7 +17,7 @@ const d1 = (db) => ({
   batch: async (stmts) => { for (const st of stmts) await st.run(); },
 });
 const adminDb = new DatabaseSync(":memory:");
-for (const f of ["0001_init", "0002_audit", "0003_credentials"]) adminDb.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8"));
+for (const f of ["0001_init", "0002_audit", "0003_credentials", "0004_crm"]) adminDb.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8"));
 const PW = "correct horse battery";
 const salt = randomBytes(16);
 adminDb.prepare("INSERT INTO admin_credentials VALUES (?, ?, ?)").run("hamzamunyr@gmail.com", salt.toString("hex") + ":" + pbkdf2Sync(PW, salt, 100000, 32, "sha256").toString("hex"), Date.now());
@@ -128,6 +128,58 @@ assert.equal((await call("/api/password", { method: "POST", cookie: c, body: { c
 assert.equal((await call("/api/me", { cookie: c })).status, 200, "this session stays signed in");
 assert.equal((await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", password: PW } })).status, 401, "old password no longer works");
 assert.equal((await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", password: "a much longer new password" } })).status, 200);
+
+// 5d. CRM: free-site lead is imported once, stages / tags / notes / activity / csv work
+const get = async (path) => (await call(path, { cookie: c })).json();
+const send = (method, path, body) => call(path, { method, cookie: c, body });
+let stages = await get("/api/crm/stages");
+assert.deepEqual(stages.map((x) => x.name), ["New", "Contacted", "Booked", "Won", "Lost"]);
+let contacts = await get("/api/crm/contacts");
+assert.equal(contacts.length, 1, "free-site lead became a contact");
+assert.equal(contacts[0].source, "Free-site form");
+assert.equal(contacts[0].fields.Company, "Bob Roofing");
+assert.equal(contacts[0].stageId, "stage-new");
+assert.deepEqual(contacts[0].tagIds, ["tag-free-site"]);
+assert.equal((await get("/api/crm/contacts")).length, 1, "importing again adds nothing");
+const lead = contacts[0];
+assert.equal((await send("PATCH", `/api/crm/contacts/${lead.id}`, { stageId: "stage-contacted", phone: "555 9999", fields: { "Deal value": "167" } })).status, 200);
+let detail = await get(`/api/crm/contacts/${lead.id}`);
+assert.equal(detail.stageId, "stage-contacted");
+assert.equal(detail.phone, "555 9999");
+assert.equal(detail.fields["Deal value"], "167");
+assert.equal(detail.fields.Company, "Bob Roofing", "other fields kept");
+assert.ok(detail.timeline.some((t) => t.type === "stage_changed" && t.data.to === "Contacted"));
+assert.equal((await send("POST", `/api/crm/contacts/${lead.id}/notes`, { body: "Called, wants a quote" })).status, 200);
+assert.equal((await send("POST", `/api/crm/contacts/${lead.id}/notes`, { body: "  " })).status, 400);
+assert.equal((await send("POST", "/api/crm/tags", { name: "Hot", color: "red" })).status, 200);
+const hot = (await get("/api/crm/tags")).find((t) => t.name === "Hot");
+assert.equal((await send("POST", `/api/crm/contacts/${lead.id}/tags`, { tagId: hot.id })).status, 200);
+detail = await get(`/api/crm/contacts/${lead.id}`);
+assert.equal(detail.notes.length, 1);
+assert.ok(detail.tagIds.includes(hot.id));
+assert.equal((await get(`/api/crm/contacts?tag=${hot.id}`)).length, 1);
+assert.equal((await get("/api/crm/contacts?stage=stage-won")).length, 0);
+assert.equal((await get("/api/crm/contacts?q=roofing")).length, 1);
+assert.equal((await send("DELETE", `/api/crm/contacts/${lead.id}/tags/${hot.id}`)).status, 200);
+// manual contact, csv import (duplicates by email skipped), export neutralises formulas
+assert.equal((await send("POST", "/api/crm/contacts", { name: "Pat Plumber", email: "Pat@x.com", fields: { Company: "=cmd|calc" } })).status, 200);
+const imp = await (await send("POST", "/api/crm/import", { csv: 'Name,Email,Phone,Company\r\nAnn,ann@x.com,555 1,"Ann, Inc"\r\nPat Again,pat@x.com,,\r\n,nobody@x.com,,' })).json();
+assert.equal(imp.added, 1);
+assert.equal(imp.skipped, 2);
+const exp = await (await call("/api/crm/export.csv", { cookie: c })).text();
+assert.match(exp, /"'=cmd\|calc"/);
+assert.match(exp, /"Ann, Inc"/);
+// stages: add, rename, delete moves contacts to the first stage
+assert.equal((await send("POST", "/api/crm/stages", { name: "Quoted" })).status, 200);
+stages = await get("/api/crm/stages");
+const quoted = stages.find((x) => x.name === "Quoted");
+await send("PATCH", `/api/crm/contacts/${lead.id}`, { stageId: quoted.id });
+assert.equal((await send("PATCH", `/api/crm/stages/${quoted.id}`, { name: "Quote sent" })).status, 200);
+assert.equal((await send("DELETE", `/api/crm/stages/${quoted.id}`)).status, 200);
+assert.equal((await get(`/api/crm/contacts/${lead.id}`)).stageId, "stage-new");
+assert.equal((await send("POST", "/api/crm/contacts", { name: "" })).status, 400);
+assert.equal((await send("DELETE", `/api/crm/contacts/${lead.id}`)).status, 200);
+assert.equal((await call("/api/crm/contacts")).status, 401, "crm needs a session");
 
 // 6. delete a lead, then sign out kills the session
 assert.equal((await call("/api/leads/11111111-1111-1111-1111-111111111111", { method: "DELETE", cookie: c })).status, 200);

@@ -62,6 +62,38 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600}
 .empty{padding:22px;color:var(--muted)}
 .gap{height:10px}
 .narrow{max-width:460px}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar2 input[type=search]{max-width:260px}
+.bar2 select{width:auto;padding:9px 12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.board{display:flex;gap:12px;overflow-x:auto;align-items:flex-start;padding-bottom:12px}
+.col{flex:0 0 250px;background:var(--card);border-radius:14px;padding:10px;min-height:120px}
+.col.over{outline:2px dashed var(--muted)}
+.col h3{font-size:14px;margin:4px 6px 10px;display:flex;justify-content:space-between;font-weight:600}
+.col h3 span{color:var(--muted);font-weight:400}
+.cardx{background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:grab;border:1px solid var(--line)}
+.cardx b{display:block;font-weight:600;font-size:14px}
+.cardx small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:11px;padding:2px 8px;border-radius:999px;color:#fff;background:#888}
+.c-red{background:#d33}.c-orange{background:#e8801a}.c-yellow{background:#b89400}.c-green{background:#1a9d4a}.c-blue{background:#2f6fe0}.c-purple{background:#8a4fd6}.c-pink{background:#d6489a}.c-gray{background:#888}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:5}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);z-index:6;overflow-y:auto;padding:20px;box-shadow:-8px 0 30px rgba(0,0,0,.2)}
+.drawer h2{margin-top:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 label{margin:10px 0 4px;font-size:13px}
+.note{padding:10px 12px;border-radius:10px;background:var(--bg);margin-bottom:8px;white-space:pre-wrap;word-break:break-word}
+.note small,.tl small{color:var(--muted)}
+.tl{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;font:inherit;color:inherit;min-height:70px}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.row input,.row select{width:auto;flex:1;min-width:120px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.stagelist .row input{max-width:260px}
+.tag button{border:0;background:transparent;color:inherit;cursor:pointer;padding:0 0 0 2px;font:inherit}
+
 [hidden]{display:none!important}
 </style>
 </head>
@@ -125,12 +157,13 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600}
   // ---- dashboard shell: sidebar + page ----
   var ICON = {
     overview: "M3 12l9-9 9 9M5 10v10h14V10",
+    crm: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z",
     leads: "M4 6h16M4 12h16M4 18h10",
     accounts: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
     logins: "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z",
     settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
   };
-  var tabs = [["overview", "Overview"], ["leads", "Free-site leads"], ["accounts", "Accounts"], ["logins", "Security log"], ["settings", "My password"]];
+  var tabs = [["overview", "Overview"], ["crm", "CRM"], ["leads", "Free-site leads"], ["accounts", "Accounts"], ["logins", "Security log"], ["settings", "My password"]];
   var body;
   function icon(name) {
     var ns = "http://www.w3.org/2000/svg";
@@ -149,7 +182,7 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600}
     side.appendChild(h("button", { "class": "nav", type: "button", onclick: function () { api("/api/logout", { method: "POST" }).then(loginView); } }, [h("span", { text: "Sign out" })]));
     body = h("div", { "class": "wrap" }, [h("h1", { text: tabs.filter(function (t) { return t[0] === state.tab; })[0][1] }), h("div", { "class": "gap" })]);
     app.appendChild(h("div", { "class": "layout" }, [side, h("main", { "class": "main" }, [body])]));
-    ({ overview: overviewView, leads: leadsView, accounts: accountsView, logins: loginsView, settings: settingsView })[state.tab]();
+    ({ overview: overviewView, crm: crmView, leads: leadsView, accounts: accountsView, logins: loginsView, settings: settingsView })[state.tab]();
   }
   function fail(e) { if (e.status === 401) return loginView(); body.appendChild(h("div", { "class": "empty", text: e.message })); }
 
@@ -314,6 +347,229 @@ h2{font-size:17px;margin:22px 0 10px;font-weight:600}
         ], acts, "Nothing yet."));
       });
     }).catch(fail);
+  }
+
+  // ---- CRM: pipeline board, list, contact drawer, stages and tags ----
+  var crm = { view: "board", q: "", tag: "", stages: [], tags: [], contacts: [] };
+  var FIELD_NAMES = ["Company", "Job title", "Website", "Industry", "Location", "Deal value"];
+  var COLORS = ["gray", "red", "orange", "yellow", "green", "blue", "purple", "pink"];
+  var crmHost, drawerHost;
+
+  function tagChip(tg) { return h("span", { "class": "tag c-" + tg.color, text: tg.name }); }
+  function tagsOf(contact) { return contact.tagIds.map(function (id) { return crm.tags.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean); }
+  function moveTo(contact, stageId) {
+    if (contact.stageId === stageId) return;
+    api("/api/crm/contacts/" + contact.id, { method: "PATCH", body: { stageId: stageId } }).then(loadCrm).catch(fail);
+  }
+
+  function loadCrm() {
+    var qs = "?q=" + encodeURIComponent(crm.q) + (crm.tag ? "&tag=" + encodeURIComponent(crm.tag) : "");
+    Promise.all([api("/api/crm/stages"), api("/api/crm/tags"), api("/api/crm/contacts" + qs)]).then(function (r) {
+      crm.stages = r[0]; crm.tags = r[1]; crm.contacts = r[2];
+      renderCrm();
+    }).catch(fail);
+  }
+
+  function crmView() {
+    crmHost = h("div"); drawerHost = h("div");
+    body.appendChild(crmHost); body.appendChild(drawerHost);
+    loadCrm();
+  }
+
+  function renderCrm() {
+    crmHost.textContent = "";
+    var search = h("input", { type: "search", placeholder: "Search name, phone, company", "aria-label": "Search contacts", value: crm.q });
+    var t;
+    search.addEventListener("input", function () { clearTimeout(t); t = setTimeout(function () { crm.q = search.value; loadCrm(); }, 250); });
+    var tagSel = h("select", { "aria-label": "Filter by tag" }, [h("option", { value: "", text: "All tags" })].concat(crm.tags.map(function (x) { return h("option", { value: x.id, text: x.name }); })));
+    tagSel.value = crm.tag;
+    tagSel.addEventListener("change", function () { crm.tag = tagSel.value; loadCrm(); });
+    var seg = h("div", { "class": "seg" }, ["board", "list"].map(function (v) {
+      return h("button", { type: "button", "aria-pressed": String(crm.view === v), text: v === "board" ? "Board" : "List", onclick: function () { crm.view = v; renderCrm(); } });
+    }));
+    var panel = h("div");
+    var bar = h("div", { "class": "bar2" }, [
+      seg, search, tagSel,
+      h("button", { "class": "btn small", type: "button", text: "Add contact", onclick: function () { openDrawer(null); } }),
+      h("button", { "class": "btn alt small", type: "button", text: "Pipeline", onclick: function () { stagesPanel(panel); } }),
+      h("button", { "class": "btn alt small", type: "button", text: "Tags", onclick: function () { tagsPanel(panel); } }),
+      h("button", { "class": "btn alt small", type: "button", text: "Export CSV", onclick: function () { location.href = "/api/crm/export.csv"; } }),
+      importButton()
+    ]);
+    crmHost.appendChild(bar); crmHost.appendChild(panel);
+    crmHost.appendChild(crm.view === "board" ? boardView() : listView());
+  }
+
+  function importButton() {
+    var file = h("input", { type: "file", accept: ".csv,text/csv", hidden: "" });
+    file.addEventListener("change", function () {
+      var f = file.files[0]; if (!f) return;
+      f.text().then(function (csv) { return api("/api/crm/import", { method: "POST", body: { csv: csv } }); })
+        .then(function (d) { alert("Added " + d.added + " contacts. Skipped " + d.skipped + " (no name or already there)."); loadCrm(); })
+        .catch(function (e) { alert(e.message); });
+      file.value = "";
+    });
+    return h("span", {}, [file, h("button", { "class": "btn alt small", type: "button", text: "Import CSV", onclick: function () { file.click(); } })]);
+  }
+
+  function contactCard(c) {
+    var sub = [c.fields.Company, c.phone].filter(Boolean).join(" - ");
+    var card = h("div", { "class": "cardx", tabindex: "0", role: "button" }, [h("b", { text: c.name }), sub ? h("small", { text: sub }) : null,
+      tagsOf(c).length ? h("div", { "class": "chips" }, tagsOf(c).map(tagChip)) : null]);
+    card.draggable = true;
+    card.addEventListener("dragstart", function (ev) { ev.dataTransfer.setData("text/plain", c.id); });
+    card.addEventListener("click", function () { openDrawer(c.id); });
+    card.addEventListener("keydown", function (ev) { if (ev.key === "Enter") openDrawer(c.id); });
+    return card;
+  }
+
+  function boardView() {
+    var board = h("div", { "class": "board" });
+    crm.stages.forEach(function (st) {
+      var items = crm.contacts.filter(function (c) { return c.stageId === st.id; });
+      var col = h("div", { "class": "col" }, [h("h3", {}, [h("b", { text: st.name }), h("span", { text: String(items.length) })])]);
+      items.forEach(function (c) { col.appendChild(contactCard(c)); });
+      col.addEventListener("dragover", function (ev) { ev.preventDefault(); col.classList.add("over"); });
+      col.addEventListener("dragleave", function () { col.classList.remove("over"); });
+      col.addEventListener("drop", function (ev) {
+        ev.preventDefault(); col.classList.remove("over");
+        var c = crm.contacts.filter(function (x) { return x.id === ev.dataTransfer.getData("text/plain"); })[0];
+        if (c) moveTo(c, st.id);
+      });
+      board.appendChild(col);
+    });
+    return board;
+  }
+
+  function listView() {
+    var rows = crm.contacts;
+    if (!rows.length) return h("div", { "class": "table" }, [h("div", { "class": "empty", text: "No contacts found." })]);
+    return table([
+      { label: "Name", key: "name", render: function (c) { return h("button", { "class": "btn alt small", type: "button", text: c.name, onclick: function () { openDrawer(c.id); } }); } },
+      { label: "Company", key: "x", render: function (c) { return h("span", { text: dash(c.fields.Company || null) }); } },
+      { label: "Phone", key: "phone" },
+      { label: "Stage", key: "stageId", render: function (c) {
+        var sel = h("select", { "aria-label": "Stage" }, crm.stages.map(function (s) { return h("option", { value: s.id, text: s.name }); }));
+        sel.value = c.stageId; sel.addEventListener("change", function () { moveTo(c, sel.value); }); return sel;
+      } },
+      { label: "Tags", key: "x", render: function (c) { return h("span", { "class": "chips" }, tagsOf(c).map(tagChip)); } },
+      { label: "Added", key: "createdAt", render: function (c) { return h("span", { text: fmt(c.createdAt) }); } }
+    ], rows, "No contacts found.");
+  }
+
+  // pipeline stages manager
+  function stagesPanel(panel) {
+    panel.textContent = "";
+    var list = h("div", { "class": "stagelist" });
+    function row(st, i) {
+      var name = h("input", { value: st.name, maxlength: "40", "aria-label": "Stage name" });
+      name.addEventListener("change", function () { api("/api/crm/stages/" + st.id, { method: "PATCH", body: { name: name.value } }).then(loadCrm).catch(fail); });
+      function swap(d) {
+        var ids = crm.stages.map(function (s) { return s.id; }); var j = i + d; if (j < 0 || j >= ids.length) return;
+        var x = ids[i]; ids[i] = ids[j]; ids[j] = x;
+        api("/api/crm/stages/order", { method: "POST", body: { ids: ids } }).then(loadCrm).catch(fail);
+      }
+      return h("div", { "class": "row" }, [name,
+        h("button", { "class": "btn alt small", type: "button", text: "Up", onclick: function () { swap(-1); } }),
+        h("button", { "class": "btn alt small", type: "button", text: "Down", onclick: function () { swap(1); } }),
+        h("button", { "class": "btn alt small", type: "button", text: "Delete", onclick: function () {
+          if (!confirm("Delete the stage " + st.name + "? Its contacts move to the first stage.")) return;
+          api("/api/crm/stages/" + st.id, { method: "DELETE" }).then(loadCrm).catch(function (e) { alert(e.message); });
+        } })]);
+    }
+    crm.stages.forEach(function (st, i) { list.appendChild(row(st, i)); });
+    var nn = h("input", { placeholder: "New stage name", maxlength: "40" });
+    var add = h("button", { "class": "btn small", type: "button", text: "Add stage", onclick: function () { api("/api/crm/stages", { method: "POST", body: { name: nn.value } }).then(loadCrm).catch(function (e) { alert(e.message); }); } });
+    panel.appendChild(h("div", { "class": "card" }, [h("h2", { text: "Pipeline stages" }), list, h("div", { "class": "row" }, [nn, add]),
+      h("button", { "class": "btn alt small", type: "button", text: "Close", onclick: function () { panel.textContent = ""; } })]));
+  }
+
+  // tags manager
+  function tagsPanel(panel) {
+    panel.textContent = "";
+    var list = h("div");
+    crm.tags.forEach(function (tg) {
+      list.appendChild(h("div", { "class": "row" }, [h("span", { "class": "dot c-" + tg.color }), h("span", { text: tg.name }), h("span", { "class": "spacer" }),
+        h("button", { "class": "btn alt small", type: "button", text: "Delete", onclick: function () {
+          if (!confirm("Delete the tag " + tg.name + "?")) return;
+          api("/api/crm/tags/" + tg.id, { method: "DELETE" }).then(loadCrm).catch(fail);
+        } })]));
+    });
+    var nn = h("input", { placeholder: "New tag name", maxlength: "30" });
+    var col = h("select", { "aria-label": "Colour" }, COLORS.map(function (c) { return h("option", { value: c, text: c }); }));
+    var add = h("button", { "class": "btn small", type: "button", text: "Add tag", onclick: function () { api("/api/crm/tags", { method: "POST", body: { name: nn.value, color: col.value } }).then(loadCrm).catch(function (e) { alert(e.message); }); } });
+    panel.appendChild(h("div", { "class": "card" }, [h("h2", { text: "Tags" }), list, h("div", { "class": "row" }, [nn, col, add]),
+      h("button", { "class": "btn alt small", type: "button", text: "Close", onclick: function () { panel.textContent = ""; } })]));
+  }
+
+  // contact drawer (new contact when id is null)
+  function closeDrawer() { drawerHost.textContent = ""; }
+  function openDrawer(id) {
+    if (!id) return drawer(null);
+    api("/api/crm/contacts/" + id).then(drawer).catch(fail);
+  }
+  function describe(ev) {
+    var d = ev.data || {};
+    if (ev.type === "created") return "Added" + (d.source ? " from " + d.source : "");
+    if (ev.type === "stage_changed") return "Moved from " + (d.from || "-") + " to " + d.to;
+    if (ev.type === "tag_added") return "Tag added: " + d.tag;
+    if (ev.type === "tag_removed") return "Tag removed: " + d.tag;
+    if (ev.type === "note_added") return "Note added";
+    return ev.type;
+  }
+  function drawer(c) {
+    closeDrawer();
+    var isNew = !c;
+    var inputs = {};
+    function field(label, key, val, type) {
+      var i = h("input", { type: type || "text", value: val || "", maxlength: "200" }); inputs[key] = i;
+      return h("div", {}, [h("label", { text: label }), i]);
+    }
+    var stageSel = h("select", { "aria-label": "Stage" }, crm.stages.map(function (s) { return h("option", { value: s.id, text: s.name }); }));
+    stageSel.value = c ? c.stageId : (crm.stages[0] || {}).id;
+    var msg = h("div", { "class": "err", role: "alert" });
+    var grid = h("div", { "class": "grid2" }, [
+      field("Name", "name", c && c.name), field("Email", "email", c && c.email, "email"), field("Phone", "phone", c && c.phone), field("Source", "source", c && c.source)
+    ].concat(FIELD_NAMES.map(function (k) { return field(k, "f:" + k, c && c.fields[k]); })));
+    var save = h("button", { "class": "btn", type: "button", text: isNew ? "Add contact" : "Save changes", onclick: function () {
+      var payload = { name: inputs.name.value, email: inputs.email.value, phone: inputs.phone.value, source: inputs.source.value, stageId: stageSel.value, fields: {} };
+      FIELD_NAMES.forEach(function (k) { payload.fields[k] = inputs["f:" + k].value; });
+      msg.textContent = "";
+      api(isNew ? "/api/crm/contacts" : "/api/crm/contacts/" + c.id, { method: isNew ? "POST" : "PATCH", body: payload })
+        .then(function () { closeDrawer(); loadCrm(); }).catch(function (e) { msg.textContent = e.message; });
+    } });
+    var kids = [
+      h("div", { "class": "row" }, [h("h1", { text: isNew ? "New contact" : c.name }), h("span", { "class": "spacer" }), h("button", { "class": "btn alt small", type: "button", text: "Close", onclick: closeDrawer })]),
+      h("label", { text: "Stage" }), stageSel, h("div", { "class": "gap" }), grid, h("div", { "class": "gap" }), save, msg
+    ];
+    if (!isNew) {
+      var chips = h("div", { "class": "chips" }, tagsOf(c).map(function (tg) {
+        return h("span", { "class": "tag c-" + tg.color }, [h("span", { text: tg.name + " " }), h("button", { type: "button", "aria-label": "Remove tag " + tg.name, text: "x", onclick: function () {
+          api("/api/crm/contacts/" + c.id + "/tags/" + tg.id, { method: "DELETE" }).then(function () { openDrawer(c.id); loadCrm(); }).catch(fail);
+        } })]);
+      }));
+      var free = crm.tags.filter(function (tg) { return c.tagIds.indexOf(tg.id) < 0; });
+      var tagAdd = h("select", { "aria-label": "Add a tag" }, [h("option", { value: "", text: "Add a tag..." })].concat(free.map(function (tg) { return h("option", { value: tg.id, text: tg.name }); })));
+      tagAdd.addEventListener("change", function () {
+        if (!tagAdd.value) return;
+        api("/api/crm/contacts/" + c.id + "/tags", { method: "POST", body: { tagId: tagAdd.value } }).then(function () { openDrawer(c.id); loadCrm(); }).catch(fail);
+      });
+      var note = h("textarea", { placeholder: "Write a note", maxlength: "2000", "aria-label": "Note" });
+      var addNote = h("button", { "class": "btn small", type: "button", text: "Add note", onclick: function () {
+        api("/api/crm/contacts/" + c.id + "/notes", { method: "POST", body: { body: note.value } }).then(function () { openDrawer(c.id); }).catch(function (e) { alert(e.message); });
+      } });
+      kids.push(h("h2", { text: "Tags" }), chips, h("div", { "class": "gap" }), tagAdd,
+        h("h2", { text: "Notes" }), note, h("div", { "class": "gap" }), addNote, h("div", { "class": "gap" }));
+      c.notes.forEach(function (n) { kids.push(h("div", { "class": "note" }, [h("div", { text: n.body }), h("small", { text: n.created_by + " - " + fmt(n.created_at) })])); });
+      kids.push(h("h2", { text: "Activity" }));
+      c.timeline.forEach(function (ev) { kids.push(h("div", { "class": "tl" }, [h("div", { text: describe(ev) }), h("small", { text: fmt(ev.created_at) })])); });
+      kids.push(h("div", { "class": "gap" }), h("button", { "class": "btn alt small", type: "button", text: "Delete contact", onclick: function () {
+        if (!confirm("Delete " + c.name + " and all their notes?")) return;
+        api("/api/crm/contacts/" + c.id, { method: "DELETE" }).then(function () { closeDrawer(); loadCrm(); }).catch(fail);
+      } }));
+    }
+    drawerHost.appendChild(h("div", { "class": "shade", onclick: closeDrawer }));
+    drawerHost.appendChild(h("aside", { "class": "drawer", role: "dialog", "aria-label": "Contact" }, kids));
   }
 
   function start() {
