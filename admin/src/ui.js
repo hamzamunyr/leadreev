@@ -64,6 +64,8 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}
 th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px}
 th{color:var(--muted);font-weight:500}
 tr:last-child td{border-bottom:0}
+tr.clickable{cursor:pointer}
+tr.clickable:hover{background:var(--bg)}
 h2{font-size:17px;margin:22px 0 10px;font-weight:600;letter-spacing:-.2px}
 .empty{padding:22px;color:var(--muted)}
 .gap{height:10px}
@@ -133,6 +135,7 @@ body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none!importa
 .shade{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:5}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);z-index:6;overflow-y:auto;padding:20px;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
 .drawer h2{margin-top:18px}
+.field-row{margin:14px 0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2 label{margin:10px 0 4px;font-size:13px}
 .note{padding:10px 12px;border-radius:8px;background:var(--bg);margin-bottom:8px;white-space:pre-wrap;word-break:break-word}
@@ -345,11 +348,15 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     return h("div", { "class": "search-wrap" }, [inp, clearBtn]);
   }
 
-  function table(cols, rows, emptyText) {
+  function table(cols, rows, emptyText, onRowClick) {
     if (!rows.length) return h("div", { "class": "table" }, [h("div", { "class": "empty", text: emptyText })]);
     return h("div", { "class": "table" }, [h("table", {}, [
       h("thead", {}, [h("tr", {}, cols.map(function (c) { return h("th", { text: c.label }); }))]),
-      h("tbody", {}, rows.map(function (r) { return h("tr", {}, cols.map(function (c) { var cell = c.render ? c.render(r) : null; return h("td", cell ? {} : { text: dash(r[c.key]) }, cell ? [cell] : []); })); }))
+      h("tbody", {}, rows.map(function (r) {
+        var tr = h("tr", onRowClick ? { "class": "clickable" } : {}, cols.map(function (c) { var cell = c.render ? c.render(r) : null; return h("td", cell ? {} : { text: dash(r[c.key]) }, cell ? [cell] : []); }));
+        if (onRowClick) tr.addEventListener("click", function () { onRowClick(r); });
+        return tr;
+      }))
     ])]);
   }
 
@@ -592,6 +599,35 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
   function clientsView() {
     var holder = h("div");
     body.appendChild(holder);
+    // Drawer lives outside holder so a poll-driven re-render (every 5s, below) doesn't yank it
+    // closed under the user while they're reading it.
+    var clientDrawerHost = h("div");
+    body.appendChild(clientDrawerHost);
+    function closeClientDrawer() { clientDrawerHost.textContent = ""; document.removeEventListener("keydown", onClientDrawerEsc); }
+    function onClientDrawerEsc(ev) { if (ev.key === "Escape") closeClientDrawer(); }
+    function nextPaymentText(r) {
+      if (r.paymentStatus === "active") return r.nextPaymentAt ? fmt(r.nextPaymentAt) : "Not billed through Paddle yet";
+      if (r.paymentStatus === "failed") return "Payment failed — Paddle is retrying" + (r.nextPaymentAt ? " (was due " + fmt(r.nextPaymentAt) + ")" : "");
+      return "No active subscription";
+    }
+    function openClientDrawer(r) {
+      closeClientDrawer();
+      var row = function (label, value) { return h("div", { "class": "field-row" }, [h("div", { "class": "muted", text: label }), h("div", { text: value })]); };
+      clientDrawerHost.appendChild(h("div", { "class": "shade", onclick: closeClientDrawer }));
+      clientDrawerHost.appendChild(h("aside", { "class": "drawer", role: "dialog", "aria-label": "Client" }, [
+        h("div", { "class": "row" }, [h("h1", { text: r.name }), h("span", { "class": "spacer" }), h("button", { "class": "btn alt small", type: "button", text: "Close", onclick: closeClientDrawer })]),
+        row("Next payment", nextPaymentText(r)),
+        row("Owner email", r.owner_email || "—"),
+        row("Plan", r.plan),
+        row("Payment status", PAY_LABEL[r.paymentStatus] || r.paymentStatus),
+        row("In CRM", r.inCrm ? "yes" : "no"),
+        row("Websites", r.websites),
+        row("Contacts", r.contacts),
+        row("Last payment request", r.lastRequestAt ? fmt(r.lastRequestAt) : "—"),
+        row("Joined", fmt(r.created_at))
+      ]));
+      document.addEventListener("keydown", onClientDrawerEsc);
+    }
     function load() {
       api("/api/payments/clients").then(function (rows) {
         holder.textContent = "";
@@ -604,12 +640,12 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
           { label: "Owner email", key: "owner_email" },
           { label: "Plan", key: "plan" },
           { label: "Payment", key: "paymentStatus", render: function (r) { return h("span", { "class": "tag " + (PAY_TAG[r.paymentStatus] || "c-gray"), text: PAY_LABEL[r.paymentStatus] || r.paymentStatus }); } },
+          { label: "Next payment", key: "nextPaymentAt", render: function (r) { return h("span", { "class": "cell-sub", text: nextPaymentText(r) }); } },
           { label: "In CRM", key: "inCrm", render: function (r) { return h("span", { "class": "tag " + (r.inCrm ? "c-green" : "c-gray"), text: r.inCrm ? "yes" : "no" }); } },
           { label: "Websites", key: "websites" },
           { label: "Contacts", key: "contacts" },
-          { label: "Last request", key: "lastRequestAt", render: function (r) { return h("span", { text: r.lastRequestAt ? fmt(r.lastRequestAt) : "—" }); } },
           { label: "Joined", key: "created_at", render: function (r) { return h("span", { text: fmt(r.created_at) }); } }
-        ], engaged, "No active or failed clients yet."));
+        ], engaged, "No active or failed clients yet.", openClientDrawer));
       }).catch(fail);
     }
     load();

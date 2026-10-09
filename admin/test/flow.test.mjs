@@ -27,7 +27,7 @@ const mainDb = new DatabaseSync(":memory:");
 mainDb.exec(`
 CREATE TABLE organizations (id TEXT PRIMARY KEY, name TEXT, created_at INTEGER);
 CREATE TABLE users (id TEXT PRIMARY KEY, organization_id TEXT, email TEXT, password_hash TEXT, role TEXT, email_verified INTEGER, created_at INTEGER);
-CREATE TABLE subscriptions (id TEXT, organization_id TEXT, provider TEXT, plan TEXT, status TEXT, created_at INTEGER, updated_at INTEGER);CREATE TABLE contact_fields (id TEXT, organization_id TEXT, name TEXT, type TEXT, options TEXT, position INTEGER, created_at INTEGER);CREATE TABLE pipeline_stages (id TEXT, organization_id TEXT, name TEXT, position INTEGER, created_at INTEGER);CREATE TABLE sessions (id TEXT, user_id TEXT, organization_id TEXT, expires_at INTEGER, created_at INTEGER);
+CREATE TABLE subscriptions (id TEXT, organization_id TEXT, provider TEXT, plan TEXT, status TEXT, current_period_end INTEGER, created_at INTEGER, updated_at INTEGER);CREATE TABLE contact_fields (id TEXT, organization_id TEXT, name TEXT, type TEXT, options TEXT, position INTEGER, created_at INTEGER);CREATE TABLE pipeline_stages (id TEXT, organization_id TEXT, name TEXT, position INTEGER, created_at INTEGER);CREATE TABLE sessions (id TEXT, user_id TEXT, organization_id TEXT, expires_at INTEGER, created_at INTEGER);
 CREATE TABLE local_leads (id TEXT PRIMARY KEY, name TEXT, business_name TEXT, trade TEXT, city TEXT, phone TEXT, source TEXT, ip TEXT, created_at INTEGER);
 CREATE TABLE websites (id TEXT PRIMARY KEY, organization_id TEXT);
 CREATE TABLE contacts (id TEXT PRIMARY KEY, organization_id TEXT);

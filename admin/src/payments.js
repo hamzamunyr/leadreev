@@ -209,7 +209,7 @@ async function clientsOverview(env) {
   const { results: orgs } = await env.MAIN_DB.prepare(
     `SELECT o.id, o.name, o.created_at,
             (SELECT u.email FROM users u WHERE u.organization_id = o.id AND u.role = 'owner' ORDER BY u.created_at ASC LIMIT 1) AS owner_email,
-            COALESCE(s.plan, 'free') AS plan, COALESCE(s.status, 'none') AS status,
+            COALESCE(s.plan, 'free') AS plan, COALESCE(s.status, 'none') AS status, s.current_period_end AS nextPaymentAt,
             (SELECT COUNT(*) FROM websites w WHERE w.organization_id = o.id) AS websites,
             (SELECT COUNT(*) FROM contacts c WHERE c.organization_id = o.id) AS contacts
      FROM organizations o LEFT JOIN subscriptions s ON s.organization_id = o.id
