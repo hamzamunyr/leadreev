@@ -44,7 +44,7 @@ export function blogPages({ root, brand, esc, head, final, renderPage, crumbs })
     { name: index.tag, url: index.meta.url },
   ]);
 
-  const indexMain = `<main>
+  const indexMain = `<main id="main">
 <section class="wrap section page-top" id="posts">${indexCrumbs.html}${head({ tag: index.tag, title: index.title, subtitle: index.subtitle }).replace("<h2", "<h1").replace("</h2>", "</h1>")}
   <h2 class="sr-only">All posts</h2>
   <div class="blog-grid">
@@ -97,7 +97,7 @@ export function blogPages({ root, brand, esc, head, final, renderPage, crumbs })
     ]);
     const others = posts.filter((o) => o.slug !== p.slug);
 
-    const main = `<main>
+    const main = `<main id="main">
 <article class="wrap section page-top post">
   ${postCrumbs.html}
   <div class="post-head">

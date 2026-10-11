@@ -133,7 +133,7 @@ const demoFilter = `<div class="filters" data-filters hidden role="group" aria-l
   .map((t) => `<button type="button" class="chip" data-trade="${esc(t)}" aria-pressed="false">${esc(t)}</button>`)
   .join("")}</div>`;
 
-const renderDemosMain = () => `<main>
+const renderDemosMain = () => `<main id="main">
 <section class="wrap section page-top" id="demos">${demoCrumbs.html}${head(c.demos).replace("<h2", "<h1").replace("</h2>", "</h1>")}${demoFilter}${demoGrid}
 </section>${final}
 </main>`;
@@ -217,11 +217,11 @@ const modal = `
     <button type="button" class="dlg-x" data-close-form aria-label="${esc(f.close)}">${svg('<path d="M5 5l14 14M19 5L5 19"/>', 18, 1.8)}</button>
     <h2 id="lead-title" class="display">${esc(f.title)}</h2>
     <p class="dlg-intro">${esc(f.intro)}</p>
-    <label>${esc(f.fields.name)}<input name="name" autocomplete="name" required maxlength="100"></label>
-    <label>${esc(f.fields.businessName)}<input name="businessName" autocomplete="organization" required maxlength="120"></label>
-    <label>${esc(f.fields.trade)}<select name="trade" required><option value="" disabled selected>${esc(f.tradePlaceholder)}</option>${f.trades.map((t) => `<option>${esc(t)}</option>`).join("")}</select></label>
-    <label>${esc(f.fields.city)}<input name="city" autocomplete="address-level2" required maxlength="80"></label>
-    <label>${esc(f.fields.phone)}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30"></label>
+    <label>${esc(f.fields.name)}<input name="name" autocomplete="name" required maxlength="100" aria-label="${esc(f.fields.name)}"></label>
+    <label>${esc(f.fields.businessName)}<input name="businessName" autocomplete="organization" required maxlength="120" aria-label="${esc(f.fields.businessName)}"></label>
+    <label>${esc(f.fields.trade)}<select name="trade" required aria-label="${esc(f.fields.trade)}"><option value="" disabled selected>${esc(f.tradePlaceholder)}</option>${f.trades.map((t) => `<option>${esc(t)}</option>`).join("")}</select></label>
+    <label>${esc(f.fields.city)}<input name="city" autocomplete="address-level2" required maxlength="80" aria-label="${esc(f.fields.city)}"></label>
+    <label>${esc(f.fields.phone)}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" aria-label="${esc(f.fields.phone)}"></label>
     <p class="dlg-consent">${esc(f.consent)}</p>
     <p class="dlg-consent">${esc(f.consentLinks).replace("{privacy}", `<a href="/privacy" target="_blank" rel="noopener">${esc(f.consentPrivacy)}</a>`).replace("{terms}", `<a href="/service-terms" target="_blank" rel="noopener">${esc(f.consentTerms)}</a>`)}</p>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Leave this field blank">
@@ -266,6 +266,7 @@ ${analytics}
 ${extraHead}
 </head>
 <body class="${bodyClass}" data-cal="${esc(c.settings.calUrl)}" data-api="${esc(c.settings.apiUrl)}">
+<a class="skip-link" href="#main">Skip to content</a>
 ${renderNav(prefix)}
 ${main}
 ${renderFooter(prefix)}
@@ -298,7 +299,7 @@ const whatCrumbs = crumbs([
   { name: "Home", href: "/", url: "https://leadreev.com/" },
   { name: c.whatYouGet.tag, url: c.whatPage.url },
 ]);
-const renderWhatMain = () => `<main>
+const renderWhatMain = () => `<main id="main">
 <section class="wrap section page-top" id="what-you-get">${whatCrumbs.html}${whatHead.replace("<h2", "<h1").replace("</h2>", "</h1>")}
   <h2 class="sr-only">What's included</h2>
   <div class="grid">
@@ -325,7 +326,7 @@ const blogSection = `
   </div>
 </section>`;
 
-const notFoundMain = `<main>
+const notFoundMain = `<main id="main">
 <section class="wrap section page-top">
   <div class="head">
     <span class="tag sm"><i></i>${esc(c.notFound.tag)}</span>
@@ -369,7 +370,7 @@ const pages = [
       title: c.meta.title,
       description: c.meta.description,
       url: c.meta.url,
-      main: `<main>${hero}${how}${guarantee}${faq}${final}\n</main>`,
+      main: `<main id="main">${hero}${how}${guarantee}${faq}${final}\n</main>`,
       prefix: "",
       bodyClass: "home",
       extraHead: `<script type="application/ld+json">${siteSchema}</script>\n<script type="application/ld+json">${faqSchema}</script>`,
