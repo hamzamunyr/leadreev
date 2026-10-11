@@ -371,7 +371,7 @@
         "links": [
           {
             "label": "Contact",
-            "href": "mailto:hello@leadreev.com"
+            "href": "/contact"
           }
         ]
       },
@@ -438,5 +438,15 @@
     "title": "What You Get with Lead Reev | Free Website and Lead System",
     "description": "A free custom website plus a system that texts back missed calls, collects reviews and books jobs. See everything Lead Reev sets up and runs for you.",
     "url": "https://leadreev.com/what-you-get"
+  },
+  "contactPage": {
+    "tag": "Contact",
+    "title": "Contact Us | Lead Reev",
+    "description": "Get in touch with Lead Reev by email or book a quick call. We reply within 24 hours.",
+    "url": "https://leadreev.com/contact",
+    "heading": "Get in touch",
+    "subtitle": "Questions about Lead Reev, or ready to get started? Email us or book a quick call, and we'll reply within 24 hours.",
+    "emailLabel": "Email us",
+    "bookLabel": "Book a call"
   }
 }

@@ -299,6 +299,23 @@ const whatCrumbs = crumbs([
   { name: "Home", href: "/", url: "https://leadreev.com/" },
   { name: c.whatYouGet.tag, url: c.whatPage.url },
 ]);
+const contactCrumbs = crumbs([
+  { name: "Home", href: "/", url: "https://leadreev.com/" },
+  { name: c.contactPage.tag, url: c.contactPage.url },
+]);
+const renderContactMain = () => `<main id="main">
+<section class="wrap section page-top" id="contact">${contactCrumbs.html}
+  <div class="head">
+    <span class="tag sm"><i></i>${esc(c.contactPage.tag)}</span>
+    <h1 class="display">${esc(c.contactPage.heading)}</h1>
+    <p>${esc(c.contactPage.subtitle)}</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-dark btn-lg" href="mailto:hello@leadreev.com">${esc(c.contactPage.emailLabel)}</a>
+    <a class="tlink" href="${esc(c.settings.calUrl)}">${esc(c.contactPage.bookLabel)}</a>
+  </div>
+</section>${final}
+</main>`;
 const renderWhatMain = () => `<main id="main">
 <section class="wrap section page-top" id="what-you-get">${whatCrumbs.html}${whatHead.replace("<h2", "<h1").replace("</h2>", "</h1>")}
   <h2 class="sr-only">What's included</h2>
@@ -351,6 +368,7 @@ const websiteSchema = JSON.stringify({
   alternateName: ["Leadreev", "LeadReev"],
   url: "https://leadreev.com/",
   inLanguage: "en-US",
+  dateModified: new Date().toISOString().slice(0, 10),
 }).replace(/</g, "\\u003c");
 const organizationSchema = JSON.stringify({
   "@context": "https://schema.org",
@@ -389,6 +407,19 @@ const pages = [
     }),
   },
 ];
+
+pages.push({
+  file: "public/contact.html",
+  html: renderPage({
+    title: c.contactPage.title,
+    description: c.contactPage.description,
+    url: c.contactPage.url,
+    main: renderContactMain(),
+    prefix: "/",
+    bodyClass: "home",
+    extraHead: contactCrumbs.ld,
+  }),
+});
 
 pages.push({
   file: "public/what-you-get.html",
@@ -431,7 +462,7 @@ for (const { file, html } of pages) {
 }
 
 writeFileSync(join(root, "public/sitemap.xml"), sitemapXml(blog.posts));
-console.log("Wrote site/public/sitemap.xml (" + (blog.posts.length + 10) + " urls)");
+console.log("Wrote site/public/sitemap.xml (" + (blog.posts.length + 11) + " urls)");
 
 const llms = [
   "# " + c.brand,
@@ -444,6 +475,7 @@ const llms = [
   "- [What you get](https://leadreev.com/what-you-get): " + c.whatYouGet.subtitle,
   "- [Pricing](https://leadreev.com/pricing): " + c.pricing.planName + " for " + c.pricing.price + c.pricing.per + ", " + c.pricing.setup + ".",
   "- [Blog](https://leadreev.com/blog): " + blog.index.subtitle,
+  "- [Contact](https://leadreev.com/contact): " + c.contactPage.subtitle,
   "",
   "## Blog posts",
   ...blog.posts.map((p) => "- [" + p.title + "](https://leadreev.com/blog/" + p.slug + "): " + p.description),
