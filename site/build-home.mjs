@@ -43,7 +43,7 @@ const icons = {
 };
 
 const ctaBtn = (label, cls = "btn-dark btn-lg") =>
-  `<button type="button" class="btn ${cls}" data-open-form>${esc(label)}</button>`;
+  `<a class="btn ${cls}" href="${esc(c.settings.calUrl)}">${esc(label)}</a>`;
 
 const hrefFor = (href, prefix) => (href.startsWith("#") ? prefix + href : href);
 
@@ -212,26 +212,6 @@ const renderFooter = (p) => `
   <div class="fb">© <span data-year>2026</span> ${esc(c.footer.copyright)} · Page last updated ${esc(buildDate)}</div>
 </footer>`;
 
-const f = c.form;
-const modal = `
-<dialog id="lead-dialog" aria-labelledby="lead-title">
-  <form id="lead-form" method="dialog" novalidate>
-    <button type="button" class="dlg-x" data-close-form aria-label="${esc(f.close)}">${svg('<path d="M5 5l14 14M19 5L5 19"/>', 18, 1.8)}</button>
-    <h2 id="lead-title" class="display">${esc(f.title)}</h2>
-    <p class="dlg-intro">${esc(f.intro)}</p>
-    <label>${esc(f.fields.name)}<input name="name" autocomplete="name" required maxlength="100" aria-label="${esc(f.fields.name)}"></label>
-    <label>${esc(f.fields.businessName)}<input name="businessName" autocomplete="organization" required maxlength="120" aria-label="${esc(f.fields.businessName)}"></label>
-    <label>${esc(f.fields.trade)}<select name="trade" required aria-label="${esc(f.fields.trade)}"><option value="" disabled selected>${esc(f.tradePlaceholder)}</option>${f.trades.map((t) => `<option>${esc(t)}</option>`).join("")}</select></label>
-    <label>${esc(f.fields.city)}<input name="city" autocomplete="address-level2" required maxlength="80" aria-label="${esc(f.fields.city)}"></label>
-    <label>${esc(f.fields.phone)}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" aria-label="${esc(f.fields.phone)}"></label>
-    <p class="dlg-consent">${esc(f.consent)}</p>
-    <p class="dlg-consent">${esc(f.consentLinks).replace("{privacy}", `<a href="/privacy" target="_blank" rel="noopener">${esc(f.consentPrivacy)}</a>`).replace("{terms}", `<a href="/service-terms" target="_blank" rel="noopener">${esc(f.consentTerms)}</a>`)}</p>
-    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Leave this field blank">
-    <p class="dlg-err" id="lead-err" role="alert" hidden>${esc(f.error)} <a href="${esc(c.settings.calUrl)}">${esc(f.errorLink)}</a></p>
-    <button class="btn btn-dark btn-lg" type="submit" id="lead-submit" data-label="${esc(f.submit)}" data-sending="${esc(f.sending)}">${esc(f.submit)}</button>
-  </form>
-</dialog>`;
-
 const sticky = `
 <div class="sticky-bar">
   ${c.settings.phone ? `<a class="btn btn-light" href="tel:${esc(c.settings.phone.replace(/[^+\d]/g, ""))}">${esc(c.settings.phoneLabel)}</a>` : ""}
@@ -267,13 +247,12 @@ ${analytics}
 <style>${css}</style>
 ${extraHead}
 </head>
-<body class="${bodyClass}" data-cal="${esc(c.settings.calUrl)}" data-api="${esc(c.settings.apiUrl)}">
+<body class="${bodyClass}">
 <a class="skip-link" href="#main">Skip to content</a>
 ${renderNav(prefix)}
 ${main}
 ${renderFooter(prefix)}
 ${sticky}
-${modal}
 <script src="/assets/home.js?v=${ver("home.js")}" defer></script>
 <script src="/assets/consent.js?v=${ver("consent.js")}" defer></script>
 </body>

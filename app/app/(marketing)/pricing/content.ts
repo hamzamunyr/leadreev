@@ -96,8 +96,8 @@ export const content = {
   }
 } as const;
 
-// Where the "Get My Free Site" buttons go. The lead form lives on the home page.
-export const FORM_URL = `${HOME}/#get-my-free-site`;
+// Where the "Get My Free Site" button goes -- straight to booking, no lead-capture form.
+export const FORM_URL = "https://cal.com/hamzamunyr/30min";
 
 export const navLinks = [
   { label: "Demo Sites", href: `${HOME}/demos` },

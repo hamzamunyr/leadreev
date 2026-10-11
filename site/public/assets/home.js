@@ -1,9 +1,5 @@
-// Behavior for the leadreev.com home page: menu, reveal, accordion, pricing dropdown, and the lead form.
+// Behavior for the leadreev.com home page: menu, reveal, accordion, pricing dropdown.
 (function () {
-  var body = document.body;
-  var calUrl = body.getAttribute("data-cal");
-  var apiUrl = body.getAttribute("data-api");
-
   document.querySelectorAll("[data-year]").forEach(function (e) { e.textContent = new Date().getFullYear(); });
 
   // Mobile menu
@@ -97,74 +93,5 @@
     q.addEventListener("click", function () {
       q.setAttribute("aria-expanded", String(q.getAttribute("aria-expanded") !== "true"));
     });
-  });
-
-  // Lead form
-  var dialog = document.getElementById("lead-dialog");
-  var form = document.getElementById("lead-form");
-  var errBox = document.getElementById("lead-err");
-  var submit = document.getElementById("lead-submit");
-  var lastFocus = null;
-
-  function track(name, props) {
-    try { if (window.posthog && window.posthog.capture) window.posthog.capture(name, props); } catch (e) {}
-    try { if (window.gtag) window.gtag("event", name, props); } catch (e) {}
-  }
-
-  function openForm() {
-    lastFocus = document.activeElement;
-    errBox.hidden = true;
-    setMenu(false);
-    if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", "");
-    track("local_form_open");
-    var first = form.querySelector("input[name=name]");
-    if (first) first.focus();
-  }
-  function closeForm() {
-    if (typeof dialog.close === "function") dialog.close(); else dialog.removeAttribute("open");
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
-  }
-  document.querySelectorAll("[data-open-form]").forEach(function (b) { b.addEventListener("click", openForm); });
-  document.querySelectorAll("[data-close-form]").forEach(function (b) { b.addEventListener("click", closeForm); });
-  if (location.hash === "#get-my-free-site") openForm();
-  dialog.addEventListener("click", function (e) { if (e.target === dialog) closeForm(); });
-
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    errBox.hidden = true;
-    var data = {};
-    var bad = false;
-    ["name", "businessName", "trade", "city", "phone"].forEach(function (k) {
-      var field = form.elements[k];
-      var v = (field.value || "").trim();
-      data[k] = v;
-      var invalid = !v || (k === "phone" && v.replace(/\D/g, "").length < 7);
-      field.setAttribute("aria-invalid", String(invalid));
-      if (invalid && !bad) { bad = true; field.focus(); }
-    });
-    if (bad) return;
-    data.website = form.elements.website.value; // honeypot
-    data.source = "local";
-
-    submit.disabled = true;
-    submit.textContent = submit.getAttribute("data-sending");
-
-    var controller = "AbortController" in window ? new AbortController() : null;
-    var timer = controller ? setTimeout(function () { controller.abort(); }, 10000) : null;
-    fetch(apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-      signal: controller ? controller.signal : undefined
-    }).then(function (res) {
-      if (!res.ok) throw new Error("bad status " + res.status);
-      track("local_lead_submitted", { trade: data.trade, city: data.city });
-      try { if (window.gtag) window.gtag("event", "generate_lead", { method: "local_form" }); } catch (e) {}
-      window.location.href = calUrl;
-    }).catch(function () {
-      submit.disabled = false;
-      submit.textContent = submit.getAttribute("data-label");
-      errBox.hidden = false;
-    }).then(function () { if (timer) clearTimeout(timer); });
   });
 })();
