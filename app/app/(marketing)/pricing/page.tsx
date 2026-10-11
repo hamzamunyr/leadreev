@@ -7,6 +7,18 @@ export const metadata: Metadata = {
   title: content.meta.title,
   description: content.meta.description,
   alternates: { canonical: `${HOME_URL}/pricing` },
+  openGraph: {
+    title: content.meta.title,
+    description: content.meta.description,
+    url: `${HOME_URL}/pricing`,
+    type: "website",
+    siteName: "Lead Reev",
+    images: [{ url: `${HOME_URL}/og-image.png`, width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [`${HOME_URL}/og-image.png`],
+  },
 };
 
 // Inter Display is the headline font on the home page. It is served by the marketing site, so the
@@ -38,23 +50,35 @@ const breadcrumbData = {
   ],
 };
 
+// Service + Offer: the one concrete, stated price. Lives here, not in a FAQ, so Google and AI
+// answers can pick up "$167/month" directly rather than guessing from prose.
+const serviceData = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "Lead Reev System",
+  serviceType: "Website design and lead management system for local service businesses",
+  provider: { "@type": "Organization", "@id": `${HOME_URL}/#organization`, name: "Lead Reev" },
+  areaServed: "US",
+  audience: { "@type": "Audience", audienceType: "Local service businesses" },
+  url: `${HOME_URL}/pricing`,
+  offers: {
+    "@type": "Offer",
+    url: `${HOME_URL}/pricing`,
+    price: "167",
+    priceCurrency: "USD",
+    availability: "https://schema.org/InStock",
+    priceSpecification: { "@type": "UnitPriceSpecification", price: "167", priceCurrency: "USD", unitText: "MONTH" },
+  },
+};
+
 export default function PricingPage() {
   const { hero, plan, groups, notes, guarantee, faq } = content;
-  const faqData = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faq.items.map((item) => ({
-      "@type": "Question",
-      name: item.q,
-      acceptedAnswer: { "@type": "Answer", text: item.a },
-    })),
-  };
 
   return (
     <div className="min-h-screen bg-[#f8f8f8] font-medium tracking-[-0.03em] text-black">
       <style>{fontCss}</style>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(breadcrumbData) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(faqData) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(serviceData) }} />
       <PricingHeader />
 
       <main className="mx-auto max-w-[1152px] px-5 pb-8 pt-[128px] md:px-6 md:pt-[151px]">
