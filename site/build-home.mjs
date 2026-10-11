@@ -299,6 +299,7 @@ const whatCrumbs = crumbs([
 ]);
 const renderWhatMain = () => `<main>
 <section class="wrap section page-top" id="what-you-get">${whatCrumbs.html}${whatHead.replace("<h2", "<h1").replace("</h2>", "</h1>")}
+  <h2 class="sr-only">What's included</h2>
   <div class="grid">
     ${c.whatYouGet.items
       .map((it) => `<div class="gcard rv"><span class="gi">${svg(icons[it.icon], 26)}</span><div><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p></div></div>`)

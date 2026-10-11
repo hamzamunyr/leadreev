@@ -46,6 +46,7 @@ export function blogPages({ root, brand, esc, head, final, renderPage, crumbs })
 
   const indexMain = `<main>
 <section class="wrap section page-top" id="posts">${indexCrumbs.html}${head({ tag: index.tag, title: index.title, subtitle: index.subtitle }).replace("<h2", "<h1").replace("</h2>", "</h1>")}
+  <h2 class="sr-only">All posts</h2>
   <div class="blog-grid">
     ${postCards(posts, index, esc)}
   </div>

@@ -14,6 +14,7 @@ svg{display:block}
 section[id]{scroll-margin-top:96px}
 .wrap{max-width:1192px;margin:0 auto;padding:0 20px}
 .display{font-family:var(--display);font-weight:500;letter-spacing:-.03em}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* nav */
 .blur{position:fixed;inset:0 0 auto 0;height:112px;z-index:40;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(to bottom,#000 40%,transparent);mask-image:linear-gradient(to bottom,#000 40%,transparent)}
