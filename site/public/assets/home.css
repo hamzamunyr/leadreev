@@ -117,6 +117,8 @@ dialog .btn[disabled]{opacity:.6;cursor:wait}
 .post-body h2{font-family:var(--display);font-weight:500;font-size:28px;line-height:1.25;letter-spacing:-.03em;margin:40px 0 14px}
 .post-body ul{margin:0 0 24px;padding-left:22px;list-style:disc}
 .post-body li{font-size:18px;line-height:28px;color:rgba(0,0,0,.78);margin-bottom:10px}
+.post-cta{display:flex;flex-direction:column;align-items:flex-start;gap:12px;background:#fff;border-radius:14px;padding:24px;margin:32px 0}
+.post-cta span{font-size:15px;color:var(--muted)}
 
 /* breadcrumbs and related posts */
 .crumbs{margin-bottom:28px;font-size:14px;color:var(--muted)}

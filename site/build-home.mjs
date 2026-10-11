@@ -415,7 +415,7 @@ pages.push({
   }),
 });
 
-const blog = blogPages({ root, brand: c.brand, esc, head, final, renderPage, crumbs });
+const blog = blogPages({ root, brand: c.brand, esc, head, final, renderPage, crumbs, calUrl: c.settings.calUrl });
 pages.push(...blog.pages);
 pages.push({
   file: "public/404.html",

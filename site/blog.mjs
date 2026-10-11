@@ -4,6 +4,7 @@
 //     title, description (120 to 155 characters), seoTitle (optional, 60 characters or fewer),
 //     date, category, excerpt, body
 //   body items: { type: "p", text } | { type: "h2", text } | { type: "ul", items: [...] }
+//     | { type: "cta", text, label } -- a real link to the booking page, not just plain text
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -36,7 +37,7 @@ export function postCards(posts, index, esc) {
     .join("\n    ");
 }
 
-export function blogPages({ root, brand, esc, head, final, renderPage, crumbs }) {
+export function blogPages({ root, brand, esc, head, final, renderPage, crumbs, calUrl }) {
   const { index, posts } = loadBlog(root);
 
   const indexCrumbs = crumbs([
@@ -73,6 +74,7 @@ export function blogPages({ root, brand, esc, head, final, renderPage, crumbs })
       .map((b) => {
         if (b.type === "h2") return `<h2>${esc(b.text)}</h2>`;
         if (b.type === "ul") return `<ul>${b.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
+        if (b.type === "cta") return `<p class="post-cta"><a class="btn btn-dark btn-lg" href="${esc(calUrl)}">${esc(b.label)}</a><span>${esc(b.text)}</span></p>`;
         return `<p>${esc(b.text)}</p>`;
       })
       .join("\n      ");
