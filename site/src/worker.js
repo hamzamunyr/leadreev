@@ -31,6 +31,9 @@ export default {
     const res = await env.ASSETS.fetch(request);
     const out = new Response(res.body, res);
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) out.headers.set(k, v);
+    // Second, HTTP-header form of the <link rel="llms.txt"> already in every page's <head> --
+    // some crawlers check response headers instead of (or as well as) parsing the HTML.
+    out.headers.append("Link", '</llms.txt>; rel="llms.txt"');
     return out;
   },
 };

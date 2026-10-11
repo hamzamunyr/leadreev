@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const c = JSON.parse(readFileSync(join(root, "content/home.json"), "utf8"));
+// Real build date, reused for the WebSite schema's dateModified and the visible footer note.
+const buildDate = new Date().toISOString().slice(0, 10);
 // Google tag + PostHog snippets live in their own file so the page can be rebuilt from scratch.
 // CSS is inlined into every page: no render-blocking request, which matters most on slow mobile.
 const css = ["site.css", "home.css"].map((f) => readFileSync(join(root, "public/assets", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim()).join("");
@@ -207,7 +209,7 @@ const renderFooter = (p) => `
       .map((col) => `<div><h3>${esc(col.title)}</h3><ul>${col.links.map((l) => `<li><a href="${esc(hrefFor(l.href, p))}">${esc(l.label)}</a></li>`).join("")}</ul></div>`)
       .join("\n    ")}
   </div>
-  <div class="fb">© <span data-year>2026</span> ${esc(c.footer.copyright)}</div>
+  <div class="fb">© <span data-year>2026</span> ${esc(c.footer.copyright)} · Page last updated ${esc(buildDate)}</div>
 </footer>`;
 
 const f = c.form;
@@ -368,7 +370,7 @@ const websiteSchema = JSON.stringify({
   alternateName: ["Leadreev", "LeadReev"],
   url: "https://leadreev.com/",
   inLanguage: "en-US",
-  dateModified: new Date().toISOString().slice(0, 10),
+  dateModified: buildDate,
 }).replace(/</g, "\\u003c");
 const organizationSchema = JSON.stringify({
   "@context": "https://schema.org",
