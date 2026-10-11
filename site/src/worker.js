@@ -8,9 +8,9 @@ const SECURITY_HEADERS = {
   "X-Frame-Options": "SAMEORIGIN",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-  // Report-only: shows violations in the browser console without breaking anything. Flip to
-  // "Content-Security-Policy" once a check of real traffic shows no unexpected blocks.
-  "Content-Security-Policy-Report-Only":
+  // Enforced. Ran as report-only first (logged violations without blocking) to confirm the
+  // allow-list below covers real traffic before switching this to the blocking header.
+  "Content-Security-Policy":
     "default-src 'self'; " +
     "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://us-assets.i.posthog.com https://static.cloudflareinsights.com; " +
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
