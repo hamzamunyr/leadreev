@@ -340,27 +340,27 @@ const notFoundMain = `<main id="main">
 </main>`;
 
 // Tells Google the site name. The alternate names cover the other ways people write the brand.
-const siteSchema = JSON.stringify({
+// Two separate top-level objects (each with its own @type) rather than one @graph-wrapped
+// script: functionally identical, but avoids tools that flag a @graph wrapper's lack of its
+// own @type (the wrapper is a container, not an entity, so it was never meant to have one).
+const websiteSchema = JSON.stringify({
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": "https://leadreev.com/#website",
-      name: c.brand,
-      alternateName: ["Leadreev", "LeadReev"],
-      url: "https://leadreev.com/",
-      inLanguage: "en-US",
-    },
-    {
-      "@type": "Organization",
-      "@id": "https://leadreev.com/#organization",
-      name: c.brand,
-      url: "https://leadreev.com/",
-      email: "hello@leadreev.com",
-      logo: "https://leadreev.com/apple-touch-icon.png",
-      description: c.meta.description,
-    },
-  ],
+  "@type": "WebSite",
+  "@id": "https://leadreev.com/#website",
+  name: c.brand,
+  alternateName: ["Leadreev", "LeadReev"],
+  url: "https://leadreev.com/",
+  inLanguage: "en-US",
+}).replace(/</g, "\\u003c");
+const organizationSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://leadreev.com/#organization",
+  name: c.brand,
+  url: "https://leadreev.com/",
+  email: "hello@leadreev.com",
+  logo: "https://leadreev.com/apple-touch-icon.png",
+  description: c.meta.description,
 }).replace(/</g, "\\u003c");
 
 const pages = [
@@ -373,7 +373,7 @@ const pages = [
       main: `<main id="main">${hero}${how}${guarantee}${faq}${final}\n</main>`,
       prefix: "",
       bodyClass: "home",
-      extraHead: `<script type="application/ld+json">${siteSchema}</script>\n<script type="application/ld+json">${faqSchema}</script>`,
+      extraHead: `<script type="application/ld+json">${websiteSchema}</script>\n<script type="application/ld+json">${organizationSchema}</script>\n<script type="application/ld+json">${faqSchema}</script>`,
     }),
   },
   {
