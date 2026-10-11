@@ -94,7 +94,7 @@ const hero = `
     </div>
   </div>
   <div class="stats">
-    ${c.stats.map((s) => `<div><h2 class="display">${esc(s.value)}</h2><p>${esc(s.label)}</p></div>`).join("\n    ")}
+    ${c.stats.map((s) => `<div><b class="display">${esc(s.value)}</b><p>${esc(s.label)}</p></div>`).join("\n    ")}
   </div>
 </section>`;
 
@@ -355,6 +355,7 @@ const siteSchema = JSON.stringify({
       name: c.brand,
       url: "https://leadreev.com/",
       email: "hello@leadreev.com",
+      logo: "https://leadreev.com/apple-touch-icon.png",
       description: c.meta.description,
     },
   ],

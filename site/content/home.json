@@ -37,9 +37,9 @@
     "cta": "Get My Free Site"
   },
   "hero": {
-    "badge": "5 spots open this month",
+    "badge": "No setup fee. Cancel anytime.",
     "title": "We build your website free. Then it catches every lead for you.",
-    "subtitle": "Lead Reev gives local service businesses a professional website plus a system that texts back missed calls, collects reviews, and books jobs. No setup fee. Just $167 a month.",
+    "subtitle": "Lead Reev is a done-for-you website and lead system for local service businesses like roofing, HVAC, plumbing and tree service: we build your site free, then text back missed calls, collect reviews, and book jobs for $167 a month, no setup fee.",
     "primaryCta": "Get My Free Site",
     "secondaryCta": "See Pricing",
     "perks": [
@@ -48,7 +48,7 @@
       "We handle everything"
     ],
     "mock": {
-      "title": "Leads",
+      "title": "Leads (example)",
       "pill": "3 new today",
       "rows": [
         {

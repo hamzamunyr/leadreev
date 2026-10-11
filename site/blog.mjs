@@ -82,10 +82,12 @@ export function blogPages({ root, brand, esc, head, final, renderPage, crumbs })
       "@type": "BlogPosting",
       headline: p.title,
       description: p.description,
+      image: `${SITE}/og-image.png`,
       datePublished: p.date,
+      dateModified: p.updated || p.date,
       author: { "@type": "Organization", name: brand },
-      publisher: { "@type": "Organization", name: brand },
-      mainEntityOfPage: url,
+      publisher: { "@type": "Organization", name: brand, logo: { "@type": "ImageObject", url: `${SITE}/apple-touch-icon.png` } },
+      mainEntityOfPage: { "@type": "WebPage", "@id": url },
     }).replace(/</g, "\\u003c");
 
     const postCrumbs = crumbs([
@@ -143,7 +145,7 @@ export function sitemapXml(posts) {
     entry("/what-you-get", "monthly", "0.8"),
     entry("/pricing", "weekly", "0.9"),
     entry("/blog", "weekly", "0.7"),
-    ...posts.map((p) => entry(`/blog/${p.slug}`, "monthly", "0.6", p.date)),
+    ...posts.map((p) => entry(`/blog/${p.slug}`, "monthly", "0.6", p.updated || p.date)),
     entry("/service-terms", "yearly", "0.4"),
     entry("/privacy", "yearly", "0.4"),
     entry("/terms", "yearly", "0.4"),

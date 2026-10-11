@@ -126,6 +126,7 @@
   }
   document.querySelectorAll("[data-open-form]").forEach(function (b) { b.addEventListener("click", openForm); });
   document.querySelectorAll("[data-close-form]").forEach(function (b) { b.addEventListener("click", closeForm); });
+  if (location.hash === "#get-my-free-site") openForm();
   dialog.addEventListener("click", function (e) { if (e.target === dialog) closeForm(); });
 
   form.addEventListener("submit", function (e) {

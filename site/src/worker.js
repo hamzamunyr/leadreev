@@ -8,6 +8,16 @@ const SECURITY_HEADERS = {
   "X-Frame-Options": "SAMEORIGIN",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  // Report-only: shows violations in the browser console without breaking anything. Flip to
+  // "Content-Security-Policy" once a check of real traffic shows no unexpected blocks.
+  "Content-Security-Policy-Report-Only":
+    "default-src 'self'; " +
+    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://us-assets.i.posthog.com https://static.cloudflareinsights.com; " +
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+    "font-src 'self' https://fonts.gstatic.com; " +
+    "img-src 'self' data: https://us.i.posthog.com; " +
+    "connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com https://api.leadreev.com https://www.google-analytics.com https://analytics.google.com; " +
+    "frame-ancestors 'none'",
 };
 
 export default {
