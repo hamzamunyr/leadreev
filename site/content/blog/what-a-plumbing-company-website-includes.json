@@ -35,6 +35,29 @@
     },
     {
       "type": "h2",
+      "text": "What a single service page should actually contain"
+    },
+    {
+      "type": "p",
+      "text": "Take water heater repair as the example, since it is one of the more common searches. A page built just for that service, not a paragraph buried in a general list, usually needs these parts, in this order:"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "A heading that states the service and your service area together, such as \"Water Heater Repair in [your town]\"",
+        "One short paragraph on the signs a water heater needs repair versus replacement, written in plain language, not a parts list",
+        "What a typical visit involves: diagnosis, common fixes, and roughly how long a repair takes",
+        "A call to action repeated near the top and again at the bottom of the page",
+        "Two or three reviews specifically about water heater jobs, if you have them, not generic reviews pulled from elsewhere",
+        "A short note on emergency availability, since a failed water heater is often treated as urgent"
+      ]
+    },
+    {
+      "type": "p",
+      "text": "That structure, repeated for each core service with the specifics swapped out, is what actually makes service pages rank and convert. A page that is just the service name and a stock photo does neither."
+    },
+    {
+      "type": "h2",
       "text": "3. A stated service area"
     },
     {
