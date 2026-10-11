@@ -17,7 +17,7 @@ const d1 = (db) => ({
   batch: async (stmts) => { for (const st of stmts) await st.run(); },
 });
 const adminDb = new DatabaseSync(":memory:");
-for (const f of ["0001_init", "0002_audit", "0003_credentials", "0004_crm", "0005_payments", "0006_payments_recurring", "0007_payments_description", "0008_payments_items"]) adminDb.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8"));
+for (const f of ["0001_init", "0002_audit", "0003_credentials", "0004_crm", "0005_payments", "0006_payments_recurring", "0007_payments_description", "0008_payments_items", "0009_next_payment_override"]) adminDb.exec(readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), "utf8"));
 const PW = "correct horse battery";
 const salt = randomBytes(16);
 adminDb.prepare("INSERT INTO admin_credentials VALUES (?, ?, ?)").run("hamzamunyr@gmail.com", salt.toString("hex") + ":" + pbkdf2Sync(PW, salt, 100000, 32, "sha256").toString("hex"), Date.now());
@@ -182,6 +182,19 @@ globalThis.fetch = multiMock;
 delete env.PADDLE_SANDBOX_API_KEY;
 delete env.PADDLE_SANDBOX_PRICE_ID_STANDARD;
 delete env.PADDLE_SANDBOX_PRODUCT_ID;
+
+// next-payment override: staff can set/clear a client's shown "next payment" date directly,
+// independent of (and taking precedence over) Paddle's own subscriptions.current_period_end
+const nextPaymentDate = Date.UTC(2026, 10, 1);
+assert.equal((await call("/api/payments/clients/o1/next-payment", { method: "PATCH", cookie: c, body: { nextPaymentAt: nextPaymentDate } })).status, 200);
+let acmeClient = (await (await call("/api/payments/clients", { cookie: c })).json()).find((x) => x.id === "o1");
+assert.equal(acmeClient.nextPaymentAt, nextPaymentDate, "the override takes precedence over the live subscription value");
+assert.equal(acmeClient.nextPaymentIsOverride, true);
+assert.equal((await call("/api/payments/clients/nope/next-payment", { method: "PATCH", cookie: c, body: { nextPaymentAt: nextPaymentDate } })).status, 404);
+assert.equal((await call("/api/payments/clients/o1/next-payment", { method: "PATCH", body: { nextPaymentAt: nextPaymentDate } })).status, 401, "requires a session");
+assert.equal((await call("/api/payments/clients/o1/next-payment", { method: "PATCH", cookie: c, body: { nextPaymentAt: null } })).status, 200);
+acmeClient = (await (await call("/api/payments/clients", { cookie: c })).json()).find((x) => x.id === "o1");
+assert.equal(acmeClient.nextPaymentIsOverride, false, "clearing the override falls back to the live value");
 
 // Paddle's webhook calls server-to-server: no session cookie, no matching Origin header, so it
 // must be routed before both checks. With no Paddle secrets configured it reports that plainly.

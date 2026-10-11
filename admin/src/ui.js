@@ -136,6 +136,8 @@ body.grabbing,body.grabbing *{cursor:grabbing!important;user-select:none!importa
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);z-index:6;overflow-y:auto;padding:20px;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
 .drawer h2{margin-top:18px}
 .field-row{margin:14px 0}
+.field-row .row-actions{margin-top:6px}
+.field-row input[type=datetime-local]{width:auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2 label{margin:10px 0 4px;font-size:13px}
 .note{padding:10px 12px;border-radius:8px;background:var(--bg);margin-bottom:8px;white-space:pre-wrap;word-break:break-word}
@@ -457,6 +459,50 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
     load("");
   }
 
+  // One or more {description, amountCents, recurring} line items, each independently monthly or
+  // one-time -- shared by the Payment requests form and the Active Clients drawer's "Send a
+  // payment request" section so both build the exact same request body.
+  function itemsEditor() {
+    var itemsHolder = h("div", { "class": "items-list" });
+    var items = [];
+    function renderRemoveButtons() {
+      items.forEach(function (it) { it.row.querySelector("button").style.display = items.length > 1 ? "" : "none"; });
+    }
+    function addItem() {
+      var descriptionInput = h("input", { type: "text", placeholder: "Lead Reev System", maxlength: "120", "aria-label": "What this item is for" });
+      var amountInput = h("input", { type: "number", min: "1", step: "0.01", value: items.length ? "" : "167.00", "aria-label": "Amount in dollars" });
+      var recurringBox = h("input", { type: "checkbox", checked: "" });
+      recurringBox.checked = true;
+      var removeBtn = h("button", { "class": "btn alt small", type: "button", text: "Remove", onclick: function () {
+        items = items.filter(function (it) { return it.row !== row; });
+        row.remove();
+        renderRemoveButtons();
+      } });
+      var row = h("div", { "class": "row-actions item-row" }, [
+        descriptionInput,
+        h("span", { text: "$" }),
+        amountInput,
+        h("label", { "class": "check" }, [recurringBox, h("span", { text: "monthly" })]),
+        removeBtn
+      ]);
+      itemsHolder.appendChild(row);
+      items.push({ row: row, descriptionInput: descriptionInput, amountInput: amountInput, recurringBox: recurringBox });
+      renderRemoveButtons();
+    }
+    addItem();
+    var addItemBtn = h("button", { "class": "btn alt small", type: "button", text: "+ Add another item", onclick: addItem });
+    function getLineItems() {
+      var lineItems = [];
+      for (var i = 0; i < items.length; i++) {
+        var amountCents = Math.round(parseFloat(items[i].amountInput.value) * 100);
+        if (!amountCents || amountCents < 100) return { error: "Enter an amount of at least $1.00 for every item." };
+        lineItems.push({ description: items[i].descriptionInput.value, amountCents: amountCents, recurring: items[i].recurringBox.checked });
+      }
+      return { items: lineItems };
+    }
+    return { itemsHolder: itemsHolder, addItemBtn: addItemBtn, getLineItems: getLineItems };
+  }
+
   // ---- payment requests: pick a client, send a Paddle payment link by email, see the send log ----
   function paymentsView() {
     var holder = h("div");
@@ -474,48 +520,16 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         var o = orgs.filter(function (x) { return x.id === orgSel.value; })[0];
         emailInput.value = (o && o.owner_email) || "";
       });
-      var itemsHolder = h("div", { "class": "items-list" });
-      var items = [];
-
-      function addItem() {
-        var descriptionInput = h("input", { type: "text", placeholder: "Lead Reev System", maxlength: "120", "aria-label": "What this item is for" });
-        var amountInput = h("input", { type: "number", min: "1", step: "0.01", value: items.length ? "" : "167.00", "aria-label": "Amount in dollars" });
-        var recurringBox = h("input", { type: "checkbox", checked: "" });
-        recurringBox.checked = true;
-        var removeBtn = h("button", { "class": "btn alt small", type: "button", text: "Remove", onclick: function () {
-          items = items.filter(function (it) { return it.row !== row; });
-          row.remove();
-          renderRemoveButtons();
-        } });
-        var row = h("div", { "class": "row-actions item-row" }, [
-          descriptionInput,
-          h("span", { text: "$" }),
-          amountInput,
-          h("label", { "class": "check" }, [recurringBox, h("span", { text: "monthly" })]),
-          removeBtn
-        ]);
-        itemsHolder.appendChild(row);
-        items.push({ row: row, descriptionInput: descriptionInput, amountInput: amountInput, recurringBox: recurringBox });
-        renderRemoveButtons();
-      }
-      function renderRemoveButtons() {
-        items.forEach(function (it) { it.row.querySelector("button").style.display = items.length > 1 ? "" : "none"; });
-      }
-      addItem();
-      var addItemBtn = h("button", { "class": "btn alt small", type: "button", text: "+ Add another item", onclick: addItem });
+      var editor = itemsEditor();
 
       var go = h("button", { "class": "btn", type: "button", text: "Send payment request", onclick: function () {
         if (!orgSel.value) { msg.textContent = "Pick a client first."; return; }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value)) { msg.textContent = "Enter a valid email."; return; }
-        var lineItems = [];
-        for (var i = 0; i < items.length; i++) {
-          var amountCents = Math.round(parseFloat(items[i].amountInput.value) * 100);
-          if (!amountCents || amountCents < 100) { msg.textContent = "Enter an amount of at least $1.00 for every item."; return; }
-          lineItems.push({ description: items[i].descriptionInput.value, amountCents: amountCents, recurring: items[i].recurringBox.checked });
-        }
+        var res = editor.getLineItems();
+        if (res.error) { msg.textContent = res.error; return; }
         var o = orgs.filter(function (x) { return x.id === orgSel.value; })[0];
         msg.classList.remove("ok"); msg.textContent = ""; go.disabled = true;
-        api("/api/payments/requests", { method: "POST", body: { organizationId: o.id, organizationName: o.name, email: emailInput.value, items: lineItems } })
+        api("/api/payments/requests", { method: "POST", body: { organizationId: o.id, organizationName: o.name, email: emailInput.value, items: res.items } })
           .then(function (d) {
             msg.classList.add("ok");
             msg.textContent = d.emailed ? "Sent. The payment link was emailed to the client." : "Payment link created, but the email could not be sent — copy it from the history below.";
@@ -531,8 +545,8 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
           h("div", {}, [h("label", { text: "Email" }), emailInput])
         ]),
         h("label", { text: "What's this for?" }),
-        itemsHolder,
-        addItemBtn,
+        editor.itemsHolder,
+        editor.addItemBtn,
         go, msg
       ]));
 
@@ -610,13 +624,78 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
       if (r.paymentStatus === "failed") return "Payment failed — Paddle is retrying" + (r.nextPaymentAt ? " (was due " + fmt(r.nextPaymentAt) + ")" : "");
       return "No active subscription";
     }
+    function toLocalInputValue(ms) {
+      var d = new Date(ms);
+      var pad = function (n) { return String(n).padStart(2, "0"); };
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
     function openClientDrawer(r) {
       closeClientDrawer();
       var row = function (label, value) { return h("div", { "class": "field-row" }, [h("div", { "class": "muted", text: label }), h("div", { text: value })]); };
+
+      // -- edit next payment --
+      var nextValueEl = h("div", { text: nextPaymentText(r) });
+      var nextMsg = h("div", { "class": "err", role: "alert" });
+      var nextInput = h("input", { type: "datetime-local", value: r.nextPaymentAt ? toLocalInputValue(r.nextPaymentAt) : "" });
+      var nextSave = h("button", { "class": "btn alt small", type: "button", text: "Save", onclick: function () {
+        if (!nextInput.value) { nextMsg.textContent = "Pick a date first."; return; }
+        var ms = new Date(nextInput.value).getTime();
+        if (!Number.isFinite(ms)) { nextMsg.textContent = "Enter a valid date."; return; }
+        nextMsg.classList.remove("ok"); nextMsg.textContent = ""; nextSave.disabled = true;
+        api("/api/payments/clients/" + r.id + "/next-payment", { method: "PATCH", body: { nextPaymentAt: ms } })
+          .then(function () {
+            r.nextPaymentAt = ms; r.nextPaymentIsOverride = true;
+            nextValueEl.textContent = nextPaymentText(r);
+            nextClear.style.display = "";
+            nextMsg.classList.add("ok"); nextMsg.textContent = "Saved.";
+            load();
+          })
+          .catch(function (e) { nextMsg.textContent = e.message; })
+          .then(function () { nextSave.disabled = false; });
+      } });
+      var nextClear = h("button", { "class": "btn alt small", type: "button", text: "Clear override", onclick: function () {
+        nextMsg.classList.remove("ok"); nextMsg.textContent = ""; nextClear.disabled = true;
+        api("/api/payments/clients/" + r.id + "/next-payment", { method: "PATCH", body: { nextPaymentAt: null } })
+          .then(function () {
+            r.nextPaymentIsOverride = false;
+            nextValueEl.textContent = nextPaymentText(r);
+            nextClear.style.display = "none";
+            nextMsg.classList.add("ok"); nextMsg.textContent = "Cleared — back to Paddle's own value, if any.";
+            load();
+          })
+          .catch(function (e) { nextMsg.textContent = e.message; })
+          .then(function () { nextClear.disabled = false; });
+      } });
+      if (!r.nextPaymentIsOverride) nextClear.style.display = "none";
+
+      // -- send a payment request, same line items as the Payment requests tab --
+      var editor = itemsEditor();
+      var sendEmail = h("input", { type: "email", placeholder: "client@business.com", value: r.owner_email || "" });
+      var sendMsg = h("div", { "class": "err", role: "alert" });
+      var sendBtn = h("button", { "class": "btn", type: "button", text: "Send payment request", onclick: function () {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sendEmail.value)) { sendMsg.textContent = "Enter a valid email."; return; }
+        var res = editor.getLineItems();
+        if (res.error) { sendMsg.textContent = res.error; return; }
+        sendMsg.classList.remove("ok"); sendMsg.textContent = ""; sendBtn.disabled = true;
+        api("/api/payments/requests", { method: "POST", body: { organizationId: r.id, organizationName: r.name, email: sendEmail.value, items: res.items } })
+          .then(function (d) {
+            sendMsg.classList.add("ok");
+            sendMsg.textContent = d.emailed ? "Sent. The payment link was emailed to the client." : "Payment link created, but the email could not be sent.";
+            load();
+          })
+          .catch(function (e) { sendMsg.classList.remove("ok"); sendMsg.textContent = e.message; })
+          .then(function () { sendBtn.disabled = false; });
+      } });
+
       clientDrawerHost.appendChild(h("div", { "class": "shade", onclick: closeClientDrawer }));
       clientDrawerHost.appendChild(h("aside", { "class": "drawer", role: "dialog", "aria-label": "Client" }, [
         h("div", { "class": "row" }, [h("h1", { text: r.name }), h("span", { "class": "spacer" }), h("button", { "class": "btn alt small", type: "button", text: "Close", onclick: closeClientDrawer })]),
-        row("Next payment", nextPaymentText(r)),
+        h("div", { "class": "field-row" }, [
+          h("div", { "class": "muted", text: "Next payment" }),
+          nextValueEl,
+          h("div", { "class": "row-actions" }, [nextInput, nextSave, nextClear]),
+          nextMsg
+        ]),
         row("Owner email", r.owner_email || "—"),
         row("Plan", r.plan),
         row("Payment status", PAY_LABEL[r.paymentStatus] || r.paymentStatus),
@@ -624,7 +703,15 @@ textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--l
         row("Websites", r.websites),
         row("Contacts", r.contacts),
         row("Last payment request", r.lastRequestAt ? fmt(r.lastRequestAt) : "—"),
-        row("Joined", fmt(r.created_at))
+        row("Joined", fmt(r.created_at)),
+        h("h2", { text: "Send a payment request" }),
+        h("div", {}, [h("label", { text: "Email" }), sendEmail]),
+        h("div", { "class": "gap" }),
+        h("label", { text: "What's this for?" }),
+        editor.itemsHolder,
+        editor.addItemBtn,
+        h("div", { "class": "gap" }),
+        sendBtn, sendMsg
       ]));
       document.addEventListener("keydown", onClientDrawerEsc);
     }

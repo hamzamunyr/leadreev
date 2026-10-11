@@ -202,6 +202,11 @@ async function latestRequestByOrg(env) {
   return map;
 }
 
+async function nextPaymentOverrides(env) {
+  const { results } = await env.ADMIN_DB.prepare("SELECT organization_id, next_payment_at FROM next_payment_overrides").all();
+  return new Map(results.map((r) => [r.organization_id, r.next_payment_at]));
+}
+
 // Every organization, enriched with whether it's a tracked CRM lead and its payment status:
 // "active" once a real subscription is live, else the most recent payment request's status
 // (sent/paid/failed), else "none".
@@ -217,16 +222,21 @@ async function clientsOverview(env) {
   ).all();
   const crmEmails = await crmEmailSet(env);
   const lastRequests = await latestRequestByOrg(env);
+  const overrides = await nextPaymentOverrides(env);
   return orgs.map((o) => {
     const lastRequest = lastRequests.get(o.id) || null;
     // past_due means a renewal charge on a live subscription just failed and Paddle is retrying --
-    // that's a real payment failure, not "active", even though the subscription itself isn't
-    // canceled yet. trialing counts as active (nothing's been charged or failed yet).
+    // that's a real payment failure, not "active", even though the subscription isn't canceled
+    // yet. trialing counts as active (nothing's been charged or failed yet).
     const paymentStatus =
       o.status === "active" || o.status === "trialing" ? "active" :
       o.status === "past_due" ? "failed" :
       lastRequest ? lastRequest.status : "none";
-    return { ...o, inCrm: !!(o.owner_email && crmEmails.has(o.owner_email.toLowerCase())), paymentStatus, lastRequestAt: lastRequest ? lastRequest.created_at : null };
+    // A staff-set override always wins -- it's the most recent explicit intent, and it's how a
+    // client with no live Paddle subscription gets a next-payment date shown at all.
+    const nextPaymentAt = overrides.has(o.id) ? overrides.get(o.id) : o.nextPaymentAt;
+    const nextPaymentIsOverride = overrides.has(o.id);
+    return { ...o, inCrm: !!(o.owner_email && crmEmails.has(o.owner_email.toLowerCase())), paymentStatus, nextPaymentAt, nextPaymentIsOverride, lastRequestAt: lastRequest ? lastRequest.created_at : null };
   });
 }
 
@@ -246,6 +256,29 @@ export async function paymentsRoute(req, env, session, url) {
 
   if (path === "/api/payments/organizations" && method === "GET") return jsonRes(await organizationsForPicker(env));
   if (path === "/api/payments/clients" && method === "GET") return jsonRes(await clientsOverview(env));
+
+  const nextPaymentMatch = path.match(/^\/api\/payments\/clients\/([^/]+)\/next-payment$/);
+  if (nextPaymentMatch && method === "PATCH") {
+    const organizationId = nextPaymentMatch[1];
+    const org = await env.MAIN_DB.prepare("SELECT name FROM organizations WHERE id = ?").bind(organizationId).first();
+    if (!org) return err("Client not found.", 404);
+    if (body.nextPaymentAt === null) {
+      // Clearing the override falls back to Paddle's own current_period_end, if any.
+      await db.prepare("DELETE FROM next_payment_overrides WHERE organization_id = ?").bind(organizationId).run();
+      await audit(env, session.email, "next_payment_cleared", org.name);
+      return jsonRes({ ok: true });
+    }
+    const nextPaymentAt = Math.round(Number(body.nextPaymentAt));
+    if (!Number.isFinite(nextPaymentAt) || nextPaymentAt <= 0) return err("Enter a valid date.");
+    await db
+      .prepare(
+        "INSERT INTO next_payment_overrides (organization_id, next_payment_at, updated_by, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(organization_id) DO UPDATE SET next_payment_at = excluded.next_payment_at, updated_by = excluded.updated_by, updated_at = excluded.updated_at"
+      )
+      .bind(organizationId, nextPaymentAt, session.email, Date.now())
+      .run();
+    await audit(env, session.email, "next_payment_updated", org.name);
+    return jsonRes({ ok: true });
+  }
 
   if (path === "/api/payments/requests" && method === "GET") {
     const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
