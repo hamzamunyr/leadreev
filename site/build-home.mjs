@@ -224,7 +224,7 @@ const modal = `
     <label>${esc(f.fields.phone)}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30"></label>
     <p class="dlg-consent">${esc(f.consent)}</p>
     <p class="dlg-consent">${esc(f.consentLinks).replace("{privacy}", `<a href="/privacy" target="_blank" rel="noopener">${esc(f.consentPrivacy)}</a>`).replace("{terms}", `<a href="/service-terms" target="_blank" rel="noopener">${esc(f.consentTerms)}</a>`)}</p>
-    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Leave this field blank">
     <p class="dlg-err" id="lead-err" role="alert" hidden>${esc(f.error)} <a href="${esc(c.settings.calUrl)}">${esc(f.errorLink)}</a></p>
     <button class="btn btn-dark btn-lg" type="submit" id="lead-submit" data-label="${esc(f.submit)}" data-sending="${esc(f.sending)}">${esc(f.submit)}</button>
   </form>
@@ -258,6 +258,7 @@ ${url ? `<meta property="og:url" content="${esc(url)}">` : ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="llms.txt" href="/llms.txt">
 <link rel="preload" href="/assets/fonts/Inter-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/InterDisplay-500.woff2" as="font" type="font/woff2" crossorigin>
 ${analytics}

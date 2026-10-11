@@ -20,6 +20,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="llms.txt" href="/llms.txt">
 <link rel="preload" href="/assets/fonts/Inter-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/InterDisplay-500.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Analytics: gtag queue is ready at once, the scripts load after the first touch/scroll or a few seconds after load, so they never block the first paint -->
@@ -160,7 +161,7 @@
     <label>Phone number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30"></label>
     <p class="dlg-consent">By submitting, you agree to receive calls and texts from Lead Reev about your request. Message and data rates may apply. Reply STOP to opt out.</p>
     <p class="dlg-consent">Read our <a href="/privacy" target="_blank" rel="noopener">Privacy</a> and <a href="/service-terms" target="_blank" rel="noopener">Service Terms</a>.</p>
-    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Leave this field blank">
     <p class="dlg-err" id="lead-err" role="alert" hidden>Something went wrong. Please try again, or book your call straight away. <a href="https://cal.com/hamzamunyr/30min">Book my call anyway</a></p>
     <button class="btn btn-dark btn-lg" type="submit" id="lead-submit" data-label="Book My Free Call" data-sending="Sending...">Book My Free Call</button>
   </form>
