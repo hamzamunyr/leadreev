@@ -11,7 +11,7 @@ export const content = {
   },
   "hero": {
     "title": "One simple price",
-    "subtitle": "Everything is included. No setup fee."
+    "subtitle": "The Lead Reev System costs $167 a month with no setup fee. Everything is included: a free custom website, lead capture, reviews, CRM and reporting."
   },
   "plan": {
     "name": "The Lead Reev System",
