@@ -69,13 +69,17 @@ export function blogPages({ root, brand, esc, head, final, renderPage, crumbs, c
     },
   ];
 
+  // A paragraph can link to another page with [text](/path) -- esc() first (so nothing in the
+  // link text or URL is treated as markup), then turn the still-intact brackets into a real <a>.
+  const linkify = (text) => esc(text).replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+
   for (const p of posts) {
     const body = p.body
       .map((b) => {
         if (b.type === "h2") return `<h2>${esc(b.text)}</h2>`;
-        if (b.type === "ul") return `<ul>${b.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
+        if (b.type === "ul") return `<ul>${b.items.map((i) => `<li>${linkify(i)}</li>`).join("")}</ul>`;
         if (b.type === "cta") return `<p class="post-cta"><a class="btn btn-dark btn-lg" href="${esc(calUrl)}">${esc(b.label)}</a><span>${esc(b.text)}</span></p>`;
-        return `<p>${esc(b.text)}</p>`;
+        return `<p>${linkify(b.text)}</p>`;
       })
       .join("\n      ");
     const url = `${SITE}/blog/${p.slug}`;
