@@ -1,0 +1,74 @@
+{
+  "title": "What Pages Does a Small Business Website Actually Need?",
+  "description": "Not every business needs a 20-page site. Here is the short list of pages that actually matter, and which ones you can skip.",
+  "date": "2026-10-11",
+  "category": "Websites",
+  "excerpt": "Most small business sites either have way too few pages or way too many. Here is the short list that actually matters.",
+  "body": [
+    {
+      "type": "p",
+      "text": "Ask a web design company what pages you need and the list can balloon to fifteen or twenty: team, mission, history, careers, blog, FAQ. Most small businesses do not need most of that. A handful of pages, done well, do almost all the work."
+    },
+    {
+      "type": "h2",
+      "text": "The pages that actually matter"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Home page, stating what you do and where you work in the first few seconds",
+        "A dedicated page for each main service, instead of one page listing everything",
+        "A service area page, if you cover more than one town",
+        "A reviews section, either its own page or prominent on the home page",
+        "A contact page with your phone number, hours, and a simple way to reach you"
+      ]
+    },
+    {
+      "type": "p",
+      "text": "That is five things, not twenty. A visitor deciding whether to call you is not looking for a company history. They are looking for proof you do the job they need, in the area they live, and an easy way to reach you."
+    },
+    {
+      "type": "h2",
+      "text": "Why one page per service beats one page for everything"
+    },
+    {
+      "type": "p",
+      "text": "A single page listing every service in one paragraph does two things wrong. Search engines cannot tell what the page is really about, so it struggles to rank for any one specific search. And a visitor searching for one exact thing has to scroll through everything else to find it, which is friction most visitors will not push through."
+    },
+    {
+      "type": "p",
+      "text": "Splitting services into their own pages fixes both. Each page can rank for its own search, and each visitor lands exactly where they already wanted to be."
+    },
+    {
+      "type": "h2",
+      "text": "Pages that sound useful but rarely are"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "A blog, unless you will actually keep it updated. An abandoned blog with three posts from two years ago looks worse than no blog at all.",
+        "A detailed about page, beyond a short paragraph. Visitors care more about what you do than your origin story.",
+        "A careers page, unless you are actively hiring right now.",
+        "An FAQ page built mainly to pad out the site. If the answers are not real questions customers actually ask, skip it."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "None of these are wrong to have eventually. They are just not what gets a visitor to call, and building them before the core pages are solid is effort spent in the wrong place."
+    },
+    {
+      "type": "h2",
+      "text": "What to check on your own site"
+    },
+    {
+      "type": "p",
+      "text": "Pull up your site on your phone. Can you find your phone number without scrolling? Does each main service have its own page, or are they all crammed into one? Is there a clear answer to whether you cover a visitor's specific area? If any of those come back no, that is the actual gap, not a missing page type further down the list."
+    },
+    {
+      "type": "cta",
+      "label": "Book a free 30-minute call",
+      "text": "We build your site with exactly the pages that matter, set up correctly from day one, for free. Book a quick call to see what yours would look like."
+    }
+  ],
+  "seoTitle": "Pages Every Small Business Website Needs | Lead Reev"
+}

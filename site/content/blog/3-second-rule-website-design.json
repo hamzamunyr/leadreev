@@ -1,0 +1,64 @@
+{
+  "title": "The 3-Second Rule in Website Design (And Why It Matters for Local Businesses)",
+  "description": "The 3-second rule says a visitor decides to stay or leave almost instantly. Here is what that means for a local business site.",
+  "date": "2026-10-11",
+  "category": "Websites",
+  "excerpt": "Visitors decide whether to stay on a site in about 3 seconds. Here is what has to be right in that window.",
+  "body": [
+    {
+      "type": "p",
+      "text": "The 3-second rule in web design is simple: a visitor decides whether to stay on a page or leave within about three seconds of it loading. That is not enough time to read anything. It is enough time to notice whether the page looks legitimate, loads at all, and shows them what they came for."
+    },
+    {
+      "type": "h2",
+      "text": "What has to be true in those 3 seconds"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "The page has actually loaded. A slow site often loses the visitor before the 3 seconds even start.",
+        "It is obvious what the business does, without scrolling or reading a paragraph.",
+        "The phone number or main way to get in touch is visible immediately.",
+        "The page does not look broken, outdated, or untrustworthy at a glance."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "None of this is about impressing anyone. It is about not losing them before they even get a chance to see what you offer."
+    },
+    {
+      "type": "h2",
+      "text": "Why load speed is the part most sites get wrong"
+    },
+    {
+      "type": "p",
+      "text": "A heavy hero image, an autoplay video, or a page full of animations can look impressive on a fast office connection and take five or six seconds to load on a phone with average signal. By the time it finishes loading, the 3-second window closed. Most visitors looking for a local business are already gone."
+    },
+    {
+      "type": "p",
+      "text": "Simple, fast pages outperform flashy, slow ones almost every time for this exact reason. Speed is not a nice-to-have detail, it is the thing that determines whether anything else on the page gets seen at all."
+    },
+    {
+      "type": "h2",
+      "text": "Why this matters more for local service businesses"
+    },
+    {
+      "type": "p",
+      "text": "Someone searching for a local service, a plumber, an electrician, a roofer, is often dealing with a problem right now, standing next to a leak or a dark room, phone in hand. They have even less patience than a typical web visitor. A slow page or a hidden phone number does not just lose a click, it loses a job to whichever competitor's site loaded faster."
+    },
+    {
+      "type": "h2",
+      "text": "A quick way to test your own site"
+    },
+    {
+      "type": "p",
+      "text": "Open your site on your phone using your data connection, not office wifi. Time how long it takes to load. In the first few seconds, can you tell what the business does and find a way to contact them? If not, that is the exact gap costing you visitors before they ever read a word of your content."
+    },
+    {
+      "type": "cta",
+      "label": "Book a free 30-minute call",
+      "text": "We build fast, simple sites that pass the 3-second test on a phone, free of charge. Book a quick call to see what yours would look like."
+    }
+  ],
+  "seoTitle": "The 3-Second Rule in Website Design | Lead Reev"
+}
