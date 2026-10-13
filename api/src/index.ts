@@ -12,6 +12,7 @@ import { templateRoutes } from "./routes/templates";
 import { formRoutes, publicFormRoutes } from "./routes/forms";
 import { publicLocalRoutes } from "./routes/local";
 import { billingRoutes, publicBillingRoutes } from "./routes/billing";
+import { reviewRoutes, publicReviewRoutes } from "./routes/reviews";
 import { requireAuth } from "./middleware/auth";
 import { processEvent, type AutomationEvent } from "./services/automations";
 import { getOnboardingStatus } from "./services/onboarding";
@@ -44,6 +45,7 @@ app.route("/public", publicWebsiteRoutes);
 app.route("/public", publicBookingRoutes);
 app.route("/public", publicFormRoutes);
 app.route("/public", publicLocalRoutes);
+app.route("/public", publicReviewRoutes);
 app.route("/", publicBillingRoutes);
 
 // Every route below this point is a signed-in dashboard route (app.leadreev.com), scoped by
@@ -60,6 +62,7 @@ api.route("/", aiRoutes);
 api.route("/", templateRoutes);
 api.route("/", formRoutes);
 api.route("/", billingRoutes);
+api.route("/", reviewRoutes);
 app.route("/api", api);
 
 app.get("/api/ping", (c) => c.json({ organizationId: c.get("session").organizationId }));

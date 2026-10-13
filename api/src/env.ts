@@ -15,6 +15,11 @@ export interface Env {
   // ANTHROPIC_API_KEY.
   DEEPSEEK_API_KEY?: string;
   RESEND_API_KEY?: string;
+  // Twilio, for review-request SMS (services/sms.ts). All three required together; missing any
+  // one is treated as "SMS not configured on this deployment" and the send is a no-op.
+  TWILIO_ACCOUNT_SID?: string;
+  TWILIO_AUTH_TOKEN?: string;
+  TWILIO_FROM_NUMBER?: string;
   POLAR_ACCESS_TOKEN?: string;
   // Paddle: sandbox and live are fully separate accounts/credentials. PADDLE_ENV picks which
   // one is active; only set it to "live" once the live migration step is actually done.
