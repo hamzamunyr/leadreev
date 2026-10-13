@@ -101,27 +101,33 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <ScrollArea className="absolute right-0 top-12 z-40 w-96 max-h-[70vh] rounded-xl border border-hairline bg-canvas shadow-[0_4px_12px_rgba(0,0,0,0.08)]">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-hairline">
-            <div className="text-base font-semibold">Notifications</div>
-            {unread > 0 && <button onClick={markAll} className="text-[13px] font-semibold text-muted hover:text-ink">Mark all as read</button>}
-          </div>
-          {items.length === 0 ? (
-            <div className="px-4 py-10 text-center text-sm text-muted">You&apos;re all caught up. Important things will show up here.</div>
-          ) : (
-            items.map((n) => (
-              <button key={n.id} onClick={() => openItem(n)} className={`w-full flex items-start gap-3 px-4 py-3 text-left border-b border-hairline-soft last:border-b-0 hover:bg-surface-soft ${n.read_at ? "" : "bg-blue-500/[0.06]"}`}>
-                <span className="h-8 w-8 shrink-0 rounded-full bg-surface-card flex items-center justify-center"><Icon name={TYPE_ICON[n.type]} /></span>
-                <span className="flex flex-col min-w-0 grow">
-                  <span className={`text-sm ${n.read_at ? "font-medium" : "font-semibold"}`}>{n.title}</span>
-                  {n.body && <span className="text-[13px] text-muted truncate">{n.body}</span>}
-                  <span className="text-[13px] font-medium text-muted-soft">{timeAgo(n.created_at)}</span>
-                </span>
-                {!n.read_at && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blue-500" aria-hidden="true" />}
-              </button>
-            ))
-          )}
-        </ScrollArea>
+        // ScrollArea's own `position: relative` (set by its Base UI root, not by our className)
+        // wins over an `absolute` class passed straight to it, since that comes from the
+        // primitive's internal styling rather than a Tailwind utility — so the positioning has to
+        // live on this wrapper instead, with ScrollArea just filling it.
+        <div className="absolute right-0 top-12 z-40 w-96">
+          <ScrollArea className="max-h-[70vh] rounded-xl border border-hairline bg-canvas shadow-[0_4px_12px_rgba(0,0,0,0.08)]">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-hairline">
+              <div className="text-base font-semibold">Notifications</div>
+              {unread > 0 && <button onClick={markAll} className="text-[13px] font-semibold text-muted hover:text-ink">Mark all as read</button>}
+            </div>
+            {items.length === 0 ? (
+              <div className="px-4 py-10 text-center text-sm text-muted">You&apos;re all caught up. Important things will show up here.</div>
+            ) : (
+              items.map((n) => (
+                <button key={n.id} onClick={() => openItem(n)} className={`w-full flex items-start gap-3 px-4 py-3 text-left border-b border-hairline-soft last:border-b-0 hover:bg-surface-soft ${n.read_at ? "" : "bg-blue-500/[0.06]"}`}>
+                  <span className="h-8 w-8 shrink-0 rounded-full bg-surface-card flex items-center justify-center"><Icon name={TYPE_ICON[n.type]} /></span>
+                  <span className="flex flex-col min-w-0 grow">
+                    <span className={`text-sm ${n.read_at ? "font-medium" : "font-semibold"}`}>{n.title}</span>
+                    {n.body && <span className="text-[13px] text-muted truncate">{n.body}</span>}
+                    <span className="text-[13px] font-medium text-muted-soft">{timeAgo(n.created_at)}</span>
+                  </span>
+                  {!n.read_at && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blue-500" aria-hidden="true" />}
+                </button>
+              ))
+            )}
+          </ScrollArea>
+        </div>
       )}
     </div>
   );
