@@ -10,6 +10,8 @@
   "workers_dev": true,
   "routes": [
     { "pattern": "app.leadreev.com", "custom_domain": true },
+    // Published websites (see lib/siteUrl.ts + middleware.ts, which rewrites this host to /w/<slug>).
+    { "pattern": "site.leadreev.com", "custom_domain": true },
     // Path-scoped routes (not custom_domain) so these coexist with leadreev-site's existing
     // Custom Domain claim on leadreev.com — leadreev.com/ and its legal pages stay served by
     // leadreev-site untouched; only these specific paths are handled by this app instead, so
