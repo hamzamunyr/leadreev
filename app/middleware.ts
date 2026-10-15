@@ -8,7 +8,9 @@ export function middleware(req: NextRequest) {
   if (host !== "site.leadreev.com") return NextResponse.next();
 
   const { pathname, search } = req.nextUrl;
-  if (pathname.startsWith("/w/")) return NextResponse.next();
+  // robots.txt is its own metadata route (see app/robots.ts, host-aware for this exact domain) —
+  // it must not be swallowed into /w/robots.txt like a page slug.
+  if (pathname.startsWith("/w/") || pathname === "/robots.txt") return NextResponse.next();
   return NextResponse.rewrite(new URL(`/w${pathname}${search}`, req.url));
 }
 
