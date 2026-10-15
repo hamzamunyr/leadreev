@@ -17,3 +17,18 @@ export async function sendTransactionalEmail(
     }),
   });
 }
+
+// Same as sendTransactionalEmail but throws when the email can't be sent. Used for OTP codes,
+// where a silent failure leaves the user waiting on a code that will never arrive.
+export async function sendOtpEmail(
+  apiKey: string | undefined,
+  input: { to: string; subject: string; html: string }
+): Promise<void> {
+  if (!apiKey) throw new Error("email sending is not configured");
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: "Leadreev <notifications@mail.leadreev.com>", ...input }),
+  });
+  if (!res.ok) throw new Error("could not send the email, please try again");
+}
