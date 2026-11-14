@@ -43,7 +43,7 @@ const icons = {
 };
 
 const ctaBtn = (label, cls = "btn-dark btn-lg") =>
-  `<a class="btn ${cls}" href="${esc(c.settings.calUrl)}">${esc(label)}</a>`;
+  `<a class="btn ${cls}" href="${esc(c.settings.signupUrl)}">${esc(label)}</a>`;
 
 const hrefFor = (href, prefix) => (href.startsWith("#") ? prefix + href : href);
 
@@ -293,7 +293,7 @@ const renderContactMain = () => `<main id="main">
   </div>
   <div class="actions">
     <a class="btn btn-dark btn-lg" href="mailto:hello@leadreev.com">${esc(c.contactPage.emailLabel)}</a>
-    <a class="tlink" href="${esc(c.settings.calUrl)}">${esc(c.contactPage.bookLabel)}</a>
+    <a class="tlink" href="${esc(c.settings.signupUrl)}">${esc(c.contactPage.bookLabel)}</a>
   </div>
 </section>${final}
 </main>`;

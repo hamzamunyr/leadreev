@@ -1,14 +1,15 @@
 {
   "_help": "All text for the leadreev.com home page lives in this file. After editing, run: node site/build-home.mjs (from the repo root), then deploy the site. Demo cards show a View demo link only when an item has a url.",
   "meta": {
-    "title": "Free Website for Local Service Businesses | Lead Reev",
-    "description": "Lead Reev builds your free website, then texts back missed calls, collects reviews and books jobs. $167/month, no setup fee.",
+    "title": "Website, CRM and Lead Software for Local Service Businesses | Lead Reev",
+    "description": "Lead Reev is all-in-one software for local service businesses: build your website, capture leads, book jobs, collect reviews and follow up automatically. $167/month, no setup fee.",
     "url": "https://leadreev.com/"
   },
   "settings": {
     "calUrl": "https://cal.com/hamzamunyr/30min",
     "phone": "",
-    "phoneLabel": "Call us"
+    "phoneLabel": "Call us",
+    "signupUrl": "/signup"
   },
   "nav": {
     "links": [
@@ -33,18 +34,18 @@
         "href": "/blog"
       }
     ],
-    "cta": "Get My Free Site"
+    "cta": "Get Started"
   },
   "hero": {
     "badge": "No setup fee. Cancel anytime.",
-    "title": "We build your website free. Then it catches every lead for you.",
-    "subtitle": "Lead Reev is a done-for-you website and lead system for local service businesses like roofing, HVAC, plumbing and tree service: we build your site free, then text back missed calls, collect reviews, and book jobs for $167 a month, no setup fee.",
-    "primaryCta": "Get My Free Site",
+    "title": "One app to build your website, catch every lead and book more jobs.",
+    "subtitle": "Lead Reev is all-in-one software for local service businesses like roofing, HVAC, plumbing and tree service: a website builder, lead capture, CRM, online booking, review requests and automations, in one login for $167 a month with no setup fee.",
+    "primaryCta": "Get Started",
     "secondaryCta": "See Pricing",
     "perks": [
       "$0 setup fee",
-      "Live in 7 days",
-      "We handle everything"
+      "Launch your site today",
+      "Everything in one app"
     ],
     "mock": {
       "title": "Leads (example)",
@@ -69,11 +70,11 @@
   "stats": [
     {
       "value": "$0",
-      "label": "to get started"
+      "label": "setup fee"
     },
     {
-      "value": "7 days",
-      "label": "to go live"
+      "value": "1 app",
+      "label": "for site, leads and bookings"
     },
     {
       "value": "24/7",
@@ -82,8 +83,8 @@
   ],
   "demos": {
     "tag": "Demo Sites",
-    "title": "See the kind of site we build for you",
-    "subtitle": "Every site is made for your trade and your town.",
+    "title": "Sites you can launch with Lead Reev",
+    "subtitle": "Start from a template built for your trade and make it yours.",
     "linkLabel": "View demo",
     "items": [
       {
@@ -151,67 +152,67 @@
   "whatYouGet": {
     "tag": "What You Get",
     "title": "Everything you need to win more jobs",
-    "subtitle": "One simple system. We set it up and run it for you.",
+    "subtitle": "Your website, leads, bookings and follow up in one app.",
     "items": [
       {
-        "title": "Free custom website",
-        "text": "A professional website built for your trade, at no cost to you.",
+        "title": "Website builder",
+        "text": "Build and publish a multi-page website from a template for your trade, with your own domain.",
         "icon": "globe"
       },
       {
-        "title": "Missed call text back",
-        "text": "If you miss a call, we text the customer right away so you do not lose the job.",
-        "icon": "phone"
-      },
-      {
-        "title": "Automatic reviews",
-        "text": "We ask happy customers for a Google review so more people find and trust you.",
-        "icon": "star"
-      },
-      {
-        "title": "One simple inbox",
-        "text": "Calls, texts and website leads all land in one place on your phone.",
+        "title": "Lead capture and inbox",
+        "text": "Forms, an AI chatbot and missed call text back send every lead to one inbox.",
         "icon": "inbox"
       },
       {
-        "title": "AI chatbot",
-        "text": "Answers questions on your website day and night and collects the lead details.",
+        "title": "CRM pipeline",
+        "text": "Move leads from new to booked to won on a simple board with notes and tags.",
         "icon": "chat"
       },
       {
-        "title": "Unlimited updates",
-        "text": "Need a change to your site? Send it to us and we take care of it.",
+        "title": "Online booking",
+        "text": "Customers book a time that fits your Google Calendar, with no double bookings.",
+        "icon": "phone"
+      },
+      {
+        "title": "Reviews",
+        "text": "Ask happy customers for a Google review automatically so more people find and trust you.",
+        "icon": "star"
+      },
+      {
+        "title": "Automations",
+        "text": "Set up follow ups that run on their own, or describe what you want to the AI assistant.",
         "icon": "refresh"
       }
     ]
   },
   "how": {
     "tag": "How It Works",
-    "title": "Live in 7 days, in three easy steps",
+    "title": "Up and running in three easy steps",
     "steps": [
       {
-        "title": "Book a quick call",
-        "text": "Pick a time that works for you. We talk about your business for 30 minutes."
+        "title": "Create your account",
+        "text": "Sign up in a minute. There is no setup fee and nothing to install."
       },
       {
-        "title": "We build everything",
-        "text": "We build your website and set up your lead system. You do not have to do anything."
+        "title": "Pick a template and publish",
+        "text": "Choose a site for your trade, add your business details and publish."
       },
       {
-        "title": "Leads start coming in",
-        "text": "Missed calls get a text back, reviews come in, and jobs get booked."
+        "title": "Turn on lead capture",
+        "text": "Connect your calendar and turn on missed call text back, reviews and booking."
       }
     ]
   },
   "pricing": {
     "tag": "Pricing",
     "title": "One simple price",
-    "subtitle": "The Lead Reev System costs $167 a month with no setup fee. Everything is included: a free custom website, lead capture, reviews, CRM and reporting.",
+    "subtitle": "Lead Reev costs $167 a month with no setup fee. Everything is included: website builder, lead capture, reviews, CRM and reporting.",
     "planName": "The Lead Reev System",
     "price": "$167",
     "per": "/month",
     "setup": "$0 setup fee",
-    "cta": "Get My Free Site",
+    "cta": "Get Started",
     "visibleCount": 3,
     "moreLabel": "See everything included",
     "lessLabel": "Hide the full list",
@@ -219,10 +220,10 @@
       {
         "title": "Your Website",
         "items": [
-          "Custom site, up to 5 pages",
+          "Website builder, up to 5 pages",
           "Hosting, domain and security",
           "Local SEO setup",
-          "Weekly blog post",
+          "Templates for your trade",
           "Unlimited updates"
         ]
       },
@@ -259,7 +260,7 @@
         "title": "Reporting and Support",
         "items": [
           "Monthly lead report",
-          "Done for you setup",
+          "Guided setup",
           "Support reply within 24 hours"
         ]
       }
@@ -279,38 +280,38 @@
     "title": "Questions we hear a lot",
     "items": [
       {
-        "q": "Is the website really free?",
-        "a": "Yes. We build your website at no cost. You pay $0 to get started. You only pay $167 a month for the Lead Reev System that runs your leads."
+        "q": "Is there a setup fee?",
+        "a": "No. You pay $0 to get started and $167 a month for the full Lead Reev app."
       },
       {
-        "q": "What's the catch?",
-        "a": "There is no hidden fee. We build the site free because we want you on the Lead Reev System. If it does not work for you, you have 30 days to get your money back."
+        "q": "Do I need to build the website myself?",
+        "a": "You start from a template made for your trade and edit it in the drag and drop builder. It takes most people less than a day."
       },
       {
         "q": "Is there a contract?",
         "a": "No long contract. You pay month to month. Your price is locked for life, so it never goes up."
       },
       {
-        "q": "Do I own the website?",
-        "a": "Your business name, content and photos are yours. We host and look after the site as part of the monthly price."
+        "q": "What if it does not work for me?",
+        "a": "You have 30 days to get your money back."
       },
       {
-        "q": "I already have a website, can you help?",
-        "a": "Yes. We can build you a new one for free, or set up the lead system to work with the site you have now."
+        "q": "I already have a website, can I use Lead Reev?",
+        "a": "Yes. Add the lead form, chatbot and booking widget to the site you have now, or build a new one in the app."
       },
       {
         "q": "How long does it take?",
-        "a": "Most sites go live in 7 days. It starts with a quick 30 minute call."
+        "a": "You can publish a site the same day you sign up."
       }
     ]
   },
   "final": {
     "title": "Stop losing jobs to missed calls",
-    "text": "Get a free website and a system that answers for you, even when you are on a roof or under a sink.",
-    "cta": "Get My Free Site"
+    "text": "Build your site, capture every lead and book more jobs, even when you are on a roof or under a sink.",
+    "cta": "Get Started"
   },
   "footer": {
-    "tagline": "Free websites and a lead system for local service businesses.",
+    "tagline": "Website, CRM and lead software for local service businesses.",
     "columns": [
       {
         "title": "Product",
@@ -377,8 +378,8 @@
   "brand": "Lead Reev",
   "_help_demo": "Demo items: url (optional) shows a View demo link; image (optional) is a screenshot under public/assets/demos/.",
   "demosPage": {
-    "title": "Demo Sites for Local Service Businesses | Lead Reev",
-    "description": "See example websites for roofing, HVAC and plumbing businesses. We build yours free, then Lead Reev catches your leads for $167 a month.",
+    "title": "Website Templates for Local Service Businesses | Lead Reev",
+    "description": "See example websites for roofing, HVAC, plumbing and dental businesses. Start from a template in Lead Reev and launch your own site today.",
     "url": "https://leadreev.com/demos"
   },
   "notFound": {
@@ -406,8 +407,8 @@
     ]
   },
   "whatPage": {
-    "title": "What You Get with Lead Reev | Free Website and Lead System",
-    "description": "A free custom website plus a system that texts back missed calls, collects reviews and books jobs. See everything Lead Reev sets up and runs for you.",
+    "title": "What You Get with Lead Reev | Website, CRM and Lead Software",
+    "description": "A website builder plus lead capture, CRM, online booking, review requests and automations in one app. See everything included with Lead Reev.",
     "url": "https://leadreev.com/what-you-get"
   },
   "contactPage": {
@@ -416,7 +417,7 @@
     "description": "Get in touch with Lead Reev by email or book a quick call. We reply within 24 hours.",
     "url": "https://leadreev.com/contact",
     "heading": "Get in touch",
-    "subtitle": "Questions about Lead Reev, or ready to get started? Email us or book a quick call, and we'll reply within 24 hours.",
+    "subtitle": "Questions about Lead Reev? Email us or book a quick call, and we'll reply within 24 hours.",
     "emailLabel": "Email us",
     "bookLabel": "Book a call"
   }

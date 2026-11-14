@@ -1,14 +1,14 @@
 # Lead Reev
 
-> Lead Reev builds your free website, then texts back missed calls, collects reviews and books jobs. $167/month, no setup fee.
+> Lead Reev is all-in-one software for local service businesses: build your website, capture leads, book jobs, collect reviews and follow up automatically. $167/month, no setup fee.
 
 ## Pages
-- [Home](https://leadreev.com/): We build your website free. Then it catches every lead for you.
-- [Demo sites](https://leadreev.com/demos): Every site is made for your trade and your town.
-- [What you get](https://leadreev.com/what-you-get): One simple system. We set it up and run it for you.
+- [Home](https://leadreev.com/): One app to build your website, catch every lead and book more jobs.
+- [Demo sites](https://leadreev.com/demos): Start from a template built for your trade and make it yours.
+- [What you get](https://leadreev.com/what-you-get): Your website, leads, bookings and follow up in one app.
 - [Pricing](https://leadreev.com/pricing): The Lead Reev System for $167/month, $0 setup fee.
 - [Blog](https://leadreev.com/blog): Plain advice for roofing, HVAC, plumbing and tree service businesses.
-- [Contact](https://leadreev.com/contact): Questions about Lead Reev, or ready to get started? Email us or book a quick call, and we'll reply within 24 hours.
+- [Contact](https://leadreev.com/contact): Questions about Lead Reev? Email us or book a quick call, and we'll reply within 24 hours.
 
 ## Blog posts
 - [The 3-Second Rule in Website Design (And Why It Matters for Local Businesses)](https://leadreev.com/blog/3-second-rule-website-design): The 3-second rule says a visitor decides to stay or leave almost instantly. Here is what that means for a local business site.
