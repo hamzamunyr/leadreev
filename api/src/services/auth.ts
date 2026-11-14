@@ -64,7 +64,7 @@ async function sha256Hex(input: string): Promise<string> {
 // this email. Returns the plaintext code so the caller can email it — only the hash
 // is ever persisted, same as passwords.
 export async function startSignupOtp(db: D1Database, email: string): Promise<string> {
-  const existing = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+  const existing = await db.prepare("SELECT id FROM users WHERE lower(email) = ?").bind(email).first();
   if (existing) throw new Error("email already registered");
 
   const previous = await db.prepare("SELECT created_at FROM signup_otps WHERE email = ?").bind(email).first<{ created_at: number }>();
@@ -112,7 +112,7 @@ export async function verifySignupOtp(db: D1Database, email: string, code: strin
 // (returns null) for an unregistered email so the route can respond identically either way
 // and avoid leaking which emails have accounts.
 export async function startPasswordResetOtp(db: D1Database, email: string): Promise<string | null> {
-  const user = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+  const user = await db.prepare("SELECT id FROM users WHERE lower(email) = ?").bind(email).first();
   if (!user) return null;
 
   const previous = await db.prepare("SELECT created_at FROM password_reset_otps WHERE email = ?").bind(email).first<{ created_at: number }>();
@@ -156,7 +156,7 @@ export async function resetPassword(db: D1Database, email: string, code: string,
     throw new Error("invalid code");
   }
 
-  const user = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first<{ id: string }>();
+  const user = await db.prepare("SELECT id FROM users WHERE lower(email) = ?").bind(email).first<{ id: string }>();
   if (!user) throw new Error("invalid code");
 
   const passwordHash = await hashPassword(newPassword);
@@ -175,7 +175,7 @@ export async function signUp(
 ): Promise<{ session: string; info: SessionInfo }> {
   if (password.length < 8) throw new Error("password must be at least 8 characters");
   if (orgName.trim().length < 2) throw new Error("organization name is too short");
-  const existing = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+  const existing = await db.prepare("SELECT id FROM users WHERE lower(email) = ?").bind(email).first();
   if (existing) throw new Error("email already registered");
 
   const orgId = crypto.randomUUID();
@@ -210,7 +210,7 @@ export async function signUp(
 
 export async function logIn(db: D1Database, email: string, password: string): Promise<{ session: string; info: SessionInfo }> {
   const user = await db
-    .prepare("SELECT id, organization_id, password_hash, role, email FROM users WHERE email = ?")
+    .prepare("SELECT id, organization_id, password_hash, role, email FROM users WHERE lower(email) = ?")
     .bind(email)
     .first<{ id: string; organization_id: string; password_hash: string; role: string; email: string }>();
 
