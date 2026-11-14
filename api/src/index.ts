@@ -38,6 +38,18 @@ const dashboardCors = cors({
 const publicCors = cors({ origin: "*" });
 app.use("*", (c, next) => (c.req.path.startsWith("/public/") ? publicCors(c, next) : dashboardCors(c, next)));
 
+// Cookies are shared across *.leadreev.com, and customers' published sites live on one of those
+// subdomains, so a page there could fire a cookie-carrying POST at this API. Browsers always send
+// Origin on such requests: refuse any write from an origin that isn't one of ours. Server-to-server
+// calls (Paddle webhooks) send no Origin and are unaffected.
+app.use("*", async (c, next) => {
+  const origin = c.req.header("Origin");
+  if (c.req.method !== "GET" && c.req.method !== "OPTIONS" && !c.req.path.startsWith("/public/") && origin && !ALLOWED_ORIGINS.has(origin)) {
+    return c.json({ error: "forbidden origin" }, 403);
+  }
+  await next();
+});
+
 app.route("/auth", auth);
 
 // Public, unauthenticated routes (leadreev.site/[slug] published websites, public booking pages, billing webhooks).

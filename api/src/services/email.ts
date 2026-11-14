@@ -38,3 +38,7 @@ export async function sendOtpEmail(
   });
   if (!res.ok) throw new Error("could not send the email, please try again");
 }
+
+// For text that comes from a visitor (names, etc.) before it goes inside an HTML email.
+export const escapeHtml = (s: unknown) =>
+  String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

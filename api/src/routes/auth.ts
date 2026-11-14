@@ -98,11 +98,17 @@ auth.post("/login", async (c) => {
   const email = normalizeEmail(rawEmail);
   if (!email || !password) return c.json({ error: "email, password required" }, 400);
 
+  const ip = c.req.header("cf-connecting-ip") ?? "unknown";
+  const since = Date.now() - 15 * 60 * 1000;
+  const failures = await c.env.DB.prepare("SELECT COUNT(*) AS c FROM login_attempts WHERE created_at > ? AND (email = ? OR ip = ?)").bind(since, email, ip).first<{ c: number }>();
+  if ((failures?.c ?? 0) >= 10) return c.json({ error: "too many failed attempts, try again in 15 minutes" }, 429);
+
   try {
     const { session } = await logIn(c.env.DB, email, password);
     setCookie(c, "session", session, sessionCookieOpts(c.env.LOCAL_DEV === "1"));
     return c.json({ ok: true });
   } catch (err) {
+    await c.env.DB.prepare("INSERT INTO login_attempts (email, ip, created_at) VALUES (?, ?, ?)").bind(email, ip, Date.now()).run();
     return c.json({ error: (err as Error).message }, 401);
   }
 });

@@ -233,6 +233,8 @@ export async function recordBookingResponse(
 export async function submitForm(db: D1Database, formId: string, answers: Record<string, string>) {
   const form = await db.prepare("SELECT * FROM forms WHERE id = ? AND status = 'published'").bind(formId).first<FormRow>();
   if (!form) throw new Error("form not found");
+  if (!answers || typeof answers !== "object" || Array.isArray(answers) || JSON.stringify(answers).length > 20_000) throw new Error("invalid submission");
+  answers = Object.fromEntries(Object.entries(answers).map(([k, v]) => [k, typeof v === "string" ? v : String(v ?? "")]));
 
   const fields = JSON.parse(form.fields) as FormField[];
   for (const field of fields) {

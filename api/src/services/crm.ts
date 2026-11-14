@@ -1,4 +1,5 @@
 import type { D1Database } from "@cloudflare/workers-types";
+import { checkLimit } from "./billing";
 
 export interface Contact {
   id: string;
@@ -148,12 +149,20 @@ export async function listContacts(db: D1Database, organizationId: string, filte
   return results.map((c) => ({ ...c, tag_ids: byContact.get(c.id) ?? [] }));
 }
 
+// A stage id from a request or an automation must belong to the same workspace.
+async function assertOwnStage(db: D1Database, organizationId: string, stageId: string) {
+  const row = await db.prepare("SELECT id FROM pipeline_stages WHERE id = ? AND organization_id = ?").bind(stageId, organizationId).first();
+  if (!row) throw new Error("pipeline stage not found");
+}
+
 export async function createContact(
   db: D1Database,
   organizationId: string,
   input: { name: string; email?: string; phone?: string; source?: string; pipelineStageId?: string; customFields?: Record<string, unknown> }
 ) {
+  if (typeof input.name !== "string" || !input.name.trim()) throw new Error("name is required");
   let stageId = input.pipelineStageId;
+  if (stageId) await assertOwnStage(db, organizationId, stageId);
   if (!stageId) {
     const firstStage = await db
       .prepare("SELECT id FROM pipeline_stages WHERE organization_id = ? ORDER BY position ASC LIMIT 1")
@@ -193,6 +202,7 @@ export async function updateContact(
   const existing = await getContact(db, organizationId, contactId);
   if (!existing) throw new Error("contact not found");
 
+  if (input.pipelineStageId) await assertOwnStage(db, organizationId, input.pipelineStageId);
   if (input.pipelineStageId && input.pipelineStageId !== existing.pipeline_stage_id) {
     await logActivity(db, organizationId, contactId, "stage_changed", { from: existing.pipeline_stage_id, to: input.pipelineStageId });
   }
@@ -221,7 +231,7 @@ export async function updateContact(
 
 export async function deleteContact(db: D1Database, organizationId: string, contactId: string) {
   await db.batch([
-    db.prepare("DELETE FROM contact_tags WHERE contact_id = ?").bind(contactId),
+    db.prepare("DELETE FROM contact_tags WHERE contact_id = ? AND contact_id IN (SELECT id FROM contacts WHERE organization_id = ?)").bind(contactId, organizationId),
     db.prepare("DELETE FROM contact_notes WHERE contact_id = ? AND organization_id = ?").bind(contactId, organizationId),
     db.prepare("DELETE FROM contact_activity WHERE contact_id = ? AND organization_id = ?").bind(contactId, organizationId),
     db.prepare("DELETE FROM contacts WHERE id = ? AND organization_id = ?").bind(contactId, organizationId),
@@ -340,10 +350,30 @@ export async function getContactTimeline(db: D1Database, organizationId: string,
 // --- CSV import/export ---
 
 export function parseCsv(text: string): { headers: string[]; rows: string[][] } {
-  const lines = text.split(/\r?\n/).filter((l) => l.length > 0);
-  const parseLine = (line: string) => line.split(",").map((cell) => cell.trim().replace(/^"|"$/g, ""));
-  const [headerLine, ...rest] = lines;
-  return { headers: parseLine(headerLine), rows: rest.map(parseLine) };
+  // Handles quoted cells: commas, doubled quotes ("") and line breaks inside quotes.
+  const records: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") { row.push(cell.trim()); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell.trim()); cell = "";
+      if (row.some((c) => c !== "")) records.push(row);
+      row = [];
+    } else cell += ch;
+  }
+  row.push(cell.trim());
+  if (row.some((c) => c !== "")) records.push(row);
+  const [headers = [], ...rows] = records;
+  return { headers, rows };
 }
 
 export async function importCsv(
@@ -360,7 +390,9 @@ export async function importCsv(
 
   let imported = 0;
   let skipped = 0;
+  const { limit, used } = await checkLimit(db, organizationId, "leads");
   for (const row of rows) {
+    if (used + imported >= limit) { skipped++; continue; } // free plan lead limit
     const name = row[nameIdx];
     const email = emailIdx >= 0 ? row[emailIdx] : undefined;
     if (!name) {
@@ -388,7 +420,9 @@ export async function exportCsv(db: D1Database, organizationId: string): Promise
 }
 
 function csvEscape(value: string): string {
-  return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+  // A cell starting with = + - @ is run as a formula by Excel/Sheets; a leading quote defuses it.
+  if (/^[=+\-@\t\r]/.test(value)) value = `'${value}`;
+  return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }
 
 // --- Duplicate detection + merge ---

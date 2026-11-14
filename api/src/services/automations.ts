@@ -19,6 +19,19 @@ export interface AutomationEvent {
   data: Record<string, unknown>;
 }
 
+const ACTION_TYPES = ["update_contact", "move_stage", "add_tag", "create_task", "outgoing_webhook", "send_internal_notification"];
+
+// Returns a message when the request isn't a usable automation, otherwise null.
+export function validateAutomation(input: { name?: unknown; triggerType?: unknown; actions?: unknown; conditions?: unknown; status?: unknown }): string | null {
+  if (typeof input?.name !== "string" || !input.name.trim()) return "name is required";
+  if (typeof input.triggerType !== "string" || !input.triggerType) return "triggerType is required";
+  if (!Array.isArray(input.actions) || input.actions.length === 0) return "at least one action is required";
+  if (!input.actions.every((a) => a && ACTION_TYPES.includes(a.type) && typeof a.params === "object")) return "an action has an unknown type";
+  if (input.conditions !== undefined && !Array.isArray(input.conditions)) return "conditions must be a list";
+  if (input.status !== undefined && !["active", "stopped", "draft"].includes(input.status as string)) return "status must be active, stopped or draft";
+  return null;
+}
+
 export async function listAutomations(db: D1Database, organizationId: string) {
   const { results } = await db.prepare("SELECT * FROM automations WHERE organization_id = ? ORDER BY created_at DESC").bind(organizationId).all();
   return results;
@@ -54,7 +67,7 @@ export async function getRunHistory(db: D1Database, organizationId: string, auto
 }
 
 export async function getOrgSummary(db: D1Database, organizationId: string) {
-  const [totals, active] = await Promise.all([
+  const [totals, active, total] = await Promise.all([
     db
       .prepare("SELECT COUNT(*) as total, SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) as succeeded FROM automation_runs WHERE organization_id = ?")
       .bind(organizationId)
@@ -62,12 +75,11 @@ export async function getOrgSummary(db: D1Database, organizationId: string) {
     db.prepare("SELECT COUNT(*) as c FROM automations WHERE organization_id = ? AND status = 'active'").bind(organizationId).first<{ c: number }>(),
     db.prepare("SELECT COUNT(*) as c FROM automations WHERE organization_id = ?").bind(organizationId).first<{ c: number }>(),
   ]);
-  const total = db.prepare("SELECT COUNT(*) as c FROM automations WHERE organization_id = ?").bind(organizationId).first<{ c: number }>();
   return {
     totalRuns: totals?.total ?? 0,
     successRate: totals?.total ? ((totals.succeeded ?? 0) / totals.total) * 100 : 0,
     activeCount: active?.c ?? 0,
-    totalCount: (await total)?.c ?? 0,
+    totalCount: total?.c ?? 0,
   };
 }
 

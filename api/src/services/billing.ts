@@ -17,7 +17,9 @@ type Plan = keyof typeof PLAN_LIMITS;
 
 export async function getSubscription(db: D1Database, organizationId: string) {
   const sub = await db.prepare("SELECT * FROM subscriptions WHERE organization_id = ?").bind(organizationId).first<{ plan: Plan; status: string }>();
-  return sub ?? { plan: "free" as Plan, status: "active" };
+  if (!sub) return { plan: "free" as Plan, status: "active" };
+  // A cancelled or paused subscription must not keep the paid plan's limits.
+  return { ...sub, plan: hasActiveAccess(sub.status) ? sub.plan : ("free" as Plan) };
 }
 
 export async function checkLimit(db: D1Database, organizationId: string, resource: "websites" | "leads" | "eventTypes" | "aiActionsPerMonth"): Promise<{ allowed: boolean; limit: number; used: number }> {

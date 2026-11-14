@@ -17,12 +17,15 @@ automationRoutes.get("/automations", async (c) => {
 automationRoutes.post("/automations", async (c) => {
   const session = c.get("session");
   const body = await c.req.json();
+  const error = automations.validateAutomation(body);
+  if (error) return c.json({ error }, 400);
   return c.json(await automations.createAutomation(c.env.DB, session.organizationId, body), 201);
 });
 
 automationRoutes.post("/automations/:id/status", async (c) => {
   const session = c.get("session");
   const { status } = await c.req.json<{ status: "active" | "stopped" | "draft" }>();
+  if (!["active", "stopped", "draft"].includes(status)) return c.json({ error: "status must be active, stopped or draft" }, 400);
   await automations.setAutomationStatus(c.env.DB, session.organizationId, c.req.param("id"), status);
   return c.json({ ok: true });
 });

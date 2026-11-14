@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import * as reviews from "../services/reviews";
-import { sendTransactionalEmail } from "../services/email";
+import { escapeHtml, sendTransactionalEmail } from "../services/email";
 import { sendSms } from "../services/sms";
 import type { Env } from "../env";
 
@@ -44,7 +44,7 @@ reviewRoutes.post("/reviews/request", async (c) => {
       await sendTransactionalEmail(c.env.RESEND_API_KEY, {
         to: contact.email!,
         subject: "How did we do?",
-        html: `<p>Hi ${contact.name}, thanks for choosing us. Mind leaving us a quick review?</p><p><a href="${link}">${link}</a></p>`,
+        html: `<p>Hi ${escapeHtml(contact.name)}, thanks for choosing us. Mind leaving us a quick review?</p><p><a href="${link}">${link}</a></p>`,
       });
     }
     return c.json({ ok: true }, 201);

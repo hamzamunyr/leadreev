@@ -135,5 +135,57 @@ ok("old sessions are signed out after reset", oldSession.status === 401, String(
 const reuse = await call("/auth/password-reset/verify", { method: "POST", body: { email: freeEmail, code: rcode, password: "another12345" } });
 ok("reset code cannot be reused", reuse.status === 400, JSON.stringify(reuse));
 
+// ---------- F. Security and correctness fixes from the code review ----------
+console.log("");
+console.log("== F. Review fixes ==");
+const F = await signup(`Review.User@r${RUN}.test`, "Review Co", "password123");
+const fc = F.verify?.cookie;
+const fme = await call("/auth/me", { cookie: fc });
+// F1: writes from a foreign origin are refused (customer sites share the cookie domain)
+const evil = await call("/api/contacts", { method: "POST", cookie: fc, body: { name: "x" }, headers: { origin: "https://site.leadreev.com" } });
+ok("write from a foreign origin is blocked (403)", evil.status === 403, String(evil.status));
+const good = await call("/api/contacts", { method: "POST", cookie: fc, body: { name: "ok" }, headers: { origin: "https://app.leadreev.com" } });
+ok("write from app.leadreev.com is allowed", good.status === 201, String(good.status));
+// F2: a stage from another workspace is rejected
+const otherStages = await call("/api/pipeline-stages", { cookie: paidCookie });
+const foreignStage = otherStages.json?.[0]?.id;
+const crossStage = await call("/api/contacts", { method: "POST", cookie: fc, body: { name: "Sneaky", pipelineStageId: foreignStage } });
+ok("contact cannot use another workspace's pipeline stage", crossStage.status === 400, `${crossStage.status} ${JSON.stringify(crossStage.json)}`);
+// F3: CSV import keeps quoted commas, and export defuses formulas
+const csv = 'name,email,phone\n"Smith, John",john@x.com,555-0101\n"=HYPERLINK(""http://evil"")",evil@x.com,555-0102\n';
+const imp = await call("/api/contacts/import", { method: "POST", cookie: fc, body: { csv, columnMap: { name: "name", email: "email", phone: "phone" } } });
+ok("CSV import handles quoted commas", imp.status === 200 && imp.json?.imported === 2, JSON.stringify(imp.json));
+const list = await call("/api/contacts", { cookie: fc });
+ok("quoted name kept whole", (list.json ?? []).some((c) => c.name === "Smith, John"), JSON.stringify((list.json ?? []).map((c) => c.name)));
+const exp = await fetch(API + "/api/contacts/export", { headers: { cookie: fc } });
+const expText = await exp.text();
+ok("CSV export neutralises formula cells", !expText.split("\n").some((l) => l.startsWith("=")) && expText.includes("'=HYPERLINK"), expText.slice(0, 200));
+// F4: booking page input checks
+const evt = await call("/api/event-types", { method: "POST", cookie: fc, body: { name: "Intro", slug: `intro-${RUN}` } });
+const evtId = evt.json?.id;
+const badSlots = await call(`/public/book/${evtId}/slots?date=not-a-date`);
+ok("slots with a bad date returns 400 (not a crash)", badSlots.status === 400, String(badSlots.status));
+const badBook = await call(`/public/book/${evtId}`, { method: "POST", body: { name: "A", email: "not-an-email", startAt: new Date(Date.now() + 864e5).toISOString() } });
+ok("public booking rejects an invalid email", badBook.status === 400, `${badBook.status} ${JSON.stringify(badBook.json)}`);
+const badWait = await call(`/public/book/${evtId}/waitlist`, { method: "POST", body: { name: "A" } });
+ok("waitlist rejects a missing email (400)", badWait.status === 400, String(badWait.status));
+// F5: automations are validated
+const badAuto = await call("/api/automations", { method: "POST", cookie: fc, body: { name: "x", triggerType: "form_submitted", actions: [{ type: "rm_rf", params: {} }] } });
+ok("automation with unknown action is rejected", badAuto.status === 400, String(badAuto.status));
+const goodAuto = await call("/api/automations", { method: "POST", cookie: fc, body: { name: "Tag it", triggerType: "form_submitted", actions: [{ type: "create_task", params: { title: "Call" } }] } });
+ok("valid automation is created", goodAuto.status === 201, String(goodAuto.status));
+const badStatus = await call(`/api/automations/${goodAuto.json?.id}/status`, { method: "POST", cookie: fc, body: { status: "exploded" } });
+ok("automation status must be a known value", badStatus.status === 400, String(badStatus.status));
+// F6: cancelled subscription drops back to the free limits
+const cancelled = await call("/api/billing/subscription", { cookie: paidCookie });
+ok("cancelled subscription reports free plan", cancelled.json?.plan === "free" && cancelled.json?.status === "canceled", JSON.stringify(cancelled.json));
+// F7: login throttling after repeated failures
+const victim = `Review.User@r${RUN}.test`;
+let throttled = false;
+for (let i = 0; i < 12; i++) { const r = await call("/auth/login", { method: "POST", body: { email: victim, password: "wrong-" + i } }); if (r.status === 429) { throttled = true; break; } }
+ok("repeated wrong passwords get throttled (429)", throttled);
+const lockedGood = await call("/auth/login", { method: "POST", body: { email: victim, password: "password123" } });
+ok("even the right password waits out the lockout", lockedGood.status === 429, String(lockedGood.status));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

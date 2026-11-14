@@ -56,7 +56,7 @@ export async function submitReview(
       `INSERT INTO reviews (id, organization_id, review_request_id, contact_id, rating, feedback, redirected_to_google, created_at)
        VALUES (?, ?, ?, (SELECT contact_id FROM review_requests WHERE id = ?), ?, ?, ?, ?)`
     )
-    .bind(crypto.randomUUID(), req.organization_id, req.id, req.id, input.rating, input.rating <= 3 ? input.feedback ?? null : null, redirect ? 1 : 0, Date.now())
+    .bind(crypto.randomUUID(), req.organization_id, req.id, req.id, input.rating, input.rating <= 3 ? (input.feedback ?? "").slice(0, 2000) || null : null, redirect ? 1 : 0, Date.now())
     .run();
   await db.prepare("UPDATE review_requests SET status = 'rated' WHERE id = ?").bind(req.id).run();
 

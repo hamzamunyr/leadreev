@@ -70,6 +70,8 @@ export async function saveConnection(
   tokens: { access_token: string; refresh_token: string; expires_in: number }
 ) {
   const id = crypto.randomUUID();
+  // Reconnecting replaces the old connection instead of leaving a second row behind.
+  await db.prepare("DELETE FROM calendar_connections WHERE user_id = ? AND provider = 'google'").bind(userId).run();
   await db
     .prepare(
       `INSERT INTO calendar_connections (id, organization_id, user_id, provider, access_token, refresh_token, expires_at, calendar_id, created_at)
@@ -82,20 +84,43 @@ export async function saveConnection(
 
 // Writes a booking to the connected Google Calendar. Best-effort: booking creation in D1 already
 // succeeded by the time this runs, so a failure here is logged, not thrown — see index.ts wiring.
+// Google access tokens last about an hour; swap in a fresh one (using the stored refresh token) when needed.
+async function freshAccessToken(db: D1Database, env: GoogleEnv, userId: string): Promise<{ accessToken: string; calendarId: string } | null> {
+  const conn = await db
+    .prepare("SELECT id, access_token, refresh_token, expires_at, calendar_id FROM calendar_connections WHERE user_id = ? AND provider = 'google'")
+    .bind(userId)
+    .first<{ id: string; access_token: string; refresh_token: string | null; expires_at: number; calendar_id: string }>();
+  if (!conn) return null;
+  if (conn.expires_at > Date.now() + 60_000 || !conn.refresh_token) return { accessToken: conn.access_token, calendarId: conn.calendar_id };
+
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: env.GOOGLE_CLIENT_ID!,
+      client_secret: env.GOOGLE_CLIENT_SECRET!,
+      refresh_token: conn.refresh_token,
+      grant_type: "refresh_token",
+    }),
+  });
+  if (!res.ok) return null;
+  const t = await res.json<{ access_token: string; expires_in: number }>();
+  await db.prepare("UPDATE calendar_connections SET access_token = ?, expires_at = ? WHERE id = ?").bind(t.access_token, Date.now() + t.expires_in * 1000, conn.id).run();
+  return { accessToken: t.access_token, calendarId: conn.calendar_id };
+}
+
 export async function pushBookingToGoogle(
   db: D1Database,
+  env: GoogleEnv,
   userId: string,
   event: { summary: string; startAt: number; endAt: number; attendeeEmail: string; meet?: boolean }
 ): Promise<void> {
-  const conn = await db.prepare("SELECT * FROM calendar_connections WHERE user_id = ? AND provider = 'google'").bind(userId).first<{
-    access_token: string;
-    calendar_id: string;
-  }>();
+  const conn = await freshAccessToken(db, env, userId);
   if (!conn) return;
 
-  await fetch(`https://www.googleapis.com/calendar/v3/calendars/${conn.calendar_id}/events${event.meet ? "?conferenceDataVersion=1" : ""}`, {
+  await fetch(`https://www.googleapis.com/calendar/v3/calendars/${conn.calendarId}/events${event.meet ? "?conferenceDataVersion=1" : ""}`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${conn.access_token}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${conn.accessToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       summary: event.summary,
       start: { dateTime: new Date(event.startAt).toISOString() },
@@ -108,11 +133,11 @@ export async function pushBookingToGoogle(
 }
 
 // The Google account the calendar belongs to, for display. Best-effort: null if the token is stale.
-export async function getPrimaryCalendarEmail(db: D1Database, userId: string): Promise<string | null> {
+export async function getPrimaryCalendarEmail(db: D1Database, env: GoogleEnv, userId: string): Promise<string | null> {
   try {
-    const conn = await db.prepare("SELECT access_token FROM calendar_connections WHERE user_id = ? AND provider = 'google'").bind(userId).first<{ access_token: string }>();
+    const conn = await freshAccessToken(db, env, userId);
     if (!conn) return null;
-    const res = await fetch("https://www.googleapis.com/calendar/v3/calendars/primary", { headers: { Authorization: `Bearer ${conn.access_token}` } });
+    const res = await fetch("https://www.googleapis.com/calendar/v3/calendars/primary", { headers: { Authorization: `Bearer ${conn.accessToken}` } });
     return res.ok ? ((await res.json<{ id?: string }>()).id ?? null) : null;
   } catch {
     return null;

@@ -69,10 +69,10 @@ export default function PublicWebsitePage({ params }: { params: Promise<{ slug: 
       <iframe
         srcDoc={withLeadFormBridge(withBase, `${API_BASE}/public/w/${slug}/submit`)}
         title={page.title}
-        // allow-same-origin keeps the lead-capture form's fetch() using this site's real origin
-        // (required for the API's CORS allowlist to accept it) — safe here since this page holds
-        // no session/auth data of its own to expose, unlike the dashboard editor's own preview.
-        sandbox="allow-scripts allow-forms allow-same-origin allow-popups"
+        // No allow-same-origin: this HTML is written by customers (and an AI), so it must not run
+        // with this site's origin. The sandboxed frame has an opaque origin ("null"), which the API's
+        // public routes accept with CORS "*", so the lead form's fetch() still works.
+        sandbox="allow-scripts allow-forms allow-popups"
         style={{ position: "fixed", inset: 0, width: "100%", height: "100%", border: "none" }}
       />
     );

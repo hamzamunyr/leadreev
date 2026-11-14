@@ -4,7 +4,7 @@ import * as google from "../services/google-calendar";
 import { triggerEvent } from "../services/trigger";
 import { checkLimit } from "../services/billing";
 import { notify, notifyOnce } from "../services/notifications";
-import { sendTransactionalEmail } from "../services/email";
+import { escapeHtml, sendTransactionalEmail } from "../services/email";
 import * as forms from "../services/forms";
 import type { Env } from "../env";
 
@@ -100,7 +100,7 @@ bookingRoutes.post("/bookings/:id/cancel", async (c) => {
 bookingRoutes.get("/google/status", async (c) => {
   const session = c.get("session");
   const status = await booking.calendarStatus(c.env.DB, session.organizationId);
-  return c.json({ ...status, email: status.connected ? await google.getPrimaryCalendarEmail(c.env.DB, session.userId) : null });
+  return c.json({ ...status, email: status.connected ? await google.getPrimaryCalendarEmail(c.env.DB, c.env, session.userId) : null });
 });
 
 bookingRoutes.get("/google/connect", async (c) => {
@@ -133,7 +133,7 @@ publicBookingRoutes.get("/book/:eventTypeId", async (c) => {
 
 publicBookingRoutes.get("/book/:eventTypeId/slots", async (c) => {
   const date = c.req.query("date");
-  if (!date) return c.json({ error: "date query param required (YYYY-MM-DD)" }, 400);
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) return c.json({ error: "date query param required (YYYY-MM-DD)" }, 400);
   const eventType = await c.env.DB.prepare("SELECT * FROM event_types WHERE id = ?").bind(c.req.param("eventTypeId")).first<{
     owner_user_id: string;
     duration_minutes: number;
@@ -178,19 +178,20 @@ publicBookingRoutes.post("/book/:eventTypeId", async (c) => {
       data: { eventTypeId: c.req.param("eventTypeId"), attendeeEmail: body.email },
     });
     if (eventTypeRow.add_to_calendar && google.isConfigured(c.env)) {
-      await google.pushBookingToGoogle(c.env.DB, result.hostUserId, {
+      // Best-effort: the booking already exists, so a Google or email hiccup must not report a failure.
+      await google.pushBookingToGoogle(c.env.DB, c.env, result.hostUserId, {
         summary: `Booking with ${body.name}`,
         startAt: new Date(body.startAt).getTime(),
         endAt: new Date(body.startAt).getTime() + result.durationMinutes * 60000,
         attendeeEmail: body.email,
         meet: eventTypeRow.location_type === "google_meet",
-      });
+      }).catch(() => {});
     }
     await sendTransactionalEmail(c.env.RESEND_API_KEY, {
       to: body.email,
       subject: "Your booking is confirmed",
-      html: `<p>Hi ${body.name}, your booking for ${new Date(body.startAt).toLocaleString()} is confirmed.</p>`,
-    });
+      html: `<p>Hi ${escapeHtml(body.name)}, your booking for ${escapeHtml(new Date(body.startAt).toUTCString())} is confirmed.</p>`,
+    }).catch(() => {});
     return c.json(result, 201);
   } catch (err) {
     return c.json({ error: (err as Error).message }, 400);
@@ -201,5 +202,6 @@ publicBookingRoutes.post("/book/:eventTypeId/waitlist", async (c) => {
   const eventTypeRow = await c.env.DB.prepare("SELECT organization_id FROM event_types WHERE id = ?").bind(c.req.param("eventTypeId")).first<{ organization_id: string }>();
   if (!eventTypeRow) return c.json({ error: "not found" }, 404);
   const body = await c.req.json();
+  if (!booking.validPerson(body) || !/^\d{4}-\d{2}-\d{2}$/.test(String(body.requestedDate ?? ""))) return c.json({ error: "name, a valid email and requestedDate are required" }, 400);
   return c.json(await booking.joinWaitlist(c.env.DB, eventTypeRow.organization_id, c.req.param("eventTypeId"), body), 201);
 });

@@ -299,6 +299,11 @@ async function pickRoundRobinHost(db: D1Database, roundRobinUserIds: string[], d
   return counts[0].userId;
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export function validPerson(p: { name?: unknown; email?: unknown }) {
+  return typeof p?.name === "string" && p.name.trim().length > 0 && p.name.length <= 120 && typeof p.email === "string" && p.email.length <= 200 && EMAIL_RE.test(p.email.trim());
+}
+
 export async function createBooking(
   db: D1Database,
   organizationId: string,
@@ -316,6 +321,7 @@ export async function createBooking(
   }>();
   if (!eventType) throw new Error("event type not found");
 
+  if (!validPerson(input)) throw new Error("a name and a valid email are required");
   const phone = input.phone?.trim() || undefined;
   if (phone && !/^\+?[0-9 ()\-.]{6,20}$/.test(phone)) throw new Error("invalid phone number");
 

@@ -194,7 +194,9 @@ publicWebsiteRoutes.post("/w/:slug/submit", async (c) => {
   const variants = await websites.loadPublicVariants(c.env.DB, c.req.param("slug"));
   if (!variants) return c.json({ error: "not found" }, 404);
   const page = websites.pickVariant(variants, visitorId);
-  const data = await c.req.json<Record<string, string>>();
+  const raw = await c.req.json<Record<string, unknown>>().catch(() => null);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw) || JSON.stringify(raw).length > 20_000) return c.json({ error: "invalid submission" }, 400);
+  const data: Record<string, string> = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, typeof v === "string" ? v.slice(0, 500) : String(v ?? "")]));
   const organizationId = (page as { organization_id: string }).organization_id;
   const contact = await websites.submitForm(c.env.DB, organizationId, (page as { id: string }).id, data);
   await notify(c.env.DB, organizationId, {

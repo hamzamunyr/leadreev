@@ -909,7 +909,20 @@ export default function SettingsPage() {
                   </div>
                   <div className="text-[28px] font-semibold tracking-[-0.5px] mt-2">{STANDARD_PLAN.price}</div>
                   {sub?.plan !== "standard" && (
-                    <p className="mt-4 text-sm text-muted">We'll email you a payment link once your site's ready to go live.</p>
+                    <>
+                      <p className="mt-4 text-sm text-muted">
+                        You&apos;re on the free plan: 1 website, 1 booking page, 100 leads and 10 AI actions a month. Upgrade to remove every limit.
+                      </p>
+                      {/* Checkout lives on leadreev.com (the domain Paddle approved), not on app.leadreev.com. */}
+                      <Button
+                        className="mt-4"
+                        onClick={() => {
+                          window.location.href = window.location.hostname === "localhost" ? "/pay/start" : "https://leadreev.com/pay/start";
+                        }}
+                      >
+                        Upgrade now
+                      </Button>
+                    </>
                   )}
                 </Card>
               </div>
