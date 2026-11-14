@@ -272,7 +272,7 @@ async function createAccount(req, env, session) {
   const plan = body.plan === "standard" ? "standard" : "free";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email." }, 400);
   if (org.length < 2) return json({ error: "Enter the business name." }, 400);
-  if (await env.MAIN_DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first()) return json({ error: "That email already has an account." }, 409);
+  if (await env.MAIN_DB.prepare("SELECT id FROM users WHERE lower(email) = ?").bind(email).first()) return json({ error: "That email already has an account." }, 409);
 
   const orgId = crypto.randomUUID();
   const now = Date.now();
@@ -299,7 +299,7 @@ async function createAccount(req, env, session) {
 async function resetPassword(req, env, session) {
   const body = await req.json().catch(() => ({}));
   const email = cleanEmail(body.email);
-  const user = await env.MAIN_DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+  const user = await env.MAIN_DB.prepare("SELECT id FROM users WHERE lower(email) = ?").bind(email).first();
   if (!user) return json({ error: "No account with that email." }, 404);
   const password = tempPassword();
   await env.MAIN_DB.batch([

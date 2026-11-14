@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { EyeIcon, EyeOffIcon, Mail, Lock, Building2, ShieldCheck } from "lucide-react";
-import { apiFetch, dashboardUrl, API_BASE } from "@/lib/api";
+import { apiFetch, API_BASE } from "@/lib/api";
 import { Button, Input } from "@/components/ui";
 import { AuthCard, GoogleIcon, ModeTabs } from "@/components/AuthCard";
 
@@ -71,7 +71,7 @@ export default function SignUpPage() {
         method: "POST",
         body: JSON.stringify({ email, code, password, orgName }),
       });
-      window.location.href = dashboardUrl();
+      window.location.href = "/pay/start"; // payment first; declining falls back to the free plan
     } catch (err) {
       setError((err as Error).message);
     } finally {

@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import * as crm from "../services/crm";
 import { triggerEvent } from "../services/trigger";
+import { checkLimit } from "../services/billing";
 import type { Env } from "../env";
 
 export const crmRoutes = new Hono<{ Bindings: Env }>();
@@ -61,6 +62,8 @@ crmRoutes.get("/contacts", async (c) => {
 
 crmRoutes.post("/contacts", async (c) => {
   const session = c.get("session");
+  const limit = await checkLimit(c.env.DB, session.organizationId, "leads");
+  if (!limit.allowed) return c.json({ error: `Lead limit reached for the free plan (${limit.used}/${limit.limit}). Upgrade to add more.` }, 402);
   const body = await c.req.json();
   try {
     return c.json(await crm.createContact(c.env.DB, session.organizationId, body), 201);
