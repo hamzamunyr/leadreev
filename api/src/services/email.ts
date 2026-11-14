@@ -22,8 +22,14 @@ export async function sendTransactionalEmail(
 // where a silent failure leaves the user waiting on a code that will never arrive.
 export async function sendOtpEmail(
   apiKey: string | undefined,
-  input: { to: string; subject: string; html: string }
+  input: { to: string; subject: string; html: string },
+  localDev = false
 ): Promise<void> {
+  if (!apiKey && localDev) {
+    // Local dev has no Resend key: print the email so the code can still be read and used.
+    console.log(`[dev email] to=${input.to} subject=${input.subject}`);
+    return;
+  }
   if (!apiKey) throw new Error("email sending is not configured");
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",

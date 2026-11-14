@@ -16,7 +16,7 @@ export default function StartCheckoutPage() {
     const goToApp = () => { window.location.href = dashboardUrl(); };
     (async () => {
       try {
-        const [config, me] = await Promise.all([apiFetch("/billing/checkout/paddle/config"), apiFetch("/auth/me")]);
+        const [config, me] = await Promise.all([apiFetch("/api/billing/checkout/paddle/config"), apiFetch("/auth/me")]);
         const { initializePaddle } = await import("@paddle/paddle-js");
         const paddle = await initializePaddle({
           token: config.clientToken,
