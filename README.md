@@ -1,0 +1,66 @@
+# Leadreev
+
+Leadreev is a small-business lead and website platform. This repository contains the customer
+dashboard, API, staff admin worker, and public marketing site.
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| `app/` | Next.js dashboard and public customer-facing pages, built for Cloudflare with OpenNext |
+| `api/` | Hono API, D1 migrations, and local end-to-end test |
+| `admin/` | Staff admin Cloudflare Worker and its Node-based flow tests |
+| `site/` | Static marketing site content, build script, and Cloudflare Worker |
+| `architecture.md` | System architecture and infrastructure notes |
+| `prd.md` | Product requirements and current product direction |
+| `task.md` | Original phased build checklist; not a current completion tracker |
+
+## Prerequisites
+
+- Node.js 22 or newer. The admin local preview uses the built-in `node:sqlite` module.
+- npm for the `app/` and `api/` packages.
+- Wrangler, installed through the package dependencies or available on `PATH`, for Cloudflare
+  development and deployment commands.
+
+Install dependencies separately in each package that has a `package.json`:
+
+```sh
+npm --prefix app ci
+npm --prefix api ci
+```
+
+The admin and site directories do not currently define npm packages.
+
+## Local development and checks
+
+Run commands from the indicated directory:
+
+| Directory | Command | Purpose |
+| --- | --- | --- |
+| `app/` | `npm run dev` | Start the Next.js development server |
+| `app/` | `npm run lint` | Run ESLint |
+| `app/` | `npm run build` | Build the Next.js app |
+| `app/` | `npm run cf:build` | Build the app for Cloudflare |
+| `api/` | `npm run dev` | Start the API with Wrangler |
+| `api/` | `npm run typecheck` | Type-check the API |
+| `api/` | `npm run db:migrate:local` | Apply API migrations to local D1 |
+
+Additional workflows:
+
+- Admin tests: `node --test admin/test/flow.test.mjs` from the repository root.
+- Admin preview with in-memory sample data: `node admin/test/serve.mjs`; see `admin/README.md`.
+- API end-to-end test prerequisites and steps: see `api/README.md`.
+- Rebuild the static marketing site: `node site/build-home.mjs` from the repository root. This
+  writes generated files under `site/public/`; review the resulting diff before committing.
+
+## Deployment
+
+The app and API have package scripts for Cloudflare deployment. Deployment changes live services:
+confirm the active Cloudflare account, configuration, and target before running deploy commands.
+See the package-specific READMEs for details.
+
+## Contributing
+
+Keep changes scoped, preserve unrelated worktree edits, and run the narrowest relevant check before
+committing. Do not commit credentials or local `.dev.vars` files. For documentation-only changes,
+verify commands and paths against the package configuration and source.

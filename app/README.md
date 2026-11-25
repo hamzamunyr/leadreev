@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Leadreev app
 
-## Getting Started
+The customer dashboard and public customer-facing pages are built with Next.js and deployed to
+Cloudflare Workers using OpenNext.
 
-First, run the development server:
+## Local development
 
-```bash
+Install dependencies and start the development server:
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+By default, the API client uses `http://localhost:8787`. Set `NEXT_PUBLIC_API_BASE` in the
+environment to use a different API URL.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks and builds
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+npm run lint
+npm run build
+npm run cf:build
+```
 
-## Learn More
+`npm run build` runs the standard Next.js build. `npm run cf:build` creates the Cloudflare
+OpenNext output. `npm run cf:deploy` builds and deploys to Cloudflare; verify the active account
+and target before running it.
 
-To learn more about Next.js, take a look at the following resources:
+## Client-side configuration
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_API_BASE` | API base URL; defaults to `http://localhost:8787` |
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` | Optional PostHog project token |
+| `NEXT_PUBLIC_POSTHOG_HOST` | PostHog host used when analytics is enabled |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Only public client configuration belongs in `NEXT_PUBLIC_*` variables. Never put secrets in
+client-side environment variables.
