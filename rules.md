@@ -6,7 +6,7 @@ The AI assistant only calls existing, predefined functions. It does not generate
 
 ## Design system
 
-Use the existing `design.md` file (Cal.com-inspired design system) as the exact source of truth for colors, typography, spacing, and component specs. Reference this file directly for every screen.
+Use the existing `DESIGN.md` file (Cal.com-inspired design system) as the exact source of truth for colors, typography, spacing, and component specs. Reference this file directly for every screen.
 
 ## Multi-tenancy
 

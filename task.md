@@ -1,6 +1,9 @@
 # Leadreev — Build Plan
 
-Status: no backend code exists yet. This is a from-scratch build. No launch date set. Build in this order — each phase should be genuinely working before moving to the next.
+This is the original phased build plan, not a live implementation-status tracker. The repository
+now contains app, API, admin, and marketing-site code; verify the current source and deployment
+configuration before treating any unchecked item below as outstanding. No launch date is recorded
+here. The phases remain a planning aid, not an authoritative release checklist.
 
 ## Phase 0 — Foundation and Cloudflare setup
 
