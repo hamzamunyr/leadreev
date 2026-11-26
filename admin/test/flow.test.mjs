@@ -107,6 +107,11 @@ env.ADMIN_EMAILS = "other@example.com";
 assert.equal((await call("/api/me", { cookie: c })).status, 401, "removing an admin from the allow-list revokes their session");
 env.ADMIN_EMAILS = allowedAdmins;
 assert.equal((await call("/api/me", { cookie: c })).status, 200, "restoring the allow-list keeps the original session valid");
+const sessionExpiry = adminDb.prepare("SELECT expires_at FROM admin_sessions").get().expires_at;
+adminDb.prepare("UPDATE admin_sessions SET expires_at = 0").run();
+assert.equal((await call("/api/me", { cookie: c })).status, 401, "expired sessions are rejected");
+adminDb.prepare("UPDATE admin_sessions SET expires_at = ?").run(sessionExpiry);
+assert.equal((await call("/api/me", { cookie: c })).status, 200, "restoring an unexpired session restores access");
 
 // 5. with the session, data works
 assert.equal((await (await call("/api/me", { cookie: c })).json()).email, "hamzamunyr@gmail.com");
