@@ -349,6 +349,10 @@ assert.equal((await get("/api/crm/contacts?q=roofing")).length, 1);
 assert.equal((await send("DELETE", `/api/crm/contacts/${lead.id}/tags/${hot.id}`)).status, 200);
 // manual contact, csv import (duplicates by email skipped), export neutralises formulas
 assert.equal((await send("POST", "/api/crm/contacts", { name: "Pat Plumber", email: "Pat@x.com", fields: { Company: "=cmd|calc" } })).status, 200);
+const emptyImport = await send("POST", "/api/crm/import", { csv: "" });
+assert.equal(emptyImport.status, 400, "an empty CSV is rejected");
+const missingNameColumn = await send("POST", "/api/crm/import", { csv: "Email,Phone\r\nann@x.com,555" });
+assert.equal(missingNameColumn.status, 400, "a CSV without a Name column is rejected");
 const imp = await (await send("POST", "/api/crm/import", { csv: 'Name,Email,Phone,Company\r\nAnn,ann@x.com,555 1,"Ann, Inc"\r\nPat Again,pat@x.com,,\r\n,nobody@x.com,,' })).json();
 assert.equal(imp.added, 1);
 assert.equal(imp.skipped, 2);
