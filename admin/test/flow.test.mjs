@@ -38,10 +38,12 @@ INSERT INTO local_leads VALUES ('11111111-1111-1111-1111-111111111111','=Evil','
 `);
 
 let sentCode = null;
+let resendStatus = 200;
 globalThis.fetch = async (url, init) => {
   if (String(url).includes("resend.com")) {
     const m = JSON.parse(init.body);
     if (m.subject.includes("account is ready")) return new Response("{}", { status: 200 });
+    if (resendStatus !== 200) return new Response("{}", { status: resendStatus });
     sentCode = m.html.match(/>(\d{6})</)[1];
     assert.equal(m.to, "hamzamunyr@gmail.com");
     return new Response("{}", { status: 200 });
@@ -92,6 +94,13 @@ r = await worker.fetch(new Request(O + "/api/request-code", { method: "POST", he
 assert.equal(r.status, 403);
 
 // 4. the admin gets a code; wrong code fails, right code works once
+resendStatus = 503;
+sentCode = null;
+r = await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", password: PW } });
+assert.equal(r.status, 200, "sign-in keeps the same response when email delivery fails");
+assert.equal(sentCode, null, "failed email delivery does not expose a code");
+assert.equal(adminDb.prepare("SELECT event FROM admin_login_log ORDER BY id DESC LIMIT 1").get().event, "send_failed_503");
+resendStatus = 200;
 assert.equal((await call("/api/request-code", { method: "POST", body: { email: "HamzaMunyr@gmail.com ", password: PW } })).status, 200);
 assert.match(sentCode, /^\d{6}$/);
 const expiredCode = sentCode;
