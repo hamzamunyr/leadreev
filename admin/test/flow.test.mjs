@@ -73,6 +73,19 @@ r = await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr
 assert.equal(r.status, 401);
 assert.equal(sentCode, null, "wrong password sends no code");
 assert.equal((await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com" } })).status, 400, "password is required");
+const malformedRequest = await worker.fetch(new Request(O + "/api/request-code", {
+  method: "POST",
+  headers: { Origin: O, "Content-Type": "application/json" },
+  body: "{",
+}), env);
+assert.equal(malformedRequest.status, 400, "malformed sign-in JSON is rejected");
+const malformedVerify = await worker.fetch(new Request(O + "/api/verify-code", {
+  method: "POST",
+  headers: { Origin: O, "Content-Type": "application/json" },
+  body: "{",
+}), env);
+assert.equal(malformedVerify.status, 401, "malformed verification JSON cannot create a session");
+assert.equal(adminDb.prepare("SELECT COUNT(*) c FROM admin_sessions").get().c, 0);
 
 // 3. wrong origin is refused
 r = await worker.fetch(new Request(O + "/api/request-code", { method: "POST", headers: { Origin: "https://evil.com" }, body: "{}" }), env);
@@ -147,6 +160,29 @@ r = await call("/api/payments/requests", { method: "POST", cookie: c, body: { or
 assert.equal(r.status, 502);
 assert.match((await r.json()).error, /Paddle isn't configured/);
 assert.equal((await (await call("/api/payments/requests", { cookie: c })).json()).length, 0, "the failed attempt was never recorded");
+const originalFetch = globalThis.fetch;
+env.PADDLE_SANDBOX_API_KEY = "sk_test_rejected";
+env.PADDLE_SANDBOX_PRICE_ID_STANDARD = "pri_standard";
+try {
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("/transactions")) {
+      return new Response(JSON.stringify({ error: { detail: "Invalid payment details" } }), { status: 422 });
+    }
+    return originalFetch(url, init);
+  };
+  r = await call("/api/payments/requests", {
+    method: "POST",
+    cookie: c,
+    body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", items: oneItem },
+  });
+} finally {
+  globalThis.fetch = originalFetch;
+  delete env.PADDLE_SANDBOX_API_KEY;
+  delete env.PADDLE_SANDBOX_PRICE_ID_STANDARD;
+}
+assert.equal(r.status, 502, "a Paddle rejection is returned as an error");
+assert.equal((await r.json()).error, "Invalid payment details");
+assert.equal((await (await call("/api/payments/requests", { cookie: c })).json()).length, 0, "a rejected Paddle transaction is not recorded");
 assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "not-an-email", items: oneItem } })).status, 400);
 assert.equal((await call("/api/payments/requests", { method: "POST", body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", items: oneItem } })).status, 401);
 // no line items at all: refused before ever touching Paddle
