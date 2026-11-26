@@ -282,6 +282,15 @@ assert.equal(acmeClient.nextPaymentIsOverride, false, "clearing the override fal
 r = await worker.fetch(new Request(O + "/api/payments/webhook", { method: "POST", body: "{}" }), env);
 assert.equal(r.status, 501);
 assert.match((await r.json()).error, /isn't configured/);
+env.PADDLE_SANDBOX_API_KEY = "sk_test_webhook";
+env.PADDLE_SANDBOX_PRICE_ID_STANDARD = "pri_standard";
+env.PADDLE_SANDBOX_WEBHOOK_SECRET = "whsec_test";
+r = await worker.fetch(new Request(O + "/api/payments/webhook", { method: "POST", body: "{}" }), env);
+delete env.PADDLE_SANDBOX_WEBHOOK_SECRET;
+delete env.PADDLE_SANDBOX_API_KEY;
+delete env.PADDLE_SANDBOX_PRICE_ID_STANDARD;
+assert.equal(r.status, 401, "a webhook without a valid signature is rejected");
+assert.equal((await r.json()).error, "invalid signature");
 
 // cancel / delete a payment request (seeded directly since Paddle isn't configured in this test env)
 const prId = "11111111-2222-3333-4444-555555555555";
