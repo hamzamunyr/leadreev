@@ -305,10 +305,15 @@ assert.equal(adminDb.prepare("SELECT COUNT(*) c FROM payment_requests WHERE id =
 assert.equal((await call(`/api/payments/requests/${prId}`, { method: "DELETE", cookie: c })).status, 404, "already deleted");
 
 // 5c. change password: wrong current refused, short refused, then the new one works for sign-in
+assert.equal((await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", password: PW } })).status, 200);
+const otherLogin = await call("/api/verify-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", code: sentCode } });
+assert.equal(otherLogin.status, 200);
+const otherCookie = otherLogin.headers.get("set-cookie").split(";")[0];
 assert.equal((await call("/api/password", { method: "POST", cookie: c, body: { current: "nope nope nope", next: "a much longer new password" } })).status, 401);
 assert.equal((await call("/api/password", { method: "POST", cookie: c, body: { current: PW, next: "short" } })).status, 400);
 assert.equal((await call("/api/password", { method: "POST", cookie: c, body: { current: PW, next: "a much longer new password" } })).status, 200);
 assert.equal((await call("/api/me", { cookie: c })).status, 200, "this session stays signed in");
+assert.equal((await call("/api/me", { cookie: otherCookie })).status, 401, "changing the password revokes other sessions");
 assert.equal((await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", password: PW } })).status, 401, "old password no longer works");
 assert.equal((await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", password: "a much longer new password" } })).status, 200);
 
