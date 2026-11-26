@@ -94,6 +94,10 @@ assert.equal(r.status, 403);
 // 4. the admin gets a code; wrong code fails, right code works once
 assert.equal((await call("/api/request-code", { method: "POST", body: { email: "HamzaMunyr@gmail.com ", password: PW } })).status, 200);
 assert.match(sentCode, /^\d{6}$/);
+const expiredCode = sentCode;
+adminDb.prepare("UPDATE admin_codes SET expires_at = 0 WHERE email = ?").run("hamzamunyr@gmail.com");
+assert.equal((await call("/api/verify-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", code: expiredCode } })).status, 401, "expired verification codes are rejected");
+assert.equal((await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", password: PW } })).status, 200);
 const wrong = sentCode === "000000" ? "111111" : "000000";
 assert.equal((await call("/api/verify-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", code: wrong } })).status, 401);
 r = await call("/api/verify-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", code: sentCode } });
