@@ -102,6 +102,11 @@ const cookie = r.headers.get("set-cookie");
 assert.match(cookie, /__Host-lr_admin=[a-f0-9]{64}; .*Secure; HttpOnly; SameSite=Strict/);
 const c = cookie.split(";")[0];
 assert.equal((await call("/api/verify-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", code: sentCode } })).status, 401, "code is single use");
+const allowedAdmins = env.ADMIN_EMAILS;
+env.ADMIN_EMAILS = "other@example.com";
+assert.equal((await call("/api/me", { cookie: c })).status, 401, "removing an admin from the allow-list revokes their session");
+env.ADMIN_EMAILS = allowedAdmins;
+assert.equal((await call("/api/me", { cookie: c })).status, 200, "restoring the allow-list keeps the original session valid");
 
 // 5. with the session, data works
 assert.equal((await (await call("/api/me", { cookie: c })).json()).email, "hamzamunyr@gmail.com");
