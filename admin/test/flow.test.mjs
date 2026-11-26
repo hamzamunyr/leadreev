@@ -206,6 +206,28 @@ try {
 assert.equal(r.status, 502, "a Paddle rejection is returned as an error");
 assert.equal((await r.json()).error, "Invalid payment details");
 assert.equal((await (await call("/api/payments/requests", { cookie: c })).json()).length, 0, "a rejected Paddle transaction is not recorded");
+env.PADDLE_SANDBOX_API_KEY = "sk_test_no_checkout";
+env.PADDLE_SANDBOX_PRICE_ID_STANDARD = "pri_standard";
+try {
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("/transactions")) {
+      return new Response(JSON.stringify({ data: { id: "txn_without_checkout" } }), { status: 200 });
+    }
+    return originalFetch(url, init);
+  };
+  r = await call("/api/payments/requests", {
+    method: "POST",
+    cookie: c,
+    body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", items: oneItem },
+  });
+} finally {
+  globalThis.fetch = originalFetch;
+  delete env.PADDLE_SANDBOX_API_KEY;
+  delete env.PADDLE_SANDBOX_PRICE_ID_STANDARD;
+}
+assert.equal(r.status, 502, "a successful Paddle response without a checkout URL is not accepted");
+assert.match((await r.json()).error, /didn't return a checkout link/);
+assert.equal((await (await call("/api/payments/requests", { cookie: c })).json()).length, 0, "a transaction without checkout cannot be recorded");
 assert.equal((await call("/api/payments/requests", { method: "POST", cookie: c, body: { organizationId: "o1", organizationName: "Acme", email: "not-an-email", items: oneItem } })).status, 400);
 assert.equal((await call("/api/payments/requests", { method: "POST", body: { organizationId: "o1", organizationName: "Acme", email: "owner@acme.com", items: oneItem } })).status, 401);
 // no line items at all: refused before ever touching Paddle
