@@ -14,6 +14,10 @@ Wrangler serves the API locally at `http://localhost:8787` by default. Local-onl
 be set in an untracked `.dev.vars` file in this directory. Do not copy production credentials
 into local configuration or commit `.dev.vars`.
 
+With `LOCAL_DEV=1` in `.dev.vars`, signup and password-reset codes are printed in the Wrangler
+terminal instead of being sent by email. This is only for local development; deployed
+environments need a configured `RESEND_API_KEY` to deliver verification emails.
+
 ## Checks and migrations
 
 ```sh
