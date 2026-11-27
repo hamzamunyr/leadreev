@@ -173,6 +173,13 @@ ok("draft forms are not publicly visible", hiddenDraftForm.status === 404, Strin
 const publishForm = await call(`/api/forms/${draftForm.json?.id}`, { method: "PATCH", cookie: fc, body: { status: "published" } });
 const publicForm = await call(`/public/forms/${draftForm.json?.id}`);
 ok("published forms are publicly accessible", publishForm.status === 200 && publicForm.status === 200 && publicForm.json?.id === draftForm.json?.id, `${publishForm.status}/${publicForm.status}`);
+const missingFormAnswers = await call(`/public/forms/${draftForm.json?.id}/submit`, { method: "POST", body: {} });
+ok("public form submission requires mandatory fields", missingFormAnswers.status === 400 && /Full name is required/.test(missingFormAnswers.json?.error ?? ""), JSON.stringify(missingFormAnswers.json));
+const validFormAnswers = await call(`/public/forms/${draftForm.json?.id}/submit`, {
+  method: "POST",
+  body: { name: "Form Lead", email: `form-lead-${RUN}@x.com` },
+});
+ok("valid public form submission is accepted", validFormAnswers.status === 200, JSON.stringify(validFormAnswers.json));
 // F2: a stage from another workspace is rejected
 const otherStages = await call("/api/pipeline-stages", { cookie: paidCookie });
 const foreignStage = otherStages.json?.[0]?.id;
