@@ -168,6 +168,11 @@ const missingTemplate = await call("/api/templates/does-not-exist/use", { method
 ok("using a missing template returns 404", missingTemplate.status === 404, JSON.stringify(missingTemplate.json));
 const draftForm = await call("/api/forms", { method: "POST", cookie: fc, body: { name: `Contact form ${RUN}` } });
 ok("signed-in users can create a draft form", draftForm.status === 201 && draftForm.json?.status === "draft", JSON.stringify(draftForm.json));
+const hiddenDraftForm = await call(`/public/forms/${draftForm.json?.id}`);
+ok("draft forms are not publicly visible", hiddenDraftForm.status === 404, String(hiddenDraftForm.status));
+const publishForm = await call(`/api/forms/${draftForm.json?.id}`, { method: "PATCH", cookie: fc, body: { status: "published" } });
+const publicForm = await call(`/public/forms/${draftForm.json?.id}`);
+ok("published forms are publicly accessible", publishForm.status === 200 && publicForm.status === 200 && publicForm.json?.id === draftForm.json?.id, `${publishForm.status}/${publicForm.status}`);
 // F2: a stage from another workspace is rejected
 const otherStages = await call("/api/pipeline-stages", { cookie: paidCookie });
 const foreignStage = otherStages.json?.[0]?.id;
