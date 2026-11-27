@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { EyeIcon, EyeOffIcon, Mail, Lock, Building2, ShieldCheck } from "lucide-react";
-import { apiFetch, API_BASE } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 import { Button, Input } from "@/components/ui";
-import { AuthCard, GoogleIcon, ModeTabs } from "@/components/AuthCard";
+import { AuthCard, ModeTabs } from "@/components/AuthCard";
 
 function passwordScore(password: string) {
   const checks = [password.length >= 8, /[A-Z]/.test(password), /[a-z]/.test(password), /\d/.test(password), /[^A-Za-z0-9]/.test(password)];
@@ -101,15 +101,6 @@ export default function SignUpPage() {
           </div>
 
           <ModeTabs active="signup" />
-
-          <Button type="button" variant="secondary" className="w-full" onClick={() => { window.location.href = `${API_BASE}/auth/google/start`; }}>
-            <GoogleIcon />
-            Continue with Google
-          </Button>
-
-          <div className="relative text-center text-xs text-muted uppercase before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-hairline before:content-['']">
-            <span className="relative bg-white px-2">or with email</span>
-          </div>
 
           <form onSubmit={onSubmitDetails} className="flex flex-col gap-2">
             <Input

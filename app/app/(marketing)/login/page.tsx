@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { EyeIcon, EyeOffIcon, Mail, Lock, KeyRound } from "lucide-react";
-import { apiFetch, dashboardUrl, API_BASE } from "@/lib/api";
+import { apiFetch, dashboardUrl } from "@/lib/api";
 import { Button, Input } from "@/components/ui";
-import { AuthCard, GoogleIcon, ModeTabs } from "@/components/AuthCard";
+import { AuthCard, ModeTabs } from "@/components/AuthCard";
 
 type Mode = "login" | "reset-request" | "reset-verify";
 
@@ -166,15 +166,6 @@ export default function LoginPage() {
       </div>
 
       <ModeTabs active="login" />
-
-      <Button type="button" variant="secondary" className="w-full" onClick={() => { window.location.href = `${API_BASE}/auth/google/start`; }}>
-        <GoogleIcon />
-        Continue with Google
-      </Button>
-
-      <div className="relative text-center text-xs text-muted uppercase before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-hairline before:content-['']">
-        <span className="relative bg-white px-2">or with email</span>
-      </div>
 
       <form onSubmit={onSubmit} className="flex flex-col gap-2">
         <Input
