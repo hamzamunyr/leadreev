@@ -47,6 +47,10 @@ const me = await call("/auth/me", { cookie: freeCookie });
 ok("/auth/me stores email lowercased", me.json?.email === `free.user@r${RUN}.test`, JSON.stringify(me.json));
 const sub = await call("/api/billing/subscription", { cookie: freeCookie });
 ok("new account is on free plan", sub.json?.plan === "free", JSON.stringify(sub.json));
+const unauthPing = await call("/api/ping");
+const invalidSessionPing = await call("/api/ping", { cookie: "session=not-a-valid-session" });
+ok("protected API rejects a missing session", unauthPing.status === 401, String(unauthPing.status));
+ok("protected API rejects an invalid session", invalidSessionPing.status === 401, String(invalidSessionPing.status));
 
 console.log("\n== B. Email case-insensitivity ==");
 const l1 = await call("/auth/login", { method: "POST", body: { email: `free.user@r${RUN}.test`, password: "password123" } });
