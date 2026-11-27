@@ -129,6 +129,8 @@ ok("canceled subscription reported as canceled", sub3.json?.status === "canceled
 console.log("\n== E. Forgot password ==");
 const unk = await call("/auth/password-reset/start", { method: "POST", body: { email: "nobody@nowhere.com" } });
 ok("unknown email gets same ok (no account leak)", unk.status === 200 && unk.json?.ok === true, JSON.stringify(unk));
+const missingResetEmail = await call("/auth/password-reset/start", { method: "POST", body: {} });
+ok("password reset rejects a missing email", missingResetEmail.status === 400, JSON.stringify(missingResetEmail.json));
 const rs = await call("/auth/password-reset/start", { method: "POST", body: { email: `FREE.USER@r${RUN}.test` } });
 ok("reset start works with different case", rs.status === 200, JSON.stringify(rs));
 await wait(300);
