@@ -15,6 +15,22 @@ dashboard, API, staff admin worker, and public marketing site.
 | `prd.md` | Product requirements and current product direction |
 | `task.md` | Original phased build checklist; not a current completion tracker |
 
+## Quick start (no production access needed)
+
+```sh
+git clone https://github.com/hamzamunyr/leadreev.git
+cd leadreev
+npm --prefix api ci
+npm --prefix app ci
+cp api/.dev.vars.example api/.dev.vars
+npm --prefix api run db:migrate:local
+npm --prefix api run dev      # API on http://localhost:8787
+npm --prefix app run dev      # in a second terminal: app on http://localhost:3000
+```
+
+Open http://localhost:3000/signup. The verification code is printed in the API terminal.
+Everything runs against a local database, so you can change anything safely.
+
 ## Prerequisites
 
 - Node.js 22 or newer. The admin local preview uses the built-in `node:sqlite` module.
@@ -60,6 +76,12 @@ confirm the active Cloudflare account, configuration, and target before running 
 See the package-specific READMEs for details.
 
 ## Contributing
+
+1. Create a branch from `main` (or fork the repository if you don't have write access).
+2. Make your change and run the checks above.
+3. Push and open a pull request into `main`.
+
+Pushing to GitHub does not deploy anything. Only the maintainer deploys.
 
 Keep changes scoped, preserve unrelated worktree edits, and run the narrowest relevant check before
 committing. Do not commit credentials or local `.dev.vars` files. For documentation-only changes,

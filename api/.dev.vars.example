@@ -1,32 +1,25 @@
-# This is a Cloudflare Workers project — local secrets go in `.dev.vars` (read by `wrangler dev`),
-# not `.env`. In production these are set with `wrangler secret put <NAME>`, never committed.
-# Copy this file to `.dev.vars` and fill in real values for local development.
+# Copy this file to `.dev.vars` (never committed) and fill in your own TEST values.
+# `wrangler dev` reads it. Production values are set with `wrangler secret put <NAME>`.
 
-# --- Paddle billing ---
-# PADDLE_ENV picks which set of credentials below is active: unset/"sandbox", or "live".
-# Sandbox and live are fully separate Paddle accounts — never mix credentials across them.
+# Required for local development: prints sign-up and password-reset codes in the terminal
+# instead of emailing them, and lets the session cookie work on localhost.
+LOCAL_DEV=1
+
+# --- Billing (Paddle sandbox). These placeholder values are what `test/e2e.mjs` expects. ---
 PADDLE_ENV=sandbox
+PADDLE_SANDBOX_API_KEY=test
+PADDLE_SANDBOX_CLIENT_TOKEN=test_localtoken
+PADDLE_SANDBOX_WEBHOOK_SECRET=whsec_localtest
+PADDLE_SANDBOX_PRICE_ID_STANDARD=pri_localtest
 
-PADDLE_SANDBOX_API_KEY=
-PADDLE_SANDBOX_WEBHOOK_SECRET=
-PADDLE_SANDBOX_CLIENT_TOKEN=
-PADDLE_SANDBOX_PRICE_ID_PRO=
-PADDLE_SANDBOX_PRICE_ID_GROWTH=
-PADDLE_SANDBOX_PRICE_ID_PRO_YEARLY=
-PADDLE_SANDBOX_PRICE_ID_GROWTH_YEARLY=
-
-PADDLE_API_KEY=
-PADDLE_WEBHOOK_SECRET=
-PADDLE_CLIENT_TOKEN=
-PADDLE_PRICE_ID_PRO=
-PADDLE_PRICE_ID_GROWTH=
-PADDLE_PRICE_ID_PRO_YEARLY=
-PADDLE_PRICE_ID_GROWTH_YEARLY=
-
-# --- Other providers already in use ---
+# --- Optional: only needed to try that feature ---
 RESEND_API_KEY=
+DEEPSEEK_API_KEY=
+ANTHROPIC_API_KEY=
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GOOGLE_REDIRECT_URI=
-ANTHROPIC_API_KEY=
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM_NUMBER=
 POLAR_ACCESS_TOKEN=
