@@ -162,6 +162,8 @@ const evil = await call("/api/contacts", { method: "POST", cookie: fc, body: { n
 ok("write from a foreign origin is blocked (403)", evil.status === 403, String(evil.status));
 const good = await call("/api/contacts", { method: "POST", cookie: fc, body: { name: "ok" }, headers: { origin: "https://app.leadreev.com" } });
 ok("write from app.leadreev.com is allowed", good.status === 201, String(good.status));
+const foreignWebsite = await call(`/api/websites/${pw1.json?.id}`, { cookie: fc });
+ok("website lookup does not expose another workspace's data", foreignWebsite.status === 404, `${foreignWebsite.status} ${JSON.stringify(foreignWebsite.json)}`);
 // F2: a stage from another workspace is rejected
 const otherStages = await call("/api/pipeline-stages", { cookie: paidCookie });
 const foreignStage = otherStages.json?.[0]?.id;
