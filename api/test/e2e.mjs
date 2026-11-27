@@ -7,12 +7,13 @@ import { createHmac } from "node:crypto";
 const API = "http://127.0.0.1:8787";
 const LOG = process.env.API_LOG; // file that `wrangler dev` output is redirected to
 const RUN = Date.now();
+const TEST_IP = `10.${Math.floor(RUN / 65536) % 256}.${Math.floor(RUN / 256) % 256}.${RUN % 256}`;
 const WH_SECRET = "whsec_localtest";
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = "") => { (cond ? pass++ : fail++); console.log(`${cond ? "PASS" : "FAIL"}  ${name}${cond ? "" : "  -> " + extra}`); };
 
 async function call(path, { method = "GET", body, cookie, headers = {} } = {}) {
-  const res = await fetch(API + path, { method, headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}), ...headers }, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) });
+  const res = await fetch(API + path, { method, headers: { "content-type": "application/json", "cf-connecting-ip": TEST_IP, ...(cookie ? { cookie } : {}), ...headers }, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) });
   const text = await res.text();
   let json; try { json = JSON.parse(text); } catch { json = text; }
   const set = res.headers.get("set-cookie");
