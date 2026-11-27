@@ -66,6 +66,10 @@ ok("login UPPERCASE works", l2.status === 200, JSON.stringify(l2.json));
 ok("login with spaces + mixed case works", l3.status === 200, JSON.stringify(l3.json));
 const bad = await call("/auth/login", { method: "POST", body: { email: freeEmail, password: "wrongpass" } });
 ok("wrong password rejected", bad.status === 401);
+const missingLoginEmail = await call("/auth/login", { method: "POST", body: { password: "password123" } });
+const missingLoginPassword = await call("/auth/login", { method: "POST", body: { email: freeEmail } });
+ok("login rejects a missing email", missingLoginEmail.status === 400, JSON.stringify(missingLoginEmail.json));
+ok("login rejects a missing password", missingLoginPassword.status === 400, JSON.stringify(missingLoginPassword.json));
 const dup = await call("/auth/signup/start", { method: "POST", body: { email: `FREE.user@r${RUN}.test` } });
 ok("signup again with different case is rejected as already registered", dup.status === 400 && /already/.test(dup.json?.error ?? ""), JSON.stringify(dup));
 
