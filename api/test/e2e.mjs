@@ -47,6 +47,11 @@ const me = await call("/auth/me", { cookie: freeCookie });
 ok("/auth/me stores email lowercased", me.json?.email === `free.user@r${RUN}.test`, JSON.stringify(me.json));
 const sub = await call("/api/billing/subscription", { cookie: freeCookie });
 ok("new account is on free plan", sub.json?.plan === "free", JSON.stringify(sub.json));
+const incompleteSignup = await call("/auth/signup/verify", {
+  method: "POST",
+  body: { email: `pending@r${RUN}.test` },
+});
+ok("signup verification rejects missing required fields", incompleteSignup.status === 400 && /required/.test(incompleteSignup.json?.error ?? ""), JSON.stringify(incompleteSignup.json));
 const unauthPing = await call("/api/ping");
 const invalidSessionPing = await call("/api/ping", { cookie: "session=not-a-valid-session" });
 ok("protected API rejects a missing session", unauthPing.status === 401, String(unauthPing.status));
