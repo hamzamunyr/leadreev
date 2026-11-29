@@ -54,10 +54,10 @@ export function PricingHeader() {
             )}
           </button>
         </div>
-        <ul className="flex flex-col items-center gap-5 pt-[63px] md:hidden">
+        <ul aria-hidden={!open} className="flex flex-col items-center gap-5 pt-[63px] md:hidden">
           {navLinks.map((l) => (
             <li key={l.label}>
-              <a href={l.href} className="text-lg font-medium leading-6 tracking-[-0.03em]">
+              <a href={l.href} tabIndex={open ? 0 : -1} className="text-lg font-medium leading-6 tracking-[-0.03em]">
                 {l.label}
               </a>
             </li>
