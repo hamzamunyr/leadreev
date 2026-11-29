@@ -317,13 +317,19 @@ assert.equal((await call("/api/me", { cookie: otherCookie })).status, 401, "chan
 assert.equal((await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", password: PW } })).status, 401, "old password no longer works");
 assert.equal((await call("/api/request-code", { method: "POST", body: { email: "hamzamunyr@gmail.com", password: "a much longer new password" } })).status, 200);
 
-// 5d. CRM: free-site lead is imported once, stages / tags / notes / activity / csv work
+// 5d. CRM: signup accounts and free-site leads are imported once; stages / tags / notes / activity / csv work
 const get = async (path) => (await call(path, { cookie: c })).json();
 const send = (method, path, body) => call(path, { method, cookie: c, body });
 let stages = await get("/api/crm/stages");
 assert.deepEqual(stages.map((x) => x.name), ["New", "Contacted", "Booked", "Won", "Lost"]);
 let contacts = await get("/api/crm/contacts");
-assert.equal(contacts.length, 2, "free-site lead became a contact, alongside the seeded Acme contact");
+assert.equal(contacts.length, 4, "signup accounts and the free-site lead are imported alongside the seeded Acme contact");
+const signup = contacts.find((x) => x.email === "owner@notincrm.com");
+assert.equal(signup.source, "Signup");
+assert.equal(signup.fields.Company, "NotInCrm");
+const adminCreatedAccount = contacts.find((x) => x.email === "client@biz.com");
+assert.equal(adminCreatedAccount.source, "Signup");
+assert.equal(adminCreatedAccount.fields.Company, "Biz Roofing");
 const missingContact = await call("/api/crm/contacts/99999999-9999-9999-9999-999999999999", { cookie: c });
 assert.equal(missingContact.status, 404);
 assert.equal((await missingContact.json()).error, "Contact not found.");
@@ -331,7 +337,16 @@ const imported = contacts.find((x) => x.source === "Free-site form");
 assert.equal(imported.fields.Company, "Bob Roofing");
 assert.equal(imported.stageId, "stage-new");
 assert.deepEqual(imported.tagIds, ["tag-free-site"]);
-assert.equal((await get("/api/crm/contacts")).length, 2, "importing again adds nothing");
+assert.equal((await get("/api/crm/contacts")).length, 4, "importing again adds nothing");
+
+const signupAt = Date.now();
+mainDb.prepare("INSERT INTO organizations VALUES (?, ?, ?)").run("o3", "New Signup Co", signupAt);
+mainDb.prepare("INSERT INTO users VALUES (?, ?, ?, ?, 'owner', 1, ?)").run("u3", "o3", "new@signup.com", "x", signupAt);
+contacts = await get("/api/crm/contacts");
+const newSignup = contacts.find((x) => x.email === "new@signup.com");
+assert.equal(newSignup.source, "Signup", "a signup created after the previous CRM sync is imported");
+assert.equal(newSignup.fields.Company, "New Signup Co");
+assert.equal((await get("/api/crm/contacts")).length, 5, "new signup imports are idempotent");
 const lead = imported;
 assert.equal((await send("PATCH", `/api/crm/contacts/${lead.id}`, { stageId: "stage-contacted", phone: "555 9999", fields: { "Deal value": "167" } })).status, 200);
 let detail = await get(`/api/crm/contacts/${lead.id}`);
@@ -350,7 +365,7 @@ assert.equal(detail.notes.length, 1);
 assert.ok(detail.tagIds.includes(hot.id));
 assert.equal((await get(`/api/crm/contacts?tag=${hot.id}`)).length, 1);
 assert.equal((await get("/api/crm/contacts?stage=stage-won")).length, 0);
-assert.equal((await get("/api/crm/contacts?q=roofing")).length, 1);
+assert.equal((await get("/api/crm/contacts?q=roofing")).length, 2);
 assert.equal((await send("DELETE", `/api/crm/contacts/${lead.id}/tags/${hot.id}`)).status, 200);
 // manual contact, csv import (duplicates by email skipped), export neutralises formulas
 assert.equal((await send("POST", "/api/crm/contacts", { name: "Pat Plumber", email: "Pat@x.com", fields: { Company: "=cmd|calc" } })).status, 200);

@@ -84,6 +84,41 @@ async function importFreeSiteLeads(env) {
   }
 }
 
+async function importSignupAccounts(env) {
+  const accounts = (await env.MAIN_DB.prepare(
+    `SELECT u.email, o.name AS business_name, u.created_at
+     FROM users u
+     JOIN organizations o ON o.id = u.organization_id
+     WHERE u.role = 'owner' AND u.email_verified = 1
+     ORDER BY u.created_at ASC`,
+  ).all()).results;
+  if (!accounts.length) return;
+
+  const haveEmails = new Set(
+    (await env.ADMIN_DB.prepare("SELECT lower(email) AS email FROM crm_contacts WHERE email IS NOT NULL").all())
+      .results.map((r) => r.email),
+  );
+  const stage = await firstStageId(env);
+  if (!stage) return;
+
+  const stmts = [];
+  for (const account of accounts) {
+    const email = text(account.email, 200).toLowerCase();
+    if (!email || haveEmails.has(email)) continue;
+    haveEmails.add(email);
+
+    const name = text(account.business_name, 120) || email;
+    const id = crypto.randomUUID();
+    const fields = JSON.stringify(cleanFields({ Company: name }));
+    stmts.push(
+      env.ADMIN_DB.prepare("INSERT INTO crm_contacts (id, stage_id, name, email, source, custom_fields, created_at, updated_at) VALUES (?, ?, ?, ?, 'Signup', ?, ?, ?)")
+        .bind(id, stage, name, email, fields, account.created_at, account.created_at),
+      activity(env, id, "created", { source: "Signup" }),
+    );
+  }
+  for (const part of chunks(stmts, 50)) await env.ADMIN_DB.batch(part);
+}
+
 function shape(row, tagMap) {
   return { id: row.id, stageId: row.stage_id, name: row.name, email: row.email, phone: row.phone, source: row.source, fields: JSON.parse(row.custom_fields || "{}"), tagIds: tagMap.get(row.id) || [], createdAt: row.created_at, updatedAt: row.updated_at };
 }
@@ -157,6 +192,7 @@ export async function crmRoute(req, env, session, url) {
 
   // ---- contacts ----
   if (path === "/api/crm/contacts" && method === "GET") {
+    await importSignupAccounts(env);
     await importFreeSiteLeads(env);
     const q = text(url.searchParams.get("q") || "", 100);
     const where = [], args = [];
