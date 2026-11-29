@@ -1,8 +1,9 @@
 # Leadreev
 
 <p align="center">
-  <strong>A lead and website platform for small businesses</strong><br>
-  Customer dashboard · API · Staff admin · Public marketing site
+  <strong>Find and manage leads, and build a stronger online presence.</strong><br>
+  Leadreev brings small-business tools together in one platform, with a customer dashboard,
+  supporting API, staff admin, and public marketing site.
 </p>
 
 <p align="center">
