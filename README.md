@@ -1,9 +1,21 @@
 # Leadreev
 
-Leadreev is a small-business lead and website platform. This repository contains the customer
-dashboard, API, staff admin worker, and public marketing site.
+<p align="center">
+  <strong>A lead and website platform for small businesses</strong><br>
+  Customer dashboard · API · Staff admin · Public marketing site
+</p>
 
-## Repository map
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#project-at-a-glance">Project map</a> ·
+  <a href="#local-development-and-checks">Development</a> ·
+  <a href="#deployment">Deployment</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
+
+---
+
+## Project at a glance
 
 | Path | Purpose |
 | --- | --- |
@@ -15,7 +27,9 @@ dashboard, API, staff admin worker, and public marketing site.
 | `prd.md` | Product requirements and current product direction |
 | `task.md` | Original phased build checklist; not a current completion tracker |
 
-## Quick start (no production access needed)
+## Quick start
+
+Get the dashboard and API running locally. No production access is needed.
 
 ```sh
 git clone https://github.com/hamzamunyr/leadreev.git
