@@ -1,0 +1,101 @@
+# Pushing to main runs the checks, and only if they all pass deploys everything to Cloudflare.
+# Pull requests run the checks only.
+# Needs one repository secret: CLOUDFLARE_API_TOKEN (Settings > Secrets and variables > Actions).
+# Database migrations are NOT applied here; the maintainer runs them by hand.
+name: Check and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            api/package-lock.json
+            app/package-lock.json
+      - run: npm ci
+        working-directory: api
+      - run: npm ci
+        working-directory: app
+      - name: API type check
+        run: npm run typecheck
+        working-directory: api
+      - name: App type check
+        run: npx next typegen && npx tsc --noEmit
+        working-directory: app
+      - name: Admin and site tests
+        run: node --test admin/test/flow.test.mjs site/test/blog.test.mjs
+      - name: API end-to-end test (local database, test values only)
+        working-directory: api
+        run: |
+          cp .dev.vars.example .dev.vars
+          npx wrangler d1 migrations apply leadreev-db --local
+          npx wrangler dev --port 8787 > api.log 2>&1 &
+          curl --retry 60 --retry-delay 2 --retry-all-errors -s -o /dev/null http://127.0.0.1:8787/auth/me
+          API_LOG=api.log node test/e2e.mjs
+
+  deploy:
+    needs: checks
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # One deploy at a time; a newer push waits for the running one instead of cutting it off.
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 54ffab68f34b3a85b263daabc303194c
+    steps:
+      - name: Make sure the Cloudflare token is set
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN repository secret, then re-run this job."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            api/package-lock.json
+            app/package-lock.json
+      - run: npm ci
+        working-directory: api
+      - run: npm ci
+        working-directory: app
+      - name: Deploy API
+        run: npx wrangler deploy
+        working-directory: api
+      - name: Deploy admin panel
+        run: ../api/node_modules/.bin/wrangler deploy
+        working-directory: admin
+      - name: Build and deploy website
+        run: |
+          node site/build-home.mjs
+          cd site && ../api/node_modules/.bin/wrangler deploy
+      - name: Build and deploy app
+        run: npm run cf:deploy
+        working-directory: app
+        # Public values that end up in the browser anyway (not secrets).
+        env:
+          NEXT_PUBLIC_API_BASE: https://api.leadreev.com
+          NEXT_PUBLIC_GA_ID: G-3RZ9MB5PD7
+          NEXT_PUBLIC_CLARITY_ID: ym77wodhqe
+          NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: phc_stJVX2MLeYW8fUJ8heFiW2RU5o7mrgUfbCsZf8CFqrtT
+          NEXT_PUBLIC_POSTHOG_HOST: https://us.i.posthog.com

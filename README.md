@@ -71,6 +71,8 @@ Additional workflows:
 
 ## Deployment
 
+Deploys happen automatically from `main` (see Contributing). The commands below are for manual deploys.
+
 The app and API have package scripts for Cloudflare deployment. Deployment changes live services:
 confirm the active Cloudflare account, configuration, and target before running deploy commands.
 See the package-specific READMEs for details.
@@ -81,7 +83,13 @@ See the package-specific READMEs for details.
 2. Make your change and run the checks above.
 3. Push and open a pull request into `main`.
 
-Pushing to GitHub does not deploy anything. Only the maintainer deploys.
+**Merging or pushing to `main` goes live automatically.** GitHub Actions
+(`.github/workflows/deploy.yml`) runs the type checks and tests, and if they pass deploys the API,
+admin panel, website and app. Follow progress in the repository's **Actions** tab. A pull request
+runs the checks without deploying.
+
+Database migrations are not applied automatically. If your change adds one, ask the maintainer to
+run it **before** you push to `main`.
 
 Keep changes scoped, preserve unrelated worktree edits, and run the narrowest relevant check before
 committing. Do not commit credentials or local `.dev.vars` files. For documentation-only changes,
