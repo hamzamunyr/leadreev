@@ -6,6 +6,13 @@
   and public marketing site.
 </p>
 
+## Key features
+
+- Manage leads and customer workflows from a Next.js dashboard.
+- Serve application functionality through a Hono API backed by Cloudflare D1.
+- Support staff operations with a dedicated admin worker.
+- Publish a public marketing website for the platform.
+
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#project-at-a-glance">Project map</a> ·
