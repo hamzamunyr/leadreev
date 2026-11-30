@@ -6,6 +6,11 @@
   supporting API, staff admin, and public marketing site.
 </p>
 
+## Overview
+
+Leadreev combines lead management and website tools for small businesses. Its dashboard and API
+support customer workflows, with staff tools and a public site completing the platform.
+
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#project-at-a-glance">Project map</a> ·
