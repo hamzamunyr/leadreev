@@ -2,14 +2,9 @@
 
 <p align="center">
   <strong>Find and manage leads, and build a stronger online presence.</strong><br>
-  Leadreev brings small-business tools together in one platform, with a customer dashboard,
-  supporting API, staff admin, and public marketing site.
+  An all-in-one platform for small businesses, combining a customer dashboard, API, staff admin,
+  and public marketing site.
 </p>
-
-## Overview
-
-Leadreev combines lead management and website tools for small businesses. Its dashboard and API
-support customer workflows, with staff tools and a public site completing the platform.
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
@@ -35,7 +30,7 @@ support customer workflows, with staff tools and a public site completing the pl
 
 ## Quick start
 
-Get the dashboard and API running locally. No production access is needed.
+Run the dashboard and API locally—no production access required.
 
 ```sh
 git clone https://github.com/hamzamunyr/leadreev.git
@@ -44,12 +39,22 @@ npm --prefix api ci
 npm --prefix app ci
 cp api/.dev.vars.example api/.dev.vars
 npm --prefix api run db:migrate:local
-npm --prefix api run dev      # API on http://localhost:8787
-npm --prefix app run dev      # in a second terminal: app on http://localhost:3000
 ```
 
-Open http://localhost:3000/signup. The verification code is printed in the API terminal.
-Everything runs against a local database, so you can change anything safely.
+Start the API and app in separate terminals:
+
+```sh
+# Terminal 1 — API at http://localhost:8787
+npm --prefix api run dev
+```
+
+```sh
+# Terminal 2 — app at http://localhost:3000
+npm --prefix app run dev
+```
+
+Then open http://localhost:3000/signup. The verification code appears in the API terminal. Local
+development uses a local database.
 
 ## Prerequisites
 
@@ -58,7 +63,7 @@ Everything runs against a local database, so you can change anything safely.
 - Wrangler, installed through the package dependencies or available on `PATH`, for Cloudflare
   development and deployment commands.
 
-Install dependencies separately in each package that has a `package.json`:
+Install dependencies in each package that has a `package.json`:
 
 ```sh
 npm --prefix app ci
@@ -91,11 +96,11 @@ Additional workflows:
 
 ## Deployment
 
-Deploys happen automatically from `main` (see Contributing). The commands below are for manual deploys.
+Deployments run automatically from `main` (see [Contributing](#contributing)). For manual deploys,
+use the app and API package scripts.
 
-The app and API have package scripts for Cloudflare deployment. Deployment changes live services:
-confirm the active Cloudflare account, configuration, and target before running deploy commands.
-See the package-specific READMEs for details.
+Deployments affect live services. Confirm the active Cloudflare account, configuration, and target
+before running a deploy command. See the package-specific READMEs for details.
 
 ## Contributing
 
@@ -103,10 +108,10 @@ See the package-specific READMEs for details.
 2. Make your change and run the checks above.
 3. Push and open a pull request into `main`.
 
-**Merging or pushing to `main` goes live automatically.** GitHub Actions
-(`.github/workflows/deploy.yml`) runs the type checks and tests, and if they pass deploys the API,
-admin panel, website and app. Follow progress in the repository's **Actions** tab. A pull request
-runs the checks without deploying.
+**Merging or pushing to `main` deploys automatically.** GitHub Actions
+(`.github/workflows/deploy.yml`) runs type checks and tests, then deploys the API, admin panel,
+website, and app if they pass. Track progress in the repository's **Actions** tab. Pull requests
+run checks without deploying.
 
 Database migrations are not applied automatically. If your change adds one, ask the maintainer to
 run it **before** you push to `main`.
