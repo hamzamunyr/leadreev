@@ -6,7 +6,9 @@
   and public marketing site.
 </p>
 
-## Key features
+## Overview
+
+### Key features
 
 - Manage leads and customer workflows from a Next.js dashboard.
 - Serve application functionality through a Hono API backed by Cloudflare D1.
@@ -23,7 +25,7 @@
 
 ---
 
-## Project at a glance
+### Project at a glance
 
 | Path | Purpose |
 | --- | --- |
@@ -35,7 +37,25 @@
 | `prd.md` | Product requirements and current product direction |
 | `task.md` | Original phased build checklist; not a current completion tracker |
 
-## Quick start
+## Getting started
+
+### Prerequisites
+
+- Node.js 22 or newer. The admin local preview uses the built-in `node:sqlite` module.
+- npm for the `app/` and `api/` packages.
+- Wrangler, installed through package dependencies or available on `PATH`, for Cloudflare
+  development and deployment commands.
+
+Install dependencies in each package that has a `package.json`:
+
+```sh
+npm --prefix app ci
+npm --prefix api ci
+```
+
+The admin and site directories do not currently define npm packages.
+
+### Quick start
 
 Run the dashboard and API locally—no production access required.
 
@@ -63,23 +83,9 @@ npm --prefix app run dev
 Then open http://localhost:3000/signup. The verification code appears in the API terminal. Local
 development uses a local database.
 
-## Prerequisites
+## Development
 
-- Node.js 22 or newer. The admin local preview uses the built-in `node:sqlite` module.
-- npm for the `app/` and `api/` packages.
-- Wrangler, installed through the package dependencies or available on `PATH`, for Cloudflare
-  development and deployment commands.
-
-Install dependencies in each package that has a `package.json`:
-
-```sh
-npm --prefix app ci
-npm --prefix api ci
-```
-
-The admin and site directories do not currently define npm packages.
-
-## Local development and checks
+### Local development and checks
 
 Run commands from the indicated directory:
 
