@@ -1,9 +1,9 @@
 # Leadreev
 
 <p align="center">
-  <strong>Find and manage leads, and build a stronger online presence.</strong><br>
-  An all-in-one platform for small businesses, combining a customer dashboard, API, staff admin,
-  and public marketing site.
+  <strong>A unified platform for small-business lead management and online presence.</strong><br>
+  Leadreev brings customer workflows, a Cloudflare-powered API, staff administration, and a public
+  marketing website together in one solution.
 </p>
 
 ## Overview
