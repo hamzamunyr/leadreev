@@ -15,13 +15,18 @@
 - Support staff operations with a dedicated admin worker.
 - Publish a public marketing website for the platform.
 
-<p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#project-at-a-glance">Project map</a> ·
-  <a href="#local-development-and-checks">Development</a> ·
-  <a href="#deployment">Deployment</a> ·
-  <a href="#contributing">Contributing</a>
-</p>
+## Table of contents
+
+- [Overview](#overview)
+  - [Key features](#key-features)
+  - [Project at a glance](#project-at-a-glance)
+- [Getting started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Quick start](#quick-start)
+- [Development](#development)
+  - [Local development and checks](#local-development-and-checks)
+- [Deployment](#deployment)
+- [Contributing](#contributing)
 
 ---
 
