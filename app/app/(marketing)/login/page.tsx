@@ -83,7 +83,7 @@ export default function LoginPage() {
         <div className="text-center">
           <KeyRound className="mx-auto mb-3 h-10 w-10 text-primary" />
           <h1 className="text-2xl font-bold">Password recovery</h1>
-          <p className="text-sm text-muted">Enter your email and we&apos;ll send you a reset code.</p>
+          <p className="text-sm text-muted">Enter your email. If an account exists for it, we&apos;ll send a reset code.</p>
         </div>
         <form onSubmit={onRequestReset} className="flex flex-col gap-2">
           <Input
@@ -116,7 +116,7 @@ export default function LoginPage() {
           <Mail className="mx-auto mb-3 h-10 w-10 text-primary" />
           <h1 className="text-2xl font-bold">Check your email</h1>
           <p className="text-sm text-muted">
-            We&apos;ve sent a 6-digit code to <span className="font-medium text-ink">{email}</span>
+            If an account exists for <span className="font-medium text-ink">{email}</span>, a 6-digit code was requested. Check your spam folder too; when running locally, check the API terminal for the code.
           </p>
         </div>
         <form onSubmit={onVerifyReset} className="flex flex-col gap-2">

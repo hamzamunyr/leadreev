@@ -27,27 +27,31 @@ export function buildAuthUrl(env: GoogleEnv, state: string): string {
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 }
 
-export async function createOAuthState(db: D1Database, userId: string): Promise<string> {
+export async function createOAuthState(db: D1Database, userId: string, returnOrigin: string): Promise<string> {
   const state = crypto.randomUUID();
   const now = Date.now();
   await db
-    .prepare("INSERT INTO google_oauth_states (state, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)")
-    .bind(state, userId, now + 10 * 60 * 1000, now)
+    .prepare("INSERT INTO google_oauth_states (state, user_id, expires_at, created_at, return_origin) VALUES (?, ?, ?, ?, ?)")
+    .bind(state, userId, now + 10 * 60 * 1000, now, returnOrigin)
     .run();
   return state;
 }
 
-export async function consumeOAuthState(db: D1Database, state: string, userId: string): Promise<boolean> {
+export async function consumeOAuthState(db: D1Database, state: string, userId: string): Promise<string | null> {
   const row = await db
-    .prepare("SELECT state FROM google_oauth_states WHERE state = ? AND user_id = ? AND expires_at >= ?")
+    .prepare("SELECT return_origin FROM google_oauth_states WHERE state = ? AND user_id = ? AND expires_at >= ?")
     .bind(state, userId, Date.now())
-    .first();
-  if (!row) return false;
+    .first<{ return_origin: string }>();
+  if (!row) return null;
   await db.prepare("DELETE FROM google_oauth_states WHERE state = ?").bind(state).run();
-  return true;
+  return row.return_origin;
 }
 
-export async function exchangeCode(env: GoogleEnv, code: string) {
+export async function exchangeCode(env: GoogleEnv, code: string): Promise<{
+  access_token: string;
+  refresh_token?: string;
+  expires_in: number;
+}> {
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -60,25 +64,35 @@ export async function exchangeCode(env: GoogleEnv, code: string) {
     }),
   });
   if (!res.ok) throw new Error(`google token exchange failed: ${await res.text()}`);
-  return res.json<{ access_token: string; refresh_token: string; expires_in: number }>();
+  return res.json<{ access_token: string; refresh_token?: string; expires_in: number }>();
 }
 
 export async function saveConnection(
   db: D1Database,
   organizationId: string,
   userId: string,
-  tokens: { access_token: string; refresh_token: string; expires_in: number }
+  tokens: { access_token: string; refresh_token?: string; expires_in: number }
 ) {
   const id = crypto.randomUUID();
-  // Reconnecting replaces the old connection instead of leaving a second row behind.
-  await db.prepare("DELETE FROM calendar_connections WHERE user_id = ? AND provider = 'google'").bind(userId).run();
-  await db
-    .prepare(
-      `INSERT INTO calendar_connections (id, organization_id, user_id, provider, access_token, refresh_token, expires_at, calendar_id, created_at)
-       VALUES (?, ?, ?, 'google', ?, ?, ?, 'primary', ?)`
-    )
-    .bind(id, organizationId, userId, tokens.access_token, tokens.refresh_token, Date.now() + tokens.expires_in * 1000, Date.now())
-    .run();
+  const existing = await db
+    .prepare("SELECT refresh_token FROM calendar_connections WHERE user_id = ? AND provider = 'google' LIMIT 1")
+    .bind(userId)
+    .first<{ refresh_token: string }>();
+  const refreshToken = tokens.refresh_token ?? existing?.refresh_token;
+  if (!refreshToken) {
+    throw new Error("Google did not provide a refresh token. Revoke Leadreev's access in your Google Account, then reconnect.");
+  }
+
+  // Keep the previous connection intact if the replacement cannot be saved.
+  await db.batch([
+    db.prepare("DELETE FROM calendar_connections WHERE user_id = ? AND provider = 'google'").bind(userId),
+    db
+      .prepare(
+        `INSERT INTO calendar_connections (id, organization_id, user_id, provider, access_token, refresh_token, expires_at, calendar_id, created_at)
+         VALUES (?, ?, ?, 'google', ?, ?, ?, 'primary', ?)`
+      )
+      .bind(id, organizationId, userId, tokens.access_token, refreshToken, Date.now() + tokens.expires_in * 1000, Date.now()),
+  ]);
   return { id };
 }
 

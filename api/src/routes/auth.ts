@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { setCookie, deleteCookie, getCookie } from "hono/cookie";
-import { signUp, logIn, logOut, startSignupOtp, verifySignupOtp, startPasswordResetOtp, resetPassword } from "../services/auth";
+import { signUp, logIn, logOut, startSignupOtp, verifySignupOtp, startPasswordResetOtp, resetPassword, InvalidCredentialsError } from "../services/auth";
 import { sendOtpEmail } from "../services/email";
 import { requireAuth } from "../middleware/auth";
 import type { Env } from "../env";
@@ -108,8 +108,9 @@ auth.post("/login", async (c) => {
     setCookie(c, "session", session, sessionCookieOpts(c.env.LOCAL_DEV === "1"));
     return c.json({ ok: true });
   } catch (err) {
+    if (!(err instanceof InvalidCredentialsError)) throw err;
     await c.env.DB.prepare("INSERT INTO login_attempts (email, ip, created_at) VALUES (?, ?, ?)").bind(email, ip, Date.now()).run();
-    return c.json({ error: (err as Error).message }, 401);
+    return c.json({ error: err.message }, 401);
   }
 });
 

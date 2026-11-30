@@ -4,6 +4,13 @@ import { DEFAULT_CONTACT_FIELDS } from "./crm";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 const PBKDF2_ITERATIONS = 100_000;
 
+export class InvalidCredentialsError extends Error {
+  constructor() {
+    super("invalid email or password");
+    this.name = "InvalidCredentialsError";
+  }
+}
+
 async function hashPassword(password: string): Promise<string> {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const key = await deriveKey(password, salt);
@@ -215,7 +222,7 @@ export async function logIn(db: D1Database, email: string, password: string): Pr
     .first<{ id: string; organization_id: string; password_hash: string; role: string; email: string }>();
 
   if (!user || !(await verifyPassword(password, user.password_hash))) {
-    throw new Error("invalid email or password");
+    throw new InvalidCredentialsError();
   }
 
   const info: SessionInfo = { userId: user.id, organizationId: user.organization_id, role: user.role, email: user.email };

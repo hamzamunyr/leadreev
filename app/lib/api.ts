@@ -19,7 +19,16 @@ export async function apiFetch(path: string, init?: RequestInit) {
     credentials: "include",
     headers: { "Content-Type": "application/json", ...init?.headers },
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error ?? "request failed");
+  const contentType = res.headers.get("content-type") ?? "";
+  const data = contentType.includes("application/json") ? await res.json() : await res.text();
+  if (!res.ok) {
+    const message =
+      typeof data === "object" && data !== null && "error" in data && typeof data.error === "string"
+        ? data.error
+        : typeof data === "string" && data
+          ? data
+          : "request failed";
+    throw new Error(message);
+  }
   return data;
 }

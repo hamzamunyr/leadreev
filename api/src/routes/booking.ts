@@ -10,6 +10,21 @@ import type { Env } from "../env";
 
 export const bookingRoutes = new Hono<{ Bindings: Env }>();
 
+const GOOGLE_RETURN_ORIGINS = new Set([
+  "https://app.leadreev.com",
+  "https://leadreev-app.hamzamunyr.workers.dev",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+]);
+const GOOGLE_CONFIGURATION_ERROR =
+  "Google Calendar is not configured. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REDIRECT_URI on the API Worker. The production redirect URI is https://api.leadreev.com/api/google/callback.";
+
+function googleReturnUrl(origin: string, result: "connected" | "error"): string {
+  const url = new URL("/dashboard/bookings", origin);
+  url.searchParams.set("calendar", result);
+  return url.toString();
+}
+
 bookingRoutes.put("/availability", async (c) => {
   const session = c.get("session");
   const body = await c.req.json();
@@ -104,22 +119,27 @@ bookingRoutes.get("/google/status", async (c) => {
 });
 
 bookingRoutes.get("/google/connect", async (c) => {
-  if (!google.isConfigured(c.env)) return c.json({ error: "google calendar not configured on this deployment" }, 501);
+  if (!google.isConfigured(c.env)) return c.json({ error: GOOGLE_CONFIGURATION_ERROR }, 501);
   const session = c.get("session");
-  const state = await google.createOAuthState(c.env.DB, session.userId);
+  const origin = c.req.header("Origin");
+  const returnOrigin = origin && GOOGLE_RETURN_ORIGINS.has(origin) ? origin : "https://app.leadreev.com";
+  const state = await google.createOAuthState(c.env.DB, session.userId, returnOrigin);
   return c.json({ url: google.buildAuthUrl(c.env, state) });
 });
 
 bookingRoutes.get("/google/callback", async (c) => {
-  if (!google.isConfigured(c.env)) return c.json({ error: "google calendar not configured on this deployment" }, 501);
+  if (!google.isConfigured(c.env)) return c.json({ error: GOOGLE_CONFIGURATION_ERROR }, 501);
   const session = c.get("session");
   const code = c.req.query("code");
   const state = c.req.query("state");
-  if (!code || !state) return c.json({ error: "missing code or state" }, 400);
-  if (!(await google.consumeOAuthState(c.env.DB, state, session.userId))) return c.json({ error: "invalid or expired state" }, 400);
+  if (!state) return c.json({ error: "missing state" }, 400);
+  const returnOrigin = await google.consumeOAuthState(c.env.DB, state, session.userId);
+  if (!returnOrigin) return c.json({ error: "invalid or expired state" }, 400);
+  if (c.req.query("error")) return c.redirect(googleReturnUrl(returnOrigin, "error"), 303);
+  if (!code) return c.json({ error: "missing code" }, 400);
   const tokens = await google.exchangeCode(c.env, code);
   await google.saveConnection(c.env.DB, session.organizationId, session.userId, tokens);
-  return c.json({ ok: true });
+  return c.redirect(googleReturnUrl(returnOrigin, "connected"), 303);
 });
 
 // Public — no auth. Mounted separately in index.ts.
