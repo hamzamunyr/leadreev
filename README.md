@@ -51,14 +51,16 @@
 - Wrangler, installed through package dependencies or available on `PATH`, for Cloudflare
   development and deployment commands.
 
-Install dependencies in each package that has a `package.json`:
+### Install dependencies
+
+Install the app and API dependencies from the repository root:
 
 ```sh
 npm --prefix app ci
 npm --prefix api ci
 ```
 
-The admin and site directories do not currently define npm packages.
+The `admin/` and `site/` directories do not currently define npm packages.
 
 ### Quick start
 
