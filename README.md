@@ -64,18 +64,23 @@ The `admin/` and `site/` directories do not currently define npm packages.
 
 ### Quick start
 
-Run the dashboard and API locally—no production access required.
+From a terminal, clone the repository and enter its directory:
 
 ```sh
 git clone https://github.com/hamzamunyr/leadreev.git
 cd leadreev
+```
+
+Install dependencies, create local API settings, and initialize the local database:
+
+```sh
 npm --prefix api ci
 npm --prefix app ci
 cp api/.dev.vars.example api/.dev.vars
 npm --prefix api run db:migrate:local
 ```
 
-Start the API and app in separate terminals:
+Start the services in separate terminals from the repository root. Start the API first:
 
 ```sh
 # Terminal 1 — API at http://localhost:8787
@@ -87,8 +92,8 @@ npm --prefix api run dev
 npm --prefix app run dev
 ```
 
-Then open http://localhost:3000/signup. The verification code appears in the API terminal. Local
-development uses a local database.
+Open http://localhost:3000/signup to use the app. During local signup, the verification code is
+printed in the API terminal. These steps use a local database and do not require production access.
 
 ## Development
 
