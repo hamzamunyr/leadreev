@@ -20,6 +20,7 @@
 - [Overview](#overview)
   - [Key features](#key-features)
   - [Project at a glance](#project-at-a-glance)
+  - [Main objectives](#main-objectives)
 - [Getting started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Quick start](#quick-start)
@@ -41,6 +42,13 @@
 | `architecture.md` | System architecture and infrastructure notes |
 | `prd.md` | Product requirements and current product direction |
 | `task.md` | Original phased build checklist; not a current completion tracker |
+
+### Main objectives
+
+- Centralize lead discovery and customer workflows for small businesses.
+- Provide staff with a clear administration tool for daily operations.
+- Maintain a consistent public website alongside the customer platform.
+- Keep the application operational through an API-first, Cloudflare-based architecture.
 
 ## Getting started
 
