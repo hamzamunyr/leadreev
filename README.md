@@ -21,6 +21,7 @@
   - [Key features](#key-features)
   - [Project at a glance](#project-at-a-glance)
   - [Main objectives](#main-objectives)
+  - [Technology stack](#technology-stack)
 - [Getting started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Quick start](#quick-start)
@@ -49,6 +50,19 @@
 - Provide staff with a clear administration tool for daily operations.
 - Maintain a consistent public website alongside the customer platform.
 - Keep the application operational through an API-first, Cloudflare-based architecture.
+
+### Technology stack
+
+| Area | Technology | Purpose |
+| --- | --- | --- |
+| Customer interface | Next.js | Dashboard and public customer-facing pages |
+| Application deployment | OpenNext | Deploy the Next.js application to Cloudflare Workers |
+| API | Hono | Cloudflare Workers API |
+| Database | Cloudflare D1 | Data storage and local migrations |
+| Staff tooling | JavaScript Cloudflare Worker | Staff administration |
+| Public website | Static HTML and assets | Marketing site served by a Cloudflare Worker |
+| Development and deployment | Wrangler | Local development and Cloudflare operations |
+| Local runtime | Node.js 22+ | Project tooling and the admin local preview |
 
 ## Getting started
 
@@ -152,3 +166,13 @@ run it **before** you push to `main`.
 Keep changes scoped, preserve unrelated worktree edits, and run the narrowest relevant check before
 committing. Do not commit credentials or local `.dev.vars` files. For documentation-only changes,
 verify commands and paths against the package configuration and source.
+
+## Technology stack
+
+| Component | Technology |
+| --- | --- |
+| Frontend | Next.js, React, TypeScript |
+| API | Hono, Cloudflare D1, TypeScript |
+| Admin | Cloudflare Workers, Node.js |
+| Marketing site | Static HTML/CSS, Cloudflare Workers |
+| Deployment | Cloudflare Pages, GitHub Actions |
