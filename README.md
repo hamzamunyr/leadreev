@@ -15,10 +15,18 @@
 - Support staff operations with a dedicated admin worker.
 - Publish a public marketing website for the platform.
 
+### Project highlights
+
+- Cloudflare Workers host the app, API, staff admin, and marketing site.
+- Cloudflare D1 stores application data; Cloudflare Queues support automation jobs.
+- Local setup and documented checks support development without production access.
+- GitHub Actions checks changes before deployment from `main`.
+
 ## Table of contents
 
 - [Overview](#overview)
   - [Key features](#key-features)
+  - [Project highlights](#project-highlights)
   - [Project at a glance](#project-at-a-glance)
   - [Main objectives](#main-objectives)
   - [Technology stack](#technology-stack)
