@@ -81,27 +81,16 @@
 - Wrangler, installed through package dependencies or available on `PATH`, for Cloudflare
   development and deployment commands.
 
-### Install dependencies
-
-Install the app and API dependencies from the repository root:
-
-```sh
-npm --prefix app ci
-npm --prefix api ci
-```
-
-The `admin/` and `site/` directories do not currently define npm packages.
-
 ### Quick start
 
-From a terminal, clone the repository and enter its directory:
+1. Clone the repository and enter its directory:
 
 ```sh
 git clone https://github.com/hamzamunyr/leadreev.git
 cd leadreev
 ```
 
-Install dependencies, create local API settings, and initialize the local database:
+2. Install dependencies, configure local API settings, and initialize the local database:
 
 ```sh
 npm --prefix api ci
@@ -110,15 +99,15 @@ cp api/.dev.vars.example api/.dev.vars
 npm --prefix api run db:migrate:local
 ```
 
-Start the services in separate terminals from the repository root. Start the API first:
+3. Start the API and app in separate terminals from the repository root:
 
 ```sh
-# Terminal 1 — API at http://localhost:8787
+# Terminal 1: API (http://localhost:8787)
 npm --prefix api run dev
 ```
 
 ```sh
-# Terminal 2 — app at http://localhost:3000
+# Terminal 2: app (http://localhost:3000)
 npm --prefix app run dev
 ```
 
