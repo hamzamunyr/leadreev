@@ -106,7 +106,7 @@ export default function AutomationsPage() {
 
         <Card>
           <div className="text-sm font-semibold mb-2">New automation</div>
-          <form onSubmit={create} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          <form onSubmit={create} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] gap-2 items-start">
             <Input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
             <Select className="h-10 rounded-lg border border-hairline bg-canvas px-3 text-sm" value={trigger} onChange={(e) => setTrigger(e.target.value)}>
               {TRIGGERS.map((t) => (
@@ -119,7 +119,7 @@ export default function AutomationsPage() {
               ))}
             </Select>
             <Input placeholder="tag id / stage id / url / title" value={actionParam} onChange={(e) => setActionParam(e.target.value)} />
-            <Button type="submit" className="sm:col-span-2 lg:col-span-4" icon="plus">Create draft automation</Button>
+            <Button type="submit" className="w-full lg:w-auto sm:col-span-2 lg:col-span-1 whitespace-nowrap" icon="plus">Create draft</Button>
           </form>
         </Card>
 
