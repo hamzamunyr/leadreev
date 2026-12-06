@@ -49,6 +49,14 @@ body {
    Viewport heights inside a zoomed element shrink with it, so full-height layouts use 125vh (= 100vh / 0.8). */
 .app-zoom {
   zoom: 0.8;
+  --app-h: 125vh;
+}
+/* Below the desktop breakpoint the 80% scale would push text under 11px, so phones and tablets render at 100%. */
+@media (max-width: 1023px) {
+  .app-zoom {
+    zoom: 1;
+    --app-h: 100dvh;
+  }
 }
 
 /* Toggle, from transitions.dev: the thumb overshoots past the end, swings back and settles; the track colour

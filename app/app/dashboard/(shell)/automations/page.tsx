@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSession } from "@/lib/useSession";
 import { apiFetch } from "@/lib/api";
-import { Button, Input, Card, Badge, StatCard, SegmentedControl, IconButton, EmptyState } from "@/components/ui";
+import { Button, Input, Card, Badge, StatCard, StatRow, SegmentedControl, IconButton, EmptyState } from "@/components/ui";
 import { NotificationBell } from "@/components/NotificationBell";
 import { Select } from "@/components/Select";
 import { DataTable } from "@/components/DataTable";
@@ -88,22 +88,21 @@ export default function AutomationsPage() {
 
   return (
     <div>
-      <div className="h-16 pl-8 pr-20 relative border-b border-hairline flex items-center shrink-0">
+      <div className="h-16 pl-4 pr-16 sm:pl-6 sm:pr-20 lg:pl-8 relative border-b border-hairline flex items-center shrink-0">
         <div className="text-[22px] font-semibold tracking-[-0.3px]">Automations</div>
-        <div className="absolute right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
+        <div className="absolute right-4 sm:right-6 lg:right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
       </div>
 
-      <div className="p-8 flex flex-col gap-6">
-        <div className="flex items-baseline justify-between">
-          <div className="text-lg font-semibold">Automation analytics</div>
-          <div className="text-sm text-muted">All time</div>
+      <div className="p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.5px]">Automations</h1>
+          <div className="text-sm sm:text-base text-muted">Run history, all time</div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 -mt-2">
+        <StatRow>
           <StatCard label="Total runs" value={(summary?.totalRuns ?? 0).toLocaleString()} note="Across all automations" icon="automations" />
           <StatCard label="Success rate" value={`${(summary?.successRate ?? 0).toFixed(1)}%`} note="Runs without errors" icon="successCircle" />
           <StatCard label="Active automations" value={`${summary?.activeCount ?? 0}`} note={`of ${summary?.totalCount ?? 0} total`} icon="automations" />
-          <StatCard label="Runs today" value="—" note="Live count coming soon" icon="clock" />
-        </div>
+        </StatRow>
 
         <Card>
           <div className="text-sm font-semibold mb-2">New automation</div>
@@ -124,7 +123,7 @@ export default function AutomationsPage() {
           </form>
         </Card>
 
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between overflow-x-auto">
           <SegmentedControl value={filter} onChange={setFilter} options={FILTERS} />
         </div>
 
@@ -138,8 +137,8 @@ export default function AutomationsPage() {
             getRowLabel={(a) => `Open ${a.name}`}
             columns={[
               { key: "name", header: "Automation", sortValue: (a) => a.name, cell: (a) => <div className="text-base font-semibold">{a.name}</div> },
-              { key: "status", header: "Status", width: "160px", sortValue: (a) => a.status, cell: (a) => <Badge color={statusBadge(a.status)}>{statusLabel(a.status)}</Badge> },
-              { key: "trigger", header: "Trigger", width: "200px", sortValue: (a) => a.trigger_type, cell: (a) => <div className="text-sm text-body">{a.trigger_type.replaceAll("_", " ")}</div> },
+              { key: "status", header: "Status", width: "160px", hideBelow: "sm", sortValue: (a) => a.status, cell: (a) => <Badge color={statusBadge(a.status)}>{statusLabel(a.status)}</Badge> },
+              { key: "trigger", header: "Trigger", width: "200px", hideBelow: "md", sortValue: (a) => a.trigger_type, cell: (a) => <div className="text-sm text-body">{a.trigger_type.replaceAll("_", " ")}</div> },
               {
                 key: "actions",
                 header: null,

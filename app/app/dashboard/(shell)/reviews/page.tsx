@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { Card, Button, Input, Badge, Icon } from "@/components/ui";
 import { Select } from "@/components/Select";
+import { DatePicker } from "@/components/DatePicker";
 
 interface Contact {
   id: string;
@@ -101,17 +102,17 @@ export default function ReviewsPage() {
   }
 
   return (
-    <div className="p-8 flex flex-col gap-8 max-w-[1000px]">
+    <div className="p-4 sm:p-6 lg:p-8 flex flex-col gap-8 max-w-[1000px]">
       <div className="flex flex-col gap-1">
-        <h1 className="text-[28px] font-semibold tracking-[-0.5px]">Reviews</h1>
+        <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.5px]">Reviews</h1>
         <div className="text-base text-muted">Send review requests, then catch low ratings before they hit Google.</div>
       </div>
 
       <Card>
         <div className="text-base font-semibold mb-1">Your Google review link</div>
         <div className="text-sm text-muted mb-4">4 and 5 star ratings get redirected here. Find it in your Google Business Profile under &ldquo;Ask for reviews&rdquo;.</div>
-        <div className="flex items-end gap-3">
-          <Input className="grow" placeholder="https://g.page/r/..." value={googleUrl} onChange={(e) => setGoogleUrl(e.target.value)} error={!!urlError} helperText={urlError} />
+        <div className="flex flex-wrap items-end gap-3">
+          <Input className="grow basis-64" placeholder="https://g.page/r/..." value={googleUrl} onChange={(e) => setGoogleUrl(e.target.value)} error={!!urlError} helperText={urlError} />
           <Button onClick={saveGoogleUrl} disabled={savingUrl}>{savingUrl ? "Saving…" : "Save"}</Button>
           {urlSaved && <span className="text-sm text-success self-center">Saved</span>}
         </div>
@@ -119,14 +120,14 @@ export default function ReviewsPage() {
 
       <Card>
         <div className="text-base font-semibold mb-4">Send a review request</div>
-        <div className="flex items-end gap-3">
-          <Select className="w-64 h-10 rounded-lg border border-hairline bg-canvas px-3 text-sm" value={contactId} onChange={(e) => setContactId(e.target.value)}>
+        <div className="flex flex-wrap items-end gap-3">
+          <Select className="w-full sm:w-64 h-10 rounded-lg border border-hairline bg-canvas px-3 text-sm" value={contactId} onChange={(e) => setContactId(e.target.value)}>
             <option value="">Choose a contact…</option>
             {contacts.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </Select>
-          <Select className="w-36 h-10 rounded-lg border border-hairline bg-canvas px-3 text-sm" value={channel} onChange={(e) => setChannel(e.target.value as "sms" | "email")}>
+          <Select className="w-full sm:w-36 h-10 rounded-lg border border-hairline bg-canvas px-3 text-sm" value={channel} onChange={(e) => setChannel(e.target.value as "sms" | "email")}>
             <option value="sms">Text</option>
             <option value="email">Email</option>
           </Select>
@@ -137,10 +138,10 @@ export default function ReviewsPage() {
       </Card>
 
       {stats && (
-        <div className="grid grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-4">
           <Card className="col-span-2">
             <div className="text-sm text-muted mb-1">Average rating</div>
-            <div className="text-[28px] font-semibold tracking-[-0.5px]">{stats.total ? stats.average.toFixed(1) : "—"}</div>
+            <div className="text-2xl sm:text-[28px] font-semibold tracking-[-0.5px]">{stats.total ? stats.average.toFixed(1) : "—"}</div>
             <div className="text-sm text-muted">{stats.total} total</div>
           </Card>
           {[5, 4, 3, 2, 1].map((n) => (
@@ -153,8 +154,8 @@ export default function ReviewsPage() {
       )}
 
       <Card>
-        <div className="flex items-center gap-3 mb-4">
-          <div className="text-base font-semibold grow">All reviews</div>
+        <div className="flex flex-wrap items-center gap-3 mb-4">
+          <div className="text-base font-semibold grow basis-full sm:basis-auto">All reviews</div>
           <Select className="w-32 h-9 rounded-lg border border-hairline bg-canvas px-3 text-sm" value={ratingFilter} onChange={(e) => setRatingFilter(e.target.value)}>
             <option value="">All stars</option>
             <option value="5">5 stars</option>
@@ -163,20 +164,20 @@ export default function ReviewsPage() {
             <option value="2">2 stars</option>
             <option value="1">1 star</option>
           </Select>
-          <Input type="date" className="w-40" value={from} onChange={(e) => setFrom(e.target.value)} />
-          <Input type="date" className="w-40" value={to} onChange={(e) => setTo(e.target.value)} />
+          <DatePicker size="sm" placeholder="From" className="w-40" value={from} onChange={setFrom} />
+          <DatePicker size="sm" placeholder="To" className="w-40" value={to} onChange={setTo} />
         </div>
         <div className="flex flex-col gap-3">
           {reviews.length === 0 && <div className="text-sm text-muted">No reviews yet.</div>}
           {reviews.map((r) => (
-            <div key={r.id} className="flex items-start gap-4 py-3 border-b border-hairline last:border-0">
+            <div key={r.id} className="flex flex-wrap items-start gap-x-4 gap-y-2 py-3 border-b border-hairline last:border-0">
               <Stars rating={r.rating} />
-              <div className="grow min-w-0">
+              <div className="grow min-w-0 basis-40">
                 <div className="text-sm font-medium">{r.contact_name ?? "Unknown"}</div>
                 {r.feedback && <div className="text-sm text-muted mt-0.5">{r.feedback}</div>}
               </div>
               {!!r.redirected_to_google && <Badge color="green">Sent to Google</Badge>}
-              <div className="text-xs text-muted shrink-0">{new Date(r.created_at).toLocaleDateString()}</div>
+              <div className="text-[13px] text-muted shrink-0">{new Date(r.created_at).toLocaleDateString()}</div>
             </div>
           ))}
         </div>

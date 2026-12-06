@@ -60,16 +60,16 @@ export default function AiAssistantPage() {
   }
 
   return (
-    <div className="bg-white bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px]">
-      <div className="h-16 pl-8 pr-20 relative border-b border-hairline flex items-center shrink-0">
+    <div className="bg-canvas">
+      <div className="h-16 pl-4 pr-16 sm:pl-6 sm:pr-20 lg:pl-8 relative border-b border-hairline flex items-center shrink-0">
         <div className="text-sm font-medium text-muted">AI assistant</div>
-        <div className="absolute right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
+        <div className="absolute right-4 sm:right-6 lg:right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
       </div>
 
-      <div className="px-8 py-12 flex flex-col items-center gap-8">
-        <div className="w-[760px] flex flex-col items-center gap-6">
+      <div className="px-4 sm:px-6 lg:px-8 py-12 flex flex-col items-center gap-8">
+        <div className="w-full max-w-[760px] flex flex-col items-center gap-6">
           <div className="flex flex-col items-center gap-1 text-center">
-            <h1 className="text-[28px] font-semibold tracking-[-0.5px]">What do you want to do?</h1>
+            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.5px]">What do you want to do?</h1>
             <div className="text-base text-muted">Ask in plain words. The assistant updates your workspace and tells you what changed.</div>
           </div>
           <form
@@ -114,7 +114,7 @@ export default function AiAssistantPage() {
         </div>
 
         {loading && (
-          <div role="status" className="w-[760px] bg-surface-card rounded-xl p-6 flex items-center gap-4">
+          <div role="status" className="w-full max-w-[760px] bg-surface-card rounded-xl p-6 flex items-center gap-4">
             <div className="h-9 w-9 rounded-full bg-canvas flex items-center justify-center">
               <div className="animate-spin"><Icon name="clock" /></div>
             </div>
@@ -126,7 +126,7 @@ export default function AiAssistantPage() {
         )}
 
         {!loading && lastResult && (
-          <div className="w-[760px] bg-surface-card rounded-xl p-6 flex items-center gap-4">
+          <div className="w-full max-w-[760px] bg-surface-card rounded-xl p-6 flex items-center gap-4">
             <div className={`h-9 w-9 rounded-full flex items-center justify-center ${lastResult.status === "success" ? "bg-emerald-500" : lastResult.status === "planned" ? "bg-blue-500" : "bg-red-500"}`}>
               <Icon name={lastResult.status === "success" ? "check" : lastResult.status === "planned" ? "clock" : "close"} stroke="#ffffff" />
             </div>
@@ -143,7 +143,7 @@ export default function AiAssistantPage() {
           </div>
         )}
 
-        <div className="w-[760px] flex flex-col gap-4">
+        <div className="w-full max-w-[760px] flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div className="text-lg font-semibold">Recent actions</div>
             <div className="text-[13px] font-medium text-muted">{log.length} actions</div>

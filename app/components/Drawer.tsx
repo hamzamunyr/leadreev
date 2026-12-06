@@ -14,8 +14,8 @@ const zoomRoot = () => (typeof document === "undefined" ? null : document.queryS
 const WIDTH = { sm: "w-90", md: "w-110", lg: "w-160" } as const;
 
 const SIDE = {
-  right: "right-0 top-0 h-[125vh] border-l data-starting-style:translate-x-full data-ending-style:translate-x-full",
-  left: "left-0 top-0 h-[125vh] border-r data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
+  right: "right-0 top-0 h-(--app-h) border-l data-starting-style:translate-x-full data-ending-style:translate-x-full",
+  left: "left-0 top-0 h-(--app-h) border-r data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
   bottom: "left-1/2 -translate-x-1/2 bottom-0 max-h-[80vh] w-full max-w-[95vw] rounded-t-2xl border-t data-starting-style:translate-y-full data-ending-style:translate-y-full",
 } as const;
 

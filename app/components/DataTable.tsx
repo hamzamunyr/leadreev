@@ -13,10 +13,14 @@ export interface Column<T> {
   align?: "right";
   /** Screen-reader name for a column with no visible header (e.g. row actions). */
   label?: string;
+  /** Hides the column on narrower screens: "sm" hides it under 640px, "md" under 768px, "lg" under 1024px. */
+  hideBelow?: "sm" | "md" | "lg";
 }
 
 // Table in the Fragments UI DataTable style: real <table> markup, sortable headers, clickable rows (mouse and
 // keyboard), striped rows, a skeleton while loading and an empty message that keeps the headers in place.
+const HIDE = { sm: "hidden sm:table-cell", md: "hidden md:table-cell", lg: "hidden lg:table-cell" } as const;
+
 export function DataTable<T>({
   columns,
   data,
@@ -58,7 +62,7 @@ export function DataTable<T>({
     });
   }, [data, columns, sort]);
 
-  const pad = density === "compact" ? "px-6 py-3" : "px-6 py-4";
+  const pad = density === "compact" ? "px-4 sm:px-6 py-3" : "px-4 sm:px-6 py-3 sm:py-4";
   const toggleSort = (key: string) => setSort((s) => (s?.key !== key ? { key, dir: 1 } : s.dir === 1 ? { key, dir: -1 } : null));
   const onKey = (e: KeyboardEvent, row: T) => {
     if (e.target !== e.currentTarget) return;
@@ -81,7 +85,7 @@ export function DataTable<T>({
                   scope="col"
                   style={c.width ? { width: c.width } : undefined}
                   aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : c.sortValue ? "none" : undefined}
-                  className={`px-6 py-3 text-[13px] font-medium text-muted ${c.align === "right" ? "text-right" : ""}`}
+                  className={`px-4 sm:px-6 py-3 text-[13px] font-medium text-muted ${c.align === "right" ? "text-right" : ""} ${c.hideBelow ? HIDE[c.hideBelow] : ""}`}
                 >
                   {c.sortValue ? (
                     <button type="button" onClick={() => toggleSort(c.key)} className={`inline-flex items-center gap-1 hover:text-ink ${active ? "text-ink" : ""}`}>
@@ -103,7 +107,7 @@ export function DataTable<T>({
             Array.from({ length: skeletonRows }, (_, i) => (
               <tr key={i} className="border-b border-hairline-soft last:border-b-0">
                 {columns.map((c) => (
-                  <td key={c.key} className={pad}>
+                  <td key={c.key} className={`${pad} ${c.hideBelow ? HIDE[c.hideBelow] : ""}`}>
                     <div className="h-4 w-3/4 max-w-40 animate-pulse rounded bg-surface-card" />
                   </td>
                 ))}
@@ -111,7 +115,7 @@ export function DataTable<T>({
             ))
           ) : rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-6 py-12 text-center text-sm text-muted">{emptyMessage}</td>
+              <td colSpan={columns.length} className="px-4 sm:px-6 py-12 text-center text-sm text-muted">{emptyMessage}</td>
             </tr>
           ) : (
             rows.map((row, i) => (
@@ -124,7 +128,7 @@ export function DataTable<T>({
                 className={`border-b border-hairline-soft last:border-b-0 ${striped && i % 2 ? "bg-surface-soft/60" : ""} ${onRowClick ? "cursor-pointer hover:bg-surface-soft focus-visible:bg-surface-soft outline-none" : ""} ${rowClassName?.(row) ?? ""}`}
               >
                 {columns.map((c) => (
-                  <td key={c.key} className={`${pad} align-middle ${c.align === "right" ? "text-right" : ""}`}>{c.cell(row)}</td>
+                  <td key={c.key} className={`${pad} align-middle ${c.align === "right" ? "text-right" : ""} ${c.hideBelow ? HIDE[c.hideBelow] : ""}`}>{c.cell(row)}</td>
                 ))}
               </tr>
             ))

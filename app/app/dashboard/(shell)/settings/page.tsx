@@ -471,13 +471,13 @@ export default function SettingsPage() {
 
   return (
     <div>
-      <div className="h-16 pl-8 pr-20 relative border-b border-hairline flex items-center gap-3 shrink-0">
+      <div className="h-16 pl-4 pr-16 sm:pl-6 sm:pr-20 lg:pl-8 relative border-b border-hairline flex items-center gap-3 shrink-0">
         <div className="text-[22px] font-semibold tracking-[-0.3px]">Settings</div>
-        <div className="absolute right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
+        <div className="absolute right-4 sm:right-6 lg:right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
       </div>
 
-      <Tabs orientation="vertical" value={tab} onValueChange={(v) => setTab(v as Tab)} className="flex-row! gap-0!">
-        <div className="w-56 shrink-0 p-4">
+      <Tabs orientation="vertical" value={tab} onValueChange={(v) => setTab(v as Tab)} className="flex-col! lg:flex-row! gap-0!">
+        <div className="w-full lg:w-56 shrink-0 p-4 border-b lg:border-b-0 border-hairline">
           <TableOfContents title="Settings" label="Settings sections">
             {CATS.map((c, i) =>
               !c.group ? (
@@ -493,19 +493,19 @@ export default function SettingsPage() {
           </TableOfContents>
         </div>
 
-        <div className="flex-1 p-8 flex flex-col gap-8">
+        <div className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 flex flex-col gap-8">
           <div className="flex flex-col gap-1">
-            <h1 className="text-[28px] font-semibold tracking-[-0.5px]">{cur.heading}</h1>
+            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.5px]">{cur.heading}</h1>
             <div className="text-base text-muted">{cur.sub}</div>
           </div>
 
           <TabsContent value="profile">
-            <div className="w-160 flex flex-col gap-6">
+            <div className="w-full max-w-160 flex flex-col gap-6">
               <div className="flex items-center gap-4">
-                <Avatar name={`user-${session.userId}`} size={48} />
+                <Avatar name={session.email} size={48} />
                 <div className="flex flex-col gap-1 grow">
                   <div className="text-base font-semibold">Profile photo</div>
-                  <div className="text-sm text-muted">Generated once for your account. It never changes.</div>
+                  <div className="text-sm text-muted">Initials from your email address.</div>
                 </div>
               </div>
               <div className="h-px bg-hairline" />
@@ -525,7 +525,7 @@ export default function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="basic">
-            <div className="w-160 flex flex-col gap-6">
+            <div className="w-full max-w-160 flex flex-col gap-6">
               <div className="flex flex-col gap-2">
                 <label className="text-sm font-medium">Event type</label>
                 <Select
@@ -675,7 +675,7 @@ export default function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="availability">
-            <div className="w-160 flex flex-col gap-6">
+            <div className="w-full max-w-160 flex flex-col gap-6">
               {!availConfigured && (
                 <div className="rounded-lg bg-surface-card px-4 py-3 text-sm">
                   Your availability isn&apos;t saved yet, so your booking page shows no times. Check the hours below and press Save availability.
@@ -717,7 +717,7 @@ export default function SettingsPage() {
                   );
                 })}
               </div>
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="flex flex-col gap-2">
                   <label className="text-sm font-medium">Buffer between meetings (min)</label>
                   <Input type="number" min={0} value={bufferMinutes} onChange={(e) => setBufferMinutes(Math.max(0, Number(e.target.value)))} />
@@ -737,7 +737,7 @@ export default function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="pipeline">
-            <div className="w-160 flex flex-col gap-6">
+            <div className="w-full max-w-160 flex flex-col gap-6">
               <div className="flex flex-col divide-y divide-hairline border border-hairline rounded-xl">
                 {stages.map((st, i) => (
                   <div key={st.id} className="px-4 py-3 flex flex-col gap-3">
@@ -806,7 +806,7 @@ export default function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="tags">
-            <div className="w-160 flex flex-col gap-6">
+            <div className="w-full max-w-160 flex flex-col gap-6">
               {tagList.length > 0 && (
                 <div className="flex flex-col divide-y divide-hairline border border-hairline rounded-xl">
                   {tagList.map((t) => (
@@ -835,7 +835,7 @@ export default function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="forms">
-            <div className="w-160 flex flex-col gap-6">
+            <div className="w-full max-w-160 flex flex-col gap-6">
               {formList.length === 0 ? (
                 <p className="text-sm text-muted">
                   You haven&apos;t created a form yet. <Link href="/dashboard/forms" className="underline">Create one in Forms</Link>.
@@ -852,7 +852,7 @@ export default function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="fields">
-            <div className="w-160 flex flex-col gap-6">
+            <div className="w-full max-w-160 flex flex-col gap-6">
               <div className="flex flex-col divide-y divide-hairline border border-hairline rounded-xl">
                 {fieldList.map((f) => (
                   <div key={f.id} className="flex items-center gap-3 px-4 py-3">
@@ -900,7 +900,7 @@ export default function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="billing">
-            <div className="w-[720px] flex flex-col gap-6">
+            <div className="w-full max-w-[720px] flex flex-col gap-6">
               <div className="max-w-sm">
                 <Card bordered={sub?.plan !== "standard"} className={sub?.plan === "standard" ? "bg-[#101010] text-white" : ""}>
                   <div className="flex items-center justify-between">

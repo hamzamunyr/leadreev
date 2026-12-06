@@ -37,23 +37,23 @@ export default function OnboardingPage() {
 
   return (
     <div>
-      <div className="h-16 pl-8 pr-20 relative border-b border-hairline flex items-center justify-between shrink-0">
+      <div className="h-16 pl-4 pr-16 sm:pl-6 sm:pr-20 lg:pl-8 relative border-b border-hairline flex items-center justify-between shrink-0">
         <div className="text-sm font-medium text-muted">Getting started</div>
         {status.complete && (
           <Link href="/dashboard">
             <Button>Go to dashboard</Button>
           </Link>
         )}
-        <div className="absolute right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
+        <div className="absolute right-4 sm:right-6 lg:right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
       </div>
 
-      <div className="p-8 flex flex-col gap-8">
+      <div className="p-4 sm:p-6 lg:p-8 flex flex-col gap-8">
         <div className="flex flex-col gap-1">
-          <h1 className="text-[28px] font-semibold tracking-[-0.5px]">Get started with Leadreev</h1>
+          <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.5px]">Get started with Leadreev</h1>
           <div className="text-base text-muted">Four quick steps to get your first leads and bookings flowing.</div>
         </div>
 
-        <div className="border border-hairline rounded-xl p-6 flex flex-col gap-4">
+        <div className="border border-hairline rounded-xl p-4 sm:p-6 flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-1">
               <div className="text-lg font-semibold">{done} of 4 complete</div>
@@ -92,6 +92,7 @@ export default function OnboardingPage() {
               key: "status",
               header: "Status",
               width: "140px",
+              hideBelow: "sm",
               cell: (s) => {
                 const on = status.steps[s.key];
                 return <Badge color={on ? "green" : "gray"}>{on ? "Complete" : "To do"}</Badge>;
@@ -101,7 +102,7 @@ export default function OnboardingPage() {
               key: "cta",
               header: null,
               label: "Action",
-              width: "200px",
+              width: "160px",
               align: "right",
               cell: (s) => (
                 <Link href={s.href}>

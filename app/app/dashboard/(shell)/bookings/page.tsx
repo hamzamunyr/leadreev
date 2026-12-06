@@ -13,7 +13,7 @@ const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16]; // 8am - 5pm, 9 rows x 72px
 // The calendar body is 648px tall (9 hourly rows x 72px) as in the design, but shrinks to fit shorter
 // windows instead of forcing a page scroll; block positions are percentages of it so they stay aligned.
-const GRID_H = "clamp(432px, calc(125vh - 300px), 648px)";
+const GRID_H = "clamp(432px, calc(var(--app-h) - 300px), 648px)";
 const GRID_LINES = {
   backgroundImage: "linear-gradient(to bottom, transparent calc(100% - 1px), #f3f4f6 calc(100% - 1px))",
   backgroundSize: `100% ${100 / 9}%`,
@@ -251,7 +251,7 @@ export default function BookingsPage() {
 
   return (
     <div>
-      <div className="h-16 pl-8 pr-20 relative border-b border-hairline flex items-center justify-between shrink-0">
+      <div className="min-h-16 py-2 pl-4 pr-16 sm:pl-6 sm:pr-20 lg:pl-8 relative border-b border-hairline flex flex-wrap items-center justify-between gap-x-4 gap-y-2 shrink-0">
         <div className="flex items-center gap-4">
           <div className="text-[22px] font-semibold tracking-[-0.3px]">Bookings</div>
           <button
@@ -262,9 +262,9 @@ export default function BookingsPage() {
             <span>{calendarConnected === null ? "Checking…" : calendarConnected ? "Calendar synced" : "Connect calendar"}</span>
           </button>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {eventTypes[0] && (
-            <a href={`/book/${eventTypes[0].id}`} target="_blank" rel="noreferrer">
+            <a href={`/book/${eventTypes[0].id}`} target="_blank" rel="noreferrer" className="hidden md:block">
               <Button variant="secondary">View booking page</Button>
             </a>
           )}
@@ -273,12 +273,12 @@ export default function BookingsPage() {
           </Button>
           <Button onClick={() => setShowNew(true)}>New booking</Button>
         </div>
-        <div className="absolute right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
+        <div className="absolute right-4 sm:right-6 lg:right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
       </div>
 
-      <div className="flex" style={{ minHeight: 700 }}>
-        <div className="flex-1 p-6 flex flex-col gap-4 min-w-0">
-          <div className="flex items-center justify-between">
+      <div className="flex flex-col lg:flex-row" style={{ minHeight: 700 }}>
+        <div className="flex-1 p-4 sm:p-6 flex flex-col gap-4 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <IconButton icon="chevronLeft" label={`Previous ${view}`} onClick={() => setAnchor(stepAnchor(view, anchor, -1))} />
               <IconButton icon="chevronRight" label={`Next ${view}`} onClick={() => setAnchor(stepAnchor(view, anchor, 1))} />
@@ -357,7 +357,7 @@ export default function BookingsPage() {
               </div>
             </div>
           ) : (
-            <div className="border border-hairline rounded-xl overflow-hidden">
+            <div className="border border-hairline rounded-xl overflow-x-auto [&>div]:min-w-[640px]">
               <div className="grid border-b border-hairline bg-surface-soft" style={{ gridTemplateColumns: `56px repeat(7, minmax(0,1fr))`, height: 56 }}>
                 <div />
                 {weekDates.map((d, i) => (
@@ -401,12 +401,12 @@ export default function BookingsPage() {
 
         </div>
 
-        <div className="w-80 shrink-0 border-l border-hairline p-6 flex flex-col gap-6">
+        <div className="w-full lg:w-80 shrink-0 border-t lg:border-t-0 lg:border-l border-hairline p-4 sm:p-6 flex flex-col gap-6">
           {selected ? (
             <>
               <div className="flex flex-col gap-3">
                 <div className="self-start"><StatusChip past={isPast(selected)} /></div>
-                <div className="text-[28px] font-semibold tracking-[-0.5px]">
+                <div className="text-2xl sm:text-[28px] font-semibold tracking-[-0.5px]">
                   {selected.event_type_name ?? "Booking"}
                 </div>
                 <div className="text-sm text-muted">
@@ -487,7 +487,7 @@ export default function BookingsPage() {
               <div className="text-[22px] font-semibold tracking-[-0.3px]">New booking</div>
               <IconButton icon="close" label="Close" onClick={() => setShowNew(false)} />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
                 <label className="text-sm font-medium">Attendee name</label>
                 <Input value={nbName} onChange={(e) => setNbName(e.target.value)} />
@@ -512,7 +512,7 @@ export default function BookingsPage() {
                 </Select>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
                 <label className="text-sm font-medium">Date</label>
                 <DatePicker value={nbDate} onChange={setNbDate} disabledDates={{ before: new Date() }} />
@@ -556,7 +556,7 @@ function MonthView({
   const MONTH_HEAD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   return (
-    <div className="border border-hairline rounded-xl overflow-hidden flex flex-col" style={{ height: "clamp(432px, calc(125vh - 300px), 736px)" }}>
+    <div className="border border-hairline rounded-xl overflow-hidden flex flex-col" style={{ height: "clamp(432px, calc(var(--app-h) - 300px), 736px)" }}>
       <div className="grid grid-cols-7 h-10 shrink-0 border-b border-hairline bg-surface-soft">
         {MONTH_HEAD.map((w) => (
           <div key={w} className="flex items-center justify-center text-[13px] font-medium text-muted">{w}</div>

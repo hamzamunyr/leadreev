@@ -1,6 +1,6 @@
 "use client";
 
-import { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Children, ButtonHTMLAttributes, CSSProperties, HTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { ICON, type IconName } from "@/lib/icons";
@@ -272,14 +272,24 @@ export function EmbedSnippet({ src, height = 720 }: { src: string; height?: numb
 }
 
 export function Avatar({ src, name, size = 36 }: { src?: string; name: string; size?: number }) {
-  // DiceBear Notionists, seeded by name — https://github.com/dicebear/dicebear
-  const url = src ?? `https://api.dicebear.com/9.x/notionists/svg?seed=${encodeURIComponent(name)}&backgroundColor=f5f5f5`;
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={url} alt={name} style={{ width: size, height: size }} className="rounded-full bg-surface-card shrink-0 object-cover" />;
+  if (src) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={src} alt={name} style={{ width: size, height: size }} className="rounded-full bg-surface-card shrink-0 object-cover" />;
+  }
+  // Initials on a neutral disc: no third-party request, and nothing about a contact leaves the app.
+  const words = name.replace(/@.*$/, "").split(/[\s._-]+/).filter(Boolean);
+  const initials = ((words[0]?.[0] ?? "?") + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase();
+  return (
+    <span
+      aria-hidden="true"
+      style={{ width: size, height: size, fontSize: Math.max(11, Math.round(size * 0.36)) }}
+      className="rounded-full bg-surface-card text-muted shrink-0 inline-flex items-center justify-center font-medium select-none"
+    >
+      {initials}
+    </span>
+  );
 }
 
-// Segmented control with the transitions.dev "Tabs sliding" pill: it measures the active tab and slides there.
-// The first paint and resizes snap without a transition so the pill never animates in from the left.
 export function SegmentedControl<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   const bar = useRef<HTMLDivElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
@@ -317,27 +327,36 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
   );
 }
 
-export function StatCard({ label, value, note, delta, icon }: { label: string; value: string; note: string; delta?: string; icon: IconName }) {
+// A figure with its label and what it compares to. No icon: `icon` is accepted so existing callers keep working.
+export function StatCard({ label, value, note, delta }: { label: string; value: string; note: string; delta?: string; icon?: IconName }) {
   return (
-    <Card className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <div className="h-9 w-9 rounded-full bg-surface-card flex items-center justify-center">
-          <Icon name={icon} />
-        </div>
-        {delta && <Badge color="green">{delta}</Badge>}
+    <div className="flex flex-col gap-1 min-w-0">
+      <div className="text-sm font-medium text-muted">{label}</div>
+      <div className="flex items-baseline gap-2">
+        <div className="text-[28px] font-semibold leading-tight tracking-[-0.5px] tabular-nums">{value}</div>
+        {delta && <span className="text-[13px] font-medium text-success">{delta}</span>}
       </div>
-      <div className="flex flex-col gap-1">
-        <div className="text-base font-semibold">{label}</div>
-        <div className="text-[28px] font-semibold leading-tight tracking-[-0.5px]">{value}</div>
-        <div className="text-[13px] font-medium text-muted">{note}</div>
-      </div>
-    </Card>
+      <div className="text-[13px] font-medium text-muted">{note}</div>
+    </div>
+  );
+}
+
+// Lays StatCards out as one panel with hairline dividers: 2 columns on phones, one row from tablet up.
+export function StatRow({ children }: { children: ReactNode }) {
+  const n = Children.toArray(children).length;
+  return (
+    <div
+      style={{ "--n": n } as CSSProperties}
+      className="rounded-xl border border-hairline grid grid-cols-2 lg:grid-cols-[repeat(var(--n),minmax(0,1fr))] gap-px bg-hairline overflow-hidden [&>*]:bg-canvas [&>*]:p-5 sm:[&>*]:p-6 [&>*:last-child:nth-child(odd)]:col-span-2 lg:[&>*:last-child:nth-child(odd)]:col-span-1"
+    >
+      {children}
+    </div>
   );
 }
 
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="h-16 shrink-0 px-8 border-b border-hairline flex items-center justify-between">
+    <div className="h-16 shrink-0 px-4 sm:px-6 lg:px-8 border-b border-hairline flex items-center justify-between">
       <div className="text-[22px] font-semibold tracking-[-0.3px]">{title}</div>
       {children && <div className="flex items-center gap-3">{children}</div>}
     </div>

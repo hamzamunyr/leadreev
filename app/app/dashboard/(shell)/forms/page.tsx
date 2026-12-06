@@ -82,17 +82,17 @@ export default function FormsPage() {
 
   return (
     <div>
-      <div className="h-16 pl-8 pr-20 relative border-b border-hairline flex items-center justify-between shrink-0">
+      <div className="h-16 pl-4 pr-16 sm:pl-6 sm:pr-20 lg:pl-8 relative border-b border-hairline flex items-center justify-between shrink-0">
         <div className="text-[22px] font-semibold tracking-[-0.3px]">Forms</div>
         <Button onClick={newForm} disabled={creating}>
           {creating ? "Creating…" : "New form"}
         </Button>
-        <div className="absolute right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
+        <div className="absolute right-4 sm:right-6 lg:right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
       </div>
 
-      <div className="p-8 flex flex-col gap-6">
+      <div className="p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
         <div className="flex flex-col gap-1">
-          <h1 className="text-[28px] font-semibold tracking-[-0.5px]">Your forms</h1>
+          <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.5px]">Your forms</h1>
           <div className="text-base text-muted">
             {forms.length} form{forms.length === 1 ? "" : "s"} · {totalResponses.toLocaleString()} response
             {totalResponses === 1 ? "" : "s"}
@@ -101,7 +101,7 @@ export default function FormsPage() {
 
         <div className="flex items-center justify-between flex-wrap gap-3">
           <SegmentedControl value={filter} onChange={setFilter} options={FILTERS} />
-          <SearchInput placeholder="Search forms" value={search} onChange={setSearch} className="w-[280px]" />
+          <SearchInput placeholder="Search forms" value={search} onChange={setSearch} className="w-full sm:w-[280px]" />
         </div>
 
         {filtered.length === 0 ? (
@@ -130,12 +130,13 @@ export default function FormsPage() {
                 key: "status",
                 header: "Status",
                 width: "130px",
+                hideBelow: "sm",
                 sortValue: (f) => f.status,
                 cell: (f) => <Badge color={f.status === "published" ? "green" : "gray"}>{f.status === "published" ? "Published" : "Draft"}</Badge>,
               },
               { key: "responses", header: "Responses", width: "120px", sortValue: (f) => f.response_count, cell: (f) => <div className="text-base font-semibold">{f.response_count}</div> },
-              { key: "last", header: "Last response", width: "150px", sortValue: (f) => f.last_response_at, cell: (f) => <div className="text-sm text-body">{relative(f.last_response_at)}</div> },
-              { key: "edited", header: "Last edited", width: "150px", sortValue: (f) => f.updated_at, cell: (f) => <div className="text-sm text-body">{new Date(f.updated_at).toLocaleDateString()}</div> },
+              { key: "last", header: "Last response", width: "150px", hideBelow: "md", sortValue: (f) => f.last_response_at, cell: (f) => <div className="text-sm text-body">{relative(f.last_response_at)}</div> },
+              { key: "edited", header: "Last edited", width: "150px", hideBelow: "lg", sortValue: (f) => f.updated_at, cell: (f) => <div className="text-sm text-body">{new Date(f.updated_at).toLocaleDateString()}</div> },
               {
                 key: "delete",
                 header: null,

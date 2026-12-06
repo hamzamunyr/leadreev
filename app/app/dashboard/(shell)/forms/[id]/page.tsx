@@ -159,7 +159,7 @@ export default function FormBuilderPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="flex flex-col h-full">
-      <div className="h-16 px-8 border-b border-hairline flex items-center justify-between shrink-0 gap-4">
+      <div className="min-h-16 py-2 px-4 sm:px-6 lg:px-8 border-b border-hairline flex flex-wrap items-center justify-between shrink-0 gap-x-4 gap-y-2">
         <div className="flex items-center gap-3 min-w-0">
           <Link href="/dashboard/forms">
             <IconButton icon="chevronLeft" label="Back to forms" />
@@ -168,14 +168,14 @@ export default function FormBuilderPage({ params }: { params: Promise<{ id: stri
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             onBlur={(e) => save({ name: e.target.value })}
-            className="text-[22px] font-semibold tracking-[-0.3px] bg-transparent outline-none min-w-0"
+            className="text-lg sm:text-[22px] font-semibold tracking-[-0.3px] bg-transparent outline-none min-w-0 w-full max-w-60 sm:max-w-none"
           />
           <Badge color={form.status === "published" ? "green" : "gray"}>
             {form.status === "published" ? "Published" : "Draft"}
           </Badge>
           {saving && <span className="text-[13px] text-muted">Saving…</span>}
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-3">
           <SegmentedControl
             value={tab}
             onChange={setTab}
@@ -208,7 +208,7 @@ export default function FormBuilderPage({ params }: { params: Promise<{ id: stri
       </div>
 
       {tab === "responses" ? (
-        <div className="p-8">
+        <div className="p-4 sm:p-6 lg:p-8">
           {responses.length === 0 ? (
             <EmptyState title="No responses yet" note="Publish the form and share it to start collecting." />
           ) : (
@@ -232,15 +232,15 @@ export default function FormBuilderPage({ params }: { params: Promise<{ id: stri
                     </div>
                   ),
                 },
-                { key: "received", header: "Received", width: "220px", sortValue: (r) => r.created_at, cell: (r) => <div className="text-sm text-body">{new Date(r.created_at).toLocaleString()}</div> },
+                { key: "received", header: "Received", width: "220px", hideBelow: "sm", sortValue: (r) => r.created_at, cell: (r) => <div className="text-sm text-body">{new Date(r.created_at).toLocaleString()}</div> },
               ]}
             />
           )}
         </div>
       ) : (
-        <div className="flex grow min-h-0">
-          <ScrollArea className="grow bg-surface-soft" contentClassName="p-8 flex justify-center">
-            <div className="w-[600px] flex flex-col gap-6">
+        <div className="flex grow min-h-0 flex-col lg:flex-row">
+          <ScrollArea className="grow min-h-0 bg-surface-soft" contentClassName="p-4 sm:p-6 lg:p-8 flex justify-center">
+            <div className="w-full max-w-[600px] flex flex-col gap-6">
               <div className="flex flex-col gap-1">
                 <input
                   value={form.title ?? ""}
@@ -331,7 +331,7 @@ export default function FormBuilderPage({ params }: { params: Promise<{ id: stri
 
               <div className="bg-canvas border border-dashed border-hairline rounded-xl p-4 flex flex-col gap-3">
                 <div className="text-sm font-medium text-muted">Add a field</div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {ADD_TYPES.map((t) => (
                     <Button key={t} variant="secondary" onClick={() => addField(t)}>
                       + {TYPE_LABEL[t]}
@@ -342,7 +342,7 @@ export default function FormBuilderPage({ params }: { params: Promise<{ id: stri
             </div>
           </ScrollArea>
 
-          <ScrollArea className="w-80 shrink-0 border-l border-hairline" contentClassName="p-6 flex flex-col gap-6">
+          <ScrollArea className="w-full lg:w-80 h-2/5 lg:h-auto shrink-0 border-t lg:border-t-0 lg:border-l border-hairline" contentClassName="p-4 sm:p-6 flex flex-col gap-6">
             {field ? (
               <>
                 <div className="flex flex-col gap-1">

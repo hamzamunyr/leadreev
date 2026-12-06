@@ -42,18 +42,18 @@ export default function WebsiteTemplatesPage() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="h-16 px-8 border-b border-hairline flex items-center gap-3 shrink-0">
+      <div className="h-16 px-4 sm:px-6 lg:px-8 border-b border-hairline flex items-center gap-3 shrink-0">
         <Link href="/dashboard/websites/new">
           <IconButton icon="chevronLeft" label="Back" />
         </Link>
-        <div className="text-sm font-medium text-muted">New website</div>
-        <div className="text-sm font-medium text-muted-soft">/</div>
+        <div className="hidden sm:block text-sm font-medium text-muted">New website</div>
+        <div className="hidden sm:block text-sm font-medium text-muted-soft">/</div>
         <div className="text-[22px] font-semibold tracking-[-0.3px]">Choose a template</div>
       </div>
 
-      <div className="p-8 flex flex-col gap-6">
+      <div className="p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className="text-4xl font-semibold tracking-[-1px]">Start from a template</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-1px]">Start from a template</h1>
           <div className="text-base text-muted">Pick one and we will copy it into your workspace so you can edit it.</div>
         </div>
 

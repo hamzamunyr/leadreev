@@ -493,22 +493,22 @@ export default function CrmPage() {
 
   return (
     <div className="relative">
-      <div className="h-16 pl-8 pr-20 relative border-b border-hairline flex items-center justify-between shrink-0">
+      <div className="min-h-16 py-2 pl-4 pr-16 sm:pl-6 sm:pr-20 lg:pl-8 relative border-b border-hairline flex flex-wrap items-center justify-between gap-x-4 gap-y-2 shrink-0">
         <div className="text-[22px] font-semibold tracking-[-0.3px]">Leads / CRM</div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button className={BTN} onClick={() => { setCsv(null); setModal("import"); }}>Import</button>
           <button className={BTN} onClick={exportCsv}>Export</button>
           <button className={BTN_DARK} onClick={() => openAdd()}>Add lead</button>
         </div>
-        <div className="absolute right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
+        <div className="absolute right-4 sm:right-6 lg:right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
       </div>
 
-      <div className="p-6 flex flex-col gap-4">
+      <div className="p-4 sm:p-6 flex flex-col gap-4">
         <div className="relative z-[4] flex items-center justify-between flex-wrap gap-3">
           <SegmentedControl value={view} onChange={setView} options={[{ value: "board", label: "Board" }, { value: "list", label: "List" }]} />
 
-          <div className="flex items-center gap-3">
-            <SearchInput label="Search leads" placeholder="Search leads" value={search} onChange={setSearch} className="w-60" />
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            <SearchInput label="Search leads" placeholder="Search leads" value={search} onChange={setSearch} className="w-full sm:w-60" />
 
             <div className="relative">
               <button
@@ -596,7 +596,7 @@ export default function CrmPage() {
         </div>
 
         {view === "board" ? (
-          <ScrollArea orientation="horizontal" scrollbarVisibility="hover" viewportRef={boardRef} className="h-[calc(125vh-11rem)] min-h-96" contentClassName="flex h-full items-stretch gap-3">
+          <ScrollArea orientation="horizontal" scrollbarVisibility="hover" viewportRef={boardRef} className="h-[calc(var(--app-h)-11rem)] min-h-96" contentClassName="flex h-full items-stretch gap-3">
             {stages.map((stage) => {
               const cards = shown.filter((c) => c.pipeline_stage_id === stage.id);
               return (
@@ -678,8 +678,8 @@ export default function CrmPage() {
                     </span>
                   ),
                 },
-                { key: "source", header: "Source", width: "18%", sortValue: (c) => c.source, cell: (c) => <div className="text-sm text-body">{c.source ?? "—"}</div> },
-                { key: "updated", header: "Last activity", width: "18%", sortValue: (c) => c.updated_at, cell: (c) => <div className="text-sm text-body">{shortDate(c.updated_at)}</div> },
+                { key: "source", header: "Source", width: "18%", hideBelow: "md", sortValue: (c) => c.source, cell: (c) => <div className="text-sm text-body">{c.source ?? "—"}</div> },
+                { key: "updated", header: "Last activity", width: "18%", hideBelow: "sm", sortValue: (c) => c.updated_at, cell: (c) => <div className="text-sm text-body">{shortDate(c.updated_at)}</div> },
               ]}
             />
           </>

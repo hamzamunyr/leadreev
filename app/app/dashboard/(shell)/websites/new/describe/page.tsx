@@ -161,21 +161,21 @@ export default function DescribeWebsitePage() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="h-16 px-8 border-b border-hairline flex items-center gap-3 shrink-0">
+      <div className="h-16 px-4 sm:px-6 lg:px-8 border-b border-hairline flex items-center gap-3 shrink-0">
         <Link href="/dashboard/websites/new">
           <IconButton icon="chevronLeft" label="Back" />
         </Link>
-        <div className="text-sm font-medium text-muted">New website</div>
-        <div className="text-sm font-medium text-muted-soft">/</div>
+        <div className="hidden sm:block text-sm font-medium text-muted">New website</div>
+        <div className="hidden sm:block text-sm font-medium text-muted-soft">/</div>
         <div className="text-[22px] font-semibold tracking-[-0.3px]">Describe it</div>
       </div>
 
-      <ScrollArea className="grow" contentClassName="flex justify-center p-8 min-h-full">
+      <ScrollArea className="grow" contentClassName="flex justify-center p-4 sm:p-6 lg:p-8 min-h-full">
         <div className="w-full max-w-180 flex flex-col gap-6 my-auto">
           {stage === "prompt" && (
             <>
               <div className="flex flex-col gap-2">
-                <h1 className="text-4xl font-semibold tracking-[-1px]">Describe your website</h1>
+                <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-1px]">Describe your website</h1>
                 <div className="text-base text-muted">
                   Tell us who it is for and what visitors should do. I&apos;ll plan it with you, then build it.
                 </div>

@@ -38,15 +38,15 @@ export default function TemplatesPage() {
 
   return (
     <div>
-      <div className="h-16 pl-8 pr-20 relative border-b border-hairline flex items-center shrink-0">
+      <div className="h-16 pl-4 pr-16 sm:pl-6 sm:pr-20 lg:pl-8 relative border-b border-hairline flex items-center shrink-0">
         <div className="text-[22px] font-semibold tracking-[-0.3px]">Templates</div>
-        <div className="absolute right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
+        <div className="absolute right-4 sm:right-6 lg:right-8 top-1/2 -translate-y-1/2"><NotificationBell /></div>
       </div>
 
-      <div className="p-8 flex flex-col gap-6">
+      <div className="p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SegmentedControl value={category} onChange={setCategory} options={categories.map((c) => ({ value: c, label: c }))} />
-          <SearchInput placeholder="Search templates" value={search} onChange={setSearch} className="w-60" />
+          <SearchInput placeholder="Search templates" value={search} onChange={setSearch} className="w-full sm:w-60" />
         </div>
 
         {filtered.length === 0 ? (

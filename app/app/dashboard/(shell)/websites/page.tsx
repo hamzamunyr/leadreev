@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSession } from "@/lib/useSession";
 import { apiFetch } from "@/lib/api";
 import { saveThumbnail } from "@/lib/thumbnail";
-import { Button, Input, Card, Badge, SegmentedControl, EmptyState, StatCard } from "@/components/ui";
+import { Button, Input, Card, Badge, SegmentedControl, EmptyState, StatCard, StatRow } from "@/components/ui";
 import { NotificationBell } from "@/components/NotificationBell";
 import { SearchInput } from "@/components/SearchInput";
 import { dialogs } from "@/components/Dialog";
@@ -152,28 +152,31 @@ export default function WebsitesPage() {
 
   return (
     <div>
-      <div className="p-8 flex flex-col gap-6">
-        <div className="flex items-center justify-between">
-          <div className="text-lg font-semibold">Website analytics</div>
-          <div className="flex items-center gap-4"><div className="text-sm text-muted">All time</div><NotificationBell /></div>
+      <div className="p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.5px]">Websites</h1>
+            <div className="text-sm sm:text-base text-muted">Traffic and leads, all time</div>
+          </div>
+          <NotificationBell />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 -mt-2">
-          <StatCard label="Total visits" value={summary ? summary.views.toLocaleString() : "…"} note="Across all websites" icon="visits" />
-          <StatCard label="Conversion rate" value={summary ? `${summary.conversionRate}%` : "…"} note="Visitors to leads" icon="conversion" />
+        <StatRow>
+          <StatCard label="Total visits" value={summary ? summary.views.toLocaleString() : "–"} note="Across all websites" icon="visits" />
+          <StatCard label="Conversion rate" value={summary ? `${summary.conversionRate}%` : "–"} note="Visitors to leads" icon="conversion" />
           <StatCard
             label="Active websites"
-            value={summary ? String(summary.activeWebsites) : "…"}
+            value={summary ? String(summary.activeWebsites) : "–"}
             note={summary ? `of ${summary.totalWebsites} total` : "Published"}
             icon="websites"
           />
-          <StatCard label="Leads captured" value={summary ? summary.leads.toLocaleString() : "…"} note="From website forms" icon="leads" />
-        </div>
+          <StatCard label="Leads captured" value={summary ? summary.leads.toLocaleString() : "–"} note="From website forms" icon="leads" />
+        </StatRow>
 
         <div className="flex items-center justify-between flex-wrap gap-3">
           <SegmentedControl value={filter} onChange={setFilter} options={FILTERS} />
-          <div className="flex items-center gap-3">
-            <SearchInput placeholder="Search websites" value={search} onChange={setSearch} className="w-60" />
+          <div className="flex items-center gap-3 flex-wrap w-full sm:w-auto">
+            <SearchInput placeholder="Search websites" value={search} onChange={setSearch} className="w-full sm:w-60" />
             <Link href="/dashboard/websites/new/describe">
               <Button icon="plus">New website</Button>
             </Link>
