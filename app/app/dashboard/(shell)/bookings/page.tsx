@@ -6,7 +6,7 @@ import { apiFetch } from "@/lib/api";
 import { Button, Input, Card, Badge, SegmentedControl, IconButton, EmptyState, Avatar, EmbedSnippet } from "@/components/ui";
 import { NotificationBell } from "@/components/NotificationBell";
 import { Select } from "@/components/Select";
-import { DialogShell, dialogs } from "@/components/Dialog";
+import { DialogShell } from "@/components/Dialog";
 import { DatePicker } from "@/components/DatePicker";
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -134,7 +134,6 @@ export default function BookingsPage() {
   const [selected, setSelected] = useState<Booking | null>(null);
   const [showNew, setShowNew] = useState(false);
   const [showEmbed, setShowEmbed] = useState(false);
-  const [calendarConnected, setCalendarConnected] = useState<boolean | null>(null);
   const [nbName, setNbName] = useState("");
   const [nbEmail, setNbEmail] = useState("");
   const [nbEventType, setNbEventType] = useState("");
@@ -152,9 +151,6 @@ export default function BookingsPage() {
     ]);
     setEventTypes(ets);
     setBookings(bks);
-    apiFetch("/api/google/status")
-      .then((s) => setCalendarConnected(s.connected))
-      .catch(() => setCalendarConnected(false));
     if (ets[0] && !nbEventType) setNbEventType(ets[0].id);
   }
 
@@ -197,15 +193,6 @@ export default function BookingsPage() {
       setNbError((err as Error).message);
     } finally {
       setNbBusy(false);
-    }
-  }
-
-  async function connectGoogle() {
-    try {
-      const { url } = await apiFetch("/api/google/connect");
-      window.location.href = url;
-    } catch (err) {
-      dialogs.alert((err as Error).message);
     }
   }
 
@@ -254,13 +241,6 @@ export default function BookingsPage() {
       <div className="min-h-16 py-2 pl-4 pr-16 sm:pl-6 sm:pr-20 lg:pl-8 relative border-b border-hairline flex flex-wrap items-center justify-between gap-x-4 gap-y-2 shrink-0">
         <div className="flex items-center gap-4">
           <div className="text-[22px] font-semibold tracking-[-0.3px]">Bookings</div>
-          <button
-            onClick={connectGoogle}
-            className="flex items-center gap-2 rounded-full border border-hairline px-3 py-1 text-[13px] font-medium"
-          >
-            <span className={`h-2 w-2 rounded-full ${calendarConnected ? "bg-success" : "bg-muted-soft"}`} />
-            <span>{calendarConnected === null ? "Checking…" : calendarConnected ? "Calendar synced" : "Connect calendar"}</span>
-          </button>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {eventTypes[0] && (
@@ -401,8 +381,8 @@ export default function BookingsPage() {
 
         </div>
 
+        {selected && (
         <div className="w-full lg:w-80 shrink-0 border-t lg:border-t-0 lg:border-l border-hairline p-4 sm:p-6 flex flex-col gap-6">
-          {selected ? (
             <>
               <div className="flex flex-col gap-3">
                 <div className="self-start"><StatusChip past={isPast(selected)} /></div>
@@ -450,14 +430,8 @@ export default function BookingsPage() {
                 </Button>
               </div>
             </>
-          ) : (
-            <>
-              <div className="text-base font-semibold">Google Calendar</div>
-              <Button variant="secondary" onClick={connectGoogle}>Connect Google Calendar</Button>
-              <div className="text-sm text-muted">Select a booking to see its details here.</div>
-            </>
-          )}
         </div>
+        )}
       </div>
 
       {showEmbed && eventTypes[0] && (
