@@ -14,11 +14,11 @@
   "nav": {
     "links": [
       {
-        "label": "Demo Sites",
+        "label": "Demo sites",
         "href": "/demos"
       },
       {
-        "label": "What You Get",
+        "label": "What you get",
         "href": "/what-you-get"
       },
       {
@@ -34,55 +34,79 @@
         "href": "/blog"
       }
     ],
-    "cta": "Get Started"
+    "cta": "Get started"
   },
   "hero": {
-    "badge": "No setup fee. Cancel anytime.",
-    "title": "One app to build your website, catch every lead and book more jobs.",
-    "subtitle": "Lead Reev is all-in-one software for local service businesses like roofing, HVAC, plumbing and tree service: a website builder, lead capture, CRM, online booking, review requests and automations, in one login for $167 a month with no setup fee.",
-    "primaryCta": "Get Started",
-    "secondaryCta": "See Pricing",
+    "title": "Build your website, catch every lead and book more jobs, all in one app",
+    "subtitle": "Built for roofing, HVAC, plumbing and tree service businesses. One login for $167 a month, with no setup fee.",
+    "primaryCta": "Get started",
+    "secondaryCta": "See pricing",
     "perks": [
-      "$0 setup fee",
+      "No setup fee",
       "Launch your site today",
-      "Everything in one app"
+      "Cancel anytime"
     ],
     "mock": {
-      "title": "Leads (example)",
+      "title": "Leads",
       "pill": "3 new today",
       "rows": [
         {
-          "status": "Missed call",
+          "name": "Dana Whitfield",
+          "job": "Roof leak, Maple St",
+          "source": "Missed call",
           "state": "Texted back"
         },
         {
-          "status": "Website chat",
+          "name": "Marcus Bell",
+          "job": "Furnace not heating",
+          "source": "Website chat",
           "state": "New lead"
         },
         {
-          "status": "Quote sent",
+          "name": "Priya Nair",
+          "job": "Tree removal quote",
+          "source": "Quote sent",
           "state": "Follow up"
         }
-      ]
+      ],
+      "phone": {
+        "time": "8:12 AM",
+        "event": "Missed call from Dana Whitfield",
+        "chip": "Texted back in 8s",
+        "thread": [
+          {
+            "from": "us",
+            "text": "Hi Dana, sorry we missed your call. What can we help with?"
+          },
+          {
+            "from": "them",
+            "text": "Roof leak over the garage. Can someone come this week?"
+          },
+          {
+            "from": "us",
+            "text": "Yes. Does Thursday at 10 work?"
+          }
+        ]
+      }
     },
     "secondaryHref": "/pricing"
   },
   "stats": [
     {
-      "value": "$0",
-      "label": "setup fee"
+      "value": "24/7",
+      "label": "lead capture"
     },
     {
       "value": "1 app",
       "label": "for site, leads and bookings"
     },
     {
-      "value": "24/7",
-      "label": "lead capture"
+      "value": "$167",
+      "label": "a month, price locked for life"
     }
   ],
   "demos": {
-    "tag": "Demo Sites",
+    "tag": "Demo sites",
     "title": "Sites you can launch with Lead Reev",
     "subtitle": "Start from a template built for your trade and make it yours.",
     "linkLabel": "View demo",
@@ -150,7 +174,7 @@
     ]
   },
   "whatYouGet": {
-    "tag": "What You Get",
+    "tag": "What you get",
     "title": "Everything you need to win more jobs",
     "subtitle": "Your website, leads, bookings and follow up in one app.",
     "items": [
@@ -167,12 +191,12 @@
       {
         "title": "CRM pipeline",
         "text": "Move leads from new to booked to won on a simple board with notes and tags.",
-        "icon": "chat"
+        "icon": "columns"
       },
       {
         "title": "Online booking",
         "text": "Customers book a time that fits your Google Calendar, with no double bookings.",
-        "icon": "phone"
+        "icon": "calendar"
       },
       {
         "title": "Reviews",
@@ -187,8 +211,8 @@
     ]
   },
   "how": {
-    "tag": "How It Works",
-    "title": "Up and running in three easy steps",
+    "tag": "How it works",
+    "title": "Up and running in three steps",
     "steps": [
       {
         "title": "Create your account",
@@ -212,7 +236,7 @@
     "price": "$167",
     "per": "/month",
     "setup": "$0 setup fee",
-    "cta": "Get Started",
+    "cta": "Get started",
     "visibleCount": 3,
     "moreLabel": "See everything included",
     "lessLabel": "Hide the full list",
@@ -272,11 +296,11 @@
     "_note": "Not shown on the home page any more. The /pricing page (app/app/(marketing)/pricing/content.ts) has a copy of these items. Keep both in sync."
   },
   "guarantee": {
-    "title": "30 day money back guarantee.",
-    "text": "Price locked for life."
+    "title": "30 day money back guarantee",
+    "text": "Price locked for life"
   },
   "faq": {
-    "tag": "FAQ",
+    "tag": "Faq",
     "title": "Questions we hear a lot",
     "items": [
       {
@@ -308,7 +332,7 @@
   "final": {
     "title": "Stop losing jobs to missed calls",
     "text": "Build your site, capture every lead and book more jobs, even when you are on a roof or under a sink.",
-    "cta": "Get Started"
+    "cta": "Get started"
   },
   "footer": {
     "tagline": "Website, CRM and lead software for local service businesses.",
@@ -317,11 +341,11 @@
         "title": "Product",
         "links": [
           {
-            "label": "Demo Sites",
+            "label": "Demo sites",
             "href": "/demos"
           },
           {
-            "label": "What You Get",
+            "label": "What you get",
             "href": "/what-you-get"
           },
           {
@@ -367,7 +391,7 @@
             "href": "/refund"
           },
           {
-            "label": "Service Terms",
+            "label": "Service terms",
             "href": "/service-terms"
           }
         ]

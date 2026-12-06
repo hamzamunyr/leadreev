@@ -3,7 +3,7 @@
 > Lead Reev is all-in-one software for local service businesses: build your website, capture leads, book jobs, collect reviews and follow up automatically. $167/month, no setup fee.
 
 ## Pages
-- [Home](https://leadreev.com/): One app to build your website, catch every lead and book more jobs.
+- [Home](https://leadreev.com/): Build your website, catch every lead and book more jobs, all in one app
 - [Demo sites](https://leadreev.com/demos): Start from a template built for your trade and make it yours.
 - [What you get](https://leadreev.com/what-you-get): Your website, leads, bookings and follow up in one app.
 - [Pricing](https://leadreev.com/pricing): The Lead Reev System for $167/month, $0 setup fee.

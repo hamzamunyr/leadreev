@@ -40,6 +40,8 @@ const icons = {
   check: '<path d="M20 6L9 17l-5-5"/>',
   arrow: '<path d="M4.5 12h15M13.5 6l6 6-6 6"/>',
   chevron: '<path d="M6 9l6 6 6-6"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  columns: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/>',
 };
 
 const ctaBtn = (label, cls = "btn-dark btn-lg") =>
@@ -73,7 +75,6 @@ const renderNav = (p) => `
 const hero = `
 <section class="wrap hero">
   <div class="hero-in">
-    <span class="tag"><i></i>${esc(c.hero.badge)}</span>
     <h1 class="display">${esc(c.hero.title)}</h1>
     <p class="lede">${esc(c.hero.subtitle)}</p>
     <div class="actions">
@@ -85,12 +86,19 @@ const hero = `
     </ul>
   </div>
   <div class="stage">
+    <div class="phone" role="img" aria-label="Example of a missed call text back conversation">
+      <div class="ph-top"><span class="ph-time">${esc(c.hero.mock.phone.time)}</span><span class="ph-event">${esc(c.hero.mock.phone.event)}</span></div>
+      <span class="chip-tb">${esc(c.hero.mock.phone.chip)}</span>
+      <div class="thread">
+        ${c.hero.mock.phone.thread.map((m) => `<p class="msg ${m.from}">${esc(m.text)}</p>`).join("\n        ")}
+      </div>
+    </div>
     <div class="mock">
       <div class="mock-h"><b class="display">${esc(c.hero.mock.title)}</b><span class="pill">${esc(c.hero.mock.pill)}</span></div>
       ${c.hero.mock.rows
         .map(
           (r, i) =>
-            `<div class="row"><span class="av"></span><div class="bars"><div class="bar ${i % 2 ? "m" : "s"}"></div><div class="bar ${i % 2 ? "s" : "m"} t"></div></div><span class="st${i ? " g" : ""}">${esc(r.state)}</span></div>`,
+            `<div class="row"><span class="av">${esc(r.name.split(" ").map((w) => w[0]).join(""))}</span><div class="who"><b>${esc(r.name)}</b><span>${esc(r.job)} · ${esc(r.source)}</span></div><span class="st${i ? " g" : ""}">${esc(r.state)}</span></div>`,
         )
         .join("\n      ")}
     </div>
