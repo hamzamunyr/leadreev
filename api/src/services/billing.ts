@@ -1,4 +1,5 @@
 import type { D1Database } from "@cloudflare/workers-types";
+import { isSelfHosted } from "../deployment";
 
 // Mirrors prd.md section 3 — one flat plan (done-for-you site + Lead Reev System, $167/mo),
 // not a self-serve tier ladder. "free" is the pre-payment state: an org that exists (e.g. signed
@@ -16,6 +17,7 @@ const PLAN_LIMITS = {
 type Plan = keyof typeof PLAN_LIMITS;
 
 export async function getSubscription(db: D1Database, organizationId: string) {
+  if (isSelfHosted()) return { plan: "standard" as Plan, status: "active" };
   const sub = await db.prepare("SELECT * FROM subscriptions WHERE organization_id = ?").bind(organizationId).first<{ plan: Plan; status: string }>();
   if (!sub) return { plan: "free" as Plan, status: "active" };
   // A cancelled or paused subscription must not keep the paid plan's limits.
@@ -24,7 +26,7 @@ export async function getSubscription(db: D1Database, organizationId: string) {
 
 export async function checkLimit(db: D1Database, organizationId: string, resource: "websites" | "leads" | "eventTypes" | "aiActionsPerMonth"): Promise<{ allowed: boolean; limit: number; used: number }> {
   const sub = await getSubscription(db, organizationId);
-  const limit = PLAN_LIMITS[sub.plan][resource];
+  const limit = isSelfHosted() ? Infinity : PLAN_LIMITS[sub.plan][resource];
 
   let used = 0;
   if (resource === "websites") used = (await db.prepare("SELECT COUNT(*) as c FROM websites WHERE organization_id = ?").bind(organizationId).first<{ c: number }>())?.c ?? 0;

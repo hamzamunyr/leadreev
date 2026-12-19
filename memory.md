@@ -24,8 +24,5 @@ Polar and Paddle, both, as Merchant of Record for subscription billing. Every fe
 
 ## Current build status
 
-No backend code written yet. UI/design mockups exist (Claude Design artifact) covering: Dashboard, CRM/Leads, Funnel builder, Bookings, Automations, Templates, AI Assistant, Onboarding, Settings, Analytics. Design system: Cal.com-inspired (see `design.md`).
-
-## Next milestone
-
-Complete Cloudflare infrastructure setup (D1, Queues, subdomain DNS, `leadreev.site` purchase), then ship the core loop end to end — publish a funnel, capture a lead, book a call — then get it in front of real users.
+The app, API, staff admin and marketing site are built and deployed. See `README.md` for the current
+features and `docs/self-hosting.md` for running your own copy.

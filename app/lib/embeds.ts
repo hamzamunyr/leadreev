@@ -1,10 +1,12 @@
+import { SELF_HOSTED } from "./api";
+
 // Sites can embed a connected form or booking page. The stored HTML refers to them as
 // "embed:form:<id>" / "embed:booking:<id>"; this turns those into real URLs when the page is shown.
 export type SlotKind = "form" | "booking";
 
 // The public form and booking pages are served by the app, on localhost while testing.
 function appOrigin() {
-  const local = typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  const local = typeof window !== "undefined" && (SELF_HOSTED || ["localhost", "127.0.0.1"].includes(window.location.hostname));
   return local ? window.location.origin : "https://app.leadreev.com";
 }
 

@@ -37,6 +37,8 @@ jobs:
       - name: App type check
         run: npx next typegen && npx tsc --noEmit
         working-directory: app
+      - name: Self-hosted build
+        run: node scripts/self-host.mjs --build
       - name: Admin and site tests
         run: node --test admin/test/flow.test.mjs site/test/blog.test.mjs
       - name: API end-to-end test (local database, test values only)

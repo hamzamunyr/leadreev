@@ -3,6 +3,7 @@ import { setCookie, deleteCookie, getCookie } from "hono/cookie";
 import { signUp, logIn, logOut, startSignupOtp, verifySignupOtp, startPasswordResetOtp, resetPassword, InvalidCredentialsError } from "../services/auth";
 import { sendOtpEmail } from "../services/email";
 import { requireAuth } from "../middleware/auth";
+import { isSelfHosted } from "../deployment";
 import type { Env } from "../env";
 
 // Emails are case-insensitive: Foo@x.com and foo@x.com are the same account.
@@ -26,7 +27,7 @@ function sessionCookieOpts(isLocal: boolean) {
     httpOnly: true,
     secure: !isLocal,
     sameSite: "Lax" as const,
-    ...(isLocal ? {} : { domain: "leadreev.com" }),
+    ...(isLocal || isSelfHosted() ? {} : { domain: "leadreev.com" }),
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   };

@@ -1,0 +1,25 @@
+{
+  // Template for self-hosted copies. `node scripts/self-host.mjs` fills in the database ID and
+  // writes wrangler.selfhost.local.jsonc (not committed), which is the file that gets deployed.
+  "name": "leadreev-selfhost-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Not on the public internet: only the app Worker can reach it, through a service binding.
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": { "SELF_HOSTED": "1" },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "leadreev-selfhost-db",
+      "database_id": "YOUR_DATABASE_ID",
+      "migrations_dir": "src/db/migrations"
+    }
+  ],
+  "queues": {
+    "producers": [{ "queue": "leadreev-selfhost-automation-queue", "binding": "AUTOMATION_QUEUE" }],
+    "consumers": [{ "queue": "leadreev-selfhost-automation-queue", "max_batch_size": 10, "max_retries": 3 }]
+  }
+}

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Self-hosting guide
+    url: https://github.com/hamzamunyr/leadreev/blob/main/docs/self-hosting.md
+    about: Setup, email, domains, updates and free plan limits
