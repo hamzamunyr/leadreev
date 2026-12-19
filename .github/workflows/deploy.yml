@@ -50,7 +50,8 @@ jobs:
 
   deploy:
     needs: checks
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # Only the original repository deploys, so forks run the checks and skip this job.
+    if: github.repository == 'hamzamunyr/leadreev' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # One deploy at a time; a newer push waits for the running one instead of cutting it off.

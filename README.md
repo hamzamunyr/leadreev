@@ -37,6 +37,7 @@
   - [Local development and checks](#local-development-and-checks)
 - [Deployment](#deployment)
 - [Contributing](#contributing)
+- [Security](#security)
 
 ---
 
@@ -143,6 +144,11 @@ Additional workflows:
 Deployments run automatically from `main` (see [Contributing](#contributing)). For manual deploys,
 use the app and API package scripts.
 
+To host your own copy, create your own Cloudflare D1 databases and queue, then replace the
+`leadreev.com` routes, the `database_id` values and `ADMIN_EMAILS` in the `wrangler` files, and the
+account ID, analytics IDs and repository name in `.github/workflows/deploy.yml`. The marketing site
+also has its own analytics IDs in `site/content/analytics.html`.
+
 Deployments affect live services. Confirm the active Cloudflare account, configuration, and target
 before running a deploy command. See the package-specific READMEs for details.
 
@@ -164,12 +170,6 @@ Keep changes scoped, preserve unrelated worktree edits, and run the narrowest re
 committing. Do not commit credentials or local `.dev.vars` files. For documentation-only changes,
 verify commands and paths against the package configuration and source.
 
-## Technology stack
+## Security
 
-| Component | Technology |
-| --- | --- |
-| Frontend | Next.js, React, TypeScript |
-| API | Hono, Cloudflare D1, TypeScript |
-| Admin | Cloudflare Workers, Node.js |
-| Marketing site | Static HTML/CSS, Cloudflare Workers |
-| Deployment | Cloudflare Pages, GitHub Actions |
+Please report vulnerabilities privately. See [SECURITY.md](SECURITY.md).
