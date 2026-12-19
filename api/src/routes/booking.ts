@@ -3,6 +3,7 @@ import * as booking from "../services/booking";
 import * as google from "../services/google-calendar";
 import { triggerEvent } from "../services/trigger";
 import { checkLimit } from "../services/billing";
+import { appOrigin } from "../deployment";
 import { notify, notifyOnce } from "../services/notifications";
 import { escapeHtml, sendTransactionalEmail } from "../services/email";
 import * as forms from "../services/forms";
@@ -17,7 +18,7 @@ const GOOGLE_RETURN_ORIGINS = new Set([
   "http://127.0.0.1:3000",
 ]);
 const GOOGLE_CONFIGURATION_ERROR =
-  "Google Calendar is not configured. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REDIRECT_URI on the API Worker. The production redirect URI is https://api.leadreev.com/api/google/callback.";
+  "Google Calendar is not configured. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REDIRECT_URI on the API Worker. See api/README.md for the redirect URI.";
 
 function googleReturnUrl(origin: string, result: "connected" | "error"): string {
   const url = new URL("/dashboard/bookings", origin);
@@ -122,7 +123,7 @@ bookingRoutes.get("/google/connect", async (c) => {
   if (!google.isConfigured(c.env)) return c.json({ error: GOOGLE_CONFIGURATION_ERROR }, 501);
   const session = c.get("session");
   const origin = c.req.header("Origin");
-  const returnOrigin = origin && GOOGLE_RETURN_ORIGINS.has(origin) ? origin : "https://app.leadreev.com";
+  const returnOrigin = origin && GOOGLE_RETURN_ORIGINS.has(origin) ? origin : appOrigin(c.req.url);
   const state = await google.createOAuthState(c.env.DB, session.userId, returnOrigin);
   return c.json({ url: google.buildAuthUrl(c.env, state) });
 });

@@ -16,6 +16,7 @@ import { reviewRoutes, publicReviewRoutes } from "./routes/reviews";
 import { requireAuth } from "./middleware/auth";
 import { processEvent, type AutomationEvent } from "./services/automations";
 import { getOnboardingStatus } from "./services/onboarding";
+import { configureDeployment, isOwnOrigin } from "./deployment";
 import type { Env } from "./env";
 
 const app = new Hono<{ Bindings: Env }>();
@@ -29,8 +30,15 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:3000", // some local browser/preview setups load the app via 127.0.0.1 instead of localhost
 ]);
 
+app.use("*", async (c, next) => {
+  configureDeployment(c.env);
+  await next();
+});
+
+const isAllowedOrigin = (origin: string, requestUrl: string) => ALLOWED_ORIGINS.has(origin) || isOwnOrigin(origin, requestUrl);
+
 const dashboardCors = cors({
-  origin: (origin) => (ALLOWED_ORIGINS.has(origin) ? origin : null),
+  origin: (origin, c) => (isAllowedOrigin(origin, c.req.url) ? origin : null),
   credentials: true,
 });
 // Public pages (booking, forms, published sites) carry no login, and they are also shown inside a site's
@@ -44,7 +52,7 @@ app.use("*", (c, next) => (c.req.path.startsWith("/public/") ? publicCors(c, nex
 // calls (Paddle webhooks) send no Origin and are unaffected.
 app.use("*", async (c, next) => {
   const origin = c.req.header("Origin");
-  if (c.req.method !== "GET" && c.req.method !== "OPTIONS" && !c.req.path.startsWith("/public/") && origin && !ALLOWED_ORIGINS.has(origin)) {
+  if (c.req.method !== "GET" && c.req.method !== "OPTIONS" && !c.req.path.startsWith("/public/") && origin && !isAllowedOrigin(origin, c.req.url)) {
     return c.json({ error: "forbidden origin" }, 403);
   }
   await next();
@@ -115,6 +123,7 @@ app.get("/api/dashboard-summary", async (c) => {
 export default {
   fetch: app.fetch,
   async queue(batch: MessageBatch<AutomationEvent>, env: Env) {
+    configureDeployment(env);
     for (const message of batch.messages) {
       try {
         await processEvent(env.DB, message.body);

@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import type { MetadataRoute } from "next";
+import { SELF_HOSTED } from "@/lib/api";
 
 // This one Worker answers for two different hosts (see wrangler.jsonc), which need opposite
 // robots rules — so this has to be dynamic (reading the request host) instead of the static
@@ -13,6 +14,8 @@ import type { MetadataRoute } from "next";
 // site.leadreev.com serves customers' own published websites (see lib/siteUrl.ts +
 // middleware.ts) — the entire point of publishing one is to be found, so it must stay crawlable.
 export default async function robots(): Promise<MetadataRoute.Robots> {
+  // Self-hosted copies publish sites on the app's own host, under /w/.
+  if (SELF_HOSTED) return { rules: { userAgent: "*", allow: ["/w/", "/_next/", "/backend/public/"], disallow: "/" } };
   const host = (await headers()).get("host") ?? "";
   if (host === "site.leadreev.com") {
     return { rules: { userAgent: "*", allow: "/" } };

@@ -1,175 +1,116 @@
-# Leadreev
+# Leadreev: open source CRM, website builder and booking app
 
-<p align="center">
-  <strong>A unified platform for small-business lead management and online presence.</strong><br>
-  Leadreev brings customer workflows, a Cloudflare-powered API, staff administration, and a public
-  marketing website together in one solution.
+<p>
+  <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>
+  <a href="https://github.com/hamzamunyr/leadreev/actions/workflows/deploy.yml"><img alt="Checks" src="https://github.com/hamzamunyr/leadreev/actions/workflows/deploy.yml/badge.svg"></a>
+  <a href="docs/self-hosting.md"><img alt="Runs on Cloudflare Workers" src="https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-f38020"></a>
 </p>
 
-## Overview
+Leadreev is a self-hosted alternative to GoHighLevel for small businesses. It puts a lead CRM, a
+website builder, online booking, forms, automations and review requests in one app. It runs on
+Cloudflare Workers and D1, so you can start on Cloudflare's Free plan with no server to manage.
 
-### Key features
+![Leadreev CRM board with leads grouped by pipeline stage](docs/images/crm.png)
 
-- Manage leads and customer workflows from a Next.js dashboard.
-- Serve application functionality through a Hono API backed by Cloudflare D1.
-- Support staff operations with a dedicated admin worker.
-- Publish a public marketing website for the platform.
+[Host it free](#host-it-free-on-cloudflare) · [Features](#features) · [Run it locally](#run-it-locally) · [Configuration](docs/configuration.md) · [Contributing](CONTRIBUTING.md)
 
-### Project highlights
+## Features
 
-- Cloudflare Workers host the app, API, staff admin, and marketing site.
-- Cloudflare D1 stores application data; Cloudflare Queues support automation jobs.
-- Local setup and documented checks support development without production access.
-- GitHub Actions checks changes before deployment from `main`.
+- **CRM and sales pipeline:** board and list views, custom fields, tags, notes, CSV import and export, and duplicate merging.
+- **Website builder:** multi-page sites from a template or an AI prompt, edited in the browser.
+- **Online booking:** public booking pages, availability, round-robin hosts and Google Calendar sync.
+- **Forms:** shareable and embeddable forms that create leads.
+- **Automations:** react to new leads, form submissions and bookings, processed through a queue.
+- **Reviews:** ask customers for a review by email or SMS.
+- **AI assistant:** plain-language requests that call the app's own actions.
 
-## Table of contents
+Self-hosted copies have no plan limits. AI, email, SMS and calendar sync need your own API keys. See
+[configuration](docs/configuration.md).
 
-- [Overview](#overview)
-  - [Key features](#key-features)
-  - [Project highlights](#project-highlights)
-  - [Project at a glance](#project-at-a-glance)
-  - [Main objectives](#main-objectives)
-  - [Technology stack](#technology-stack)
-- [Getting started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Quick start](#quick-start)
-- [Development](#development)
-  - [Local development and checks](#local-development-and-checks)
-- [Deployment](#deployment)
-- [Contributing](#contributing)
+![Leadreev dashboard showing total leads and recent activity](docs/images/dashboard.png)
 
----
+## Host it free on Cloudflare
 
-### Project at a glance
-
-| Path | Purpose |
-| --- | --- |
-| `app/` | Next.js dashboard and public customer-facing pages, built for Cloudflare with OpenNext |
-| `api/` | Hono API, D1 migrations, and local end-to-end test |
-| `admin/` | Staff admin Cloudflare Worker and its Node-based flow tests |
-| `site/` | Static marketing site content, build script, and Cloudflare Worker |
-| `architecture.md` | System architecture and infrastructure notes |
-| `prd.md` | Product requirements and current product direction |
-| `task.md` | Original phased build checklist; not a current completion tracker |
-
-### Main objectives
-
-- Centralize lead discovery and customer workflows for small businesses.
-- Provide staff with a clear administration tool for daily operations.
-- Maintain a consistent public website alongside the customer platform.
-- Keep the application operational through an API-first, Cloudflare-based architecture.
-
-### Technology stack
-
-| Area | Technology | Purpose |
-| --- | --- | --- |
-| Customer interface | Next.js | Dashboard and public customer-facing pages |
-| Application deployment | OpenNext | Deploy the Next.js application to Cloudflare Workers |
-| API | Hono | Cloudflare Workers API |
-| Database | Cloudflare D1 | Data storage and local migrations |
-| Staff tooling | JavaScript Cloudflare Worker | Staff administration |
-| Public website | Static HTML and assets | Marketing site served by a Cloudflare Worker |
-| Development and deployment | Wrangler | Local development and Cloudflare operations |
-| Local runtime | Node.js 22+ | Project tooling and the admin local preview |
-
-## Getting started
-
-### Prerequisites
-
-- Node.js 22 or newer. The admin local preview uses the built-in `node:sqlite` module.
-- npm for the `app/` and `api/` packages.
-- Wrangler, installed through package dependencies or available on `PATH`, for Cloudflare
-  development and deployment commands.
-
-### Quick start
-
-1. Clone the repository and enter its directory:
+You need [Node.js 22+](https://nodejs.org), Git and a free
+[Cloudflare account](https://dash.cloudflare.com/sign-up). You do not need a domain.
 
 ```sh
 git clone https://github.com/hamzamunyr/leadreev.git
 cd leadreev
-```
-
-2. Install dependencies, configure local API settings, and initialize the local database:
-
-```sh
 npm --prefix api ci
 npm --prefix app ci
+node scripts/self-host.mjs
+```
+
+The script signs you in to Cloudflare, creates the database and queue, applies the migrations and
+deploys. It prints your `workers.dev` address at the end.
+
+| Cloudflare service | Used for | Free plan allowance |
+| --- | --- | --- |
+| Workers | App and API | 100,000 requests a day, 10 ms CPU time per request |
+| D1 | Database | 5 million rows read and 100,000 rows written a day, 5 GB storage |
+| Queues | Automations | 10,000 operations a day |
+
+The CPU limit is the one to watch: password hashing and page rendering can go over 10 ms.
+Cloudflare tolerates occasional overruns, but a busy copy may need the Workers Paid plan (from $5 a month).
+Allowances were checked in December 2026. Check [Cloudflare's pricing](https://developers.cloudflare.com/workers/platform/pricing/)
+for current numbers.
+
+Read the [self-hosting guide](docs/self-hosting.md) for email setup, custom domains, updates and backups.
+
+## Run it locally
+
+No Cloudflare account is needed.
+
+```sh
 cp api/.dev.vars.example api/.dev.vars
 npm --prefix api run db:migrate:local
+
+npm --prefix api run dev   # terminal 1: API on http://localhost:8787
+npm --prefix app run dev   # terminal 2: app on http://localhost:3000
 ```
 
-3. Start the API and app in separate terminals from the repository root:
+Open http://localhost:3000/signup. The verification code is printed in the API terminal.
 
-```sh
-# Terminal 1: API (http://localhost:8787)
-npm --prefix api run dev
-```
+## Tech stack
 
-```sh
-# Terminal 2: app (http://localhost:3000)
-npm --prefix app run dev
-```
-
-Open http://localhost:3000/signup to use the app. During local signup, the verification code is
-printed in the API terminal. These steps use a local database and do not require production access.
-
-## Development
-
-### Local development and checks
-
-Run commands from the indicated directory:
-
-| Directory | Command | Purpose |
+| Part | Built with | Folder |
 | --- | --- | --- |
-| `app/` | `npm run dev` | Start the Next.js development server |
-| `app/` | `npm run lint` | Run ESLint |
-| `app/` | `npm run build` | Build the Next.js app |
-| `app/` | `npm run cf:build` | Build the app for Cloudflare |
-| `api/` | `npm run dev` | Start the API with Wrangler |
-| `api/` | `npm run typecheck` | Type-check the API |
-| `api/` | `npm run db:migrate:local` | Apply API migrations to local D1 |
+| Dashboard and public pages | Next.js, React, Tailwind CSS, OpenNext | [`app/`](app) |
+| API | Hono, TypeScript, Cloudflare D1, Queues | [`api/`](api) |
+| Staff admin for leadreev.com | Cloudflare Worker | [`admin/`](admin) |
+| Marketing site for leadreev.com | Static HTML, Cloudflare Worker | [`site/`](site) |
 
-Additional workflows:
+A self-hosted copy uses only `app/` and `api/`. More detail is in [architecture.md](architecture.md).
 
-- Admin tests: `node --test admin/test/flow.test.mjs` from the repository root.
-- Admin preview with in-memory sample data: `node admin/test/serve.mjs`; see `admin/README.md`.
-- API end-to-end test prerequisites and steps: see `api/README.md`.
-- Rebuild the static marketing site: `node site/build-home.mjs` from the repository root. This
-  writes generated files under `site/public/`; review the resulting diff before committing.
+## FAQ
 
-## Deployment
+### Is Leadreev really free to self-host?
 
-Deployments run automatically from `main` (see [Contributing](#contributing)). For manual deploys,
-use the app and API package scripts.
+The software is free. Cloudflare's Free plan is enough to try it and for light use. Optional services
+such as Resend, Twilio and AI providers have their own pricing.
 
-Deployments affect live services. Confirm the active Cloudflare account, configuration, and target
-before running a deploy command. See the package-specific READMEs for details.
+### Do I need a domain or a server?
+
+No. Your copy gets a free `workers.dev` address, and Cloudflare runs it. You can add a domain later.
+
+### How is it different from GoHighLevel?
+
+You own the code and the data. Leadreev covers CRM, websites, booking, forms, automations and reviews.
+It does not do bulk email, bulk SMS or cold outreach.
+
+### Can I use it for client work?
+
+Yes. If you change the code and let other people use your version over a network, the AGPL requires you
+to offer them your source code.
 
 ## Contributing
 
-1. Create a branch from `main` (or fork the repository if you don't have write access).
-2. Make your change and run the checks above.
-3. Push and open a pull request into `main`.
+Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md). Report security problems privately, as described in
+[SECURITY.md](SECURITY.md).
 
-**Merging or pushing to `main` deploys automatically.** GitHub Actions
-(`.github/workflows/deploy.yml`) runs type checks and tests, then deploys the API, admin panel,
-website, and app if they pass. Track progress in the repository's **Actions** tab. Pull requests
-run checks without deploying.
+## License
 
-Database migrations are not applied automatically. If your change adds one, ask the maintainer to
-run it **before** you push to `main`.
-
-Keep changes scoped, preserve unrelated worktree edits, and run the narrowest relevant check before
-committing. Do not commit credentials or local `.dev.vars` files. For documentation-only changes,
-verify commands and paths against the package configuration and source.
-
-## Technology stack
-
-| Component | Technology |
-| --- | --- |
-| Frontend | Next.js, React, TypeScript |
-| API | Hono, Cloudflare D1, TypeScript |
-| Admin | Cloudflare Workers, Node.js |
-| Marketing site | Static HTML/CSS, Cloudflare Workers |
-| Deployment | Cloudflare Pages, GitHub Actions |
+[AGPL-3.0](LICENSE). Some bundled material has its own terms, listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

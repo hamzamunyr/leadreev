@@ -1,3 +1,5 @@
+import { getEmailFrom, isSelfHosted } from "../deployment";
+
 // Transactional email via Resend, from mail.leadreev.com — see architecture.md section 2.4.
 // Gated on RESEND_API_KEY; a missing key is a no-op, not a crash, since this always follows
 // an action (booking, automation) that must still succeed without email configured.
@@ -10,7 +12,7 @@ export async function sendTransactionalEmail(
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: "Leadreev <notifications@mail.leadreev.com>",
+      from: getEmailFrom(),
       to: input.to,
       subject: input.subject,
       html: input.html,
@@ -25,8 +27,9 @@ export async function sendOtpEmail(
   input: { to: string; subject: string; html: string },
   localDev = false
 ): Promise<void> {
-  if (!apiKey && localDev) {
-    // Local dev has no Resend key: print the email so the code can still be read and used.
+  if (!apiKey && (localDev || isSelfHosted())) {
+    // Local dev and self-hosted copies may have no Resend key: print the email so the person
+    // running the Worker can still read the code (`wrangler tail` when deployed).
     console.log(`[dev email] to=${input.to} subject=${input.subject}`);
     return;
   }
@@ -34,7 +37,7 @@ export async function sendOtpEmail(
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: "Leadreev <notifications@mail.leadreev.com>", ...input }),
+    body: JSON.stringify({ from: getEmailFrom(), ...input }),
   });
   if (!res.ok) throw new Error("could not send the email, please try again");
 }

@@ -1,3 +1,4 @@
+import { appOrigin } from "../deployment";
 import { Hono } from "hono";
 import * as reviews from "../services/reviews";
 import { escapeHtml, sendTransactionalEmail } from "../services/email";
@@ -37,7 +38,7 @@ reviewRoutes.post("/reviews/request", async (c) => {
   if (!body.contactId || !body.channel) return c.json({ error: "contactId and channel are required" }, 400);
   try {
     const { token, contact } = await reviews.createReviewRequest(c.env.DB, session.organizationId, { contactId: body.contactId, channel: body.channel });
-    const link = `https://app.leadreev.com/r/${token}`;
+    const link = `${appOrigin(c.req.url)}/r/${token}`;
     if (body.channel === "sms") {
       await sendSms(c.env, { to: contact.phone!, body: `Hi ${contact.name}, thanks for choosing us! Mind leaving us a quick review? ${link}` });
     } else {

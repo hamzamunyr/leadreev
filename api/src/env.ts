@@ -6,6 +6,10 @@ export interface Env {
   // Set only in .dev.vars (gitignored, never deployed) — `wrangler dev` simulates the
   // api.leadreev.com custom domain, so the request host can't distinguish local from prod.
   LOCAL_DEV?: string;
+  // "1" when you run your own copy: one origin, host-only cookies, no plan limits. See deployment.ts.
+  SELF_HOSTED?: string;
+  // Sender for outgoing email, e.g. "Acme <hello@mail.acme.com>". Must be a domain verified in Resend.
+  EMAIL_FROM?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   GOOGLE_REDIRECT_URI?: string;

@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "@/lib/useSession";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, SELF_HOSTED } from "@/lib/api";
 import { Card, Button, Input, Textarea, Badge, Avatar, Icon, IconButton, Toggle } from "@/components/ui";
 import { isHexColor } from "@/lib/color";
 import { Tabs, TabsContent } from "@/components/Tabs";
@@ -30,7 +30,7 @@ const DEFAULT_HOURS: Record<string, DayHours> = Object.fromEntries(
 );
 const TIMEZONES: string[] = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.("timeZone") ?? ["UTC"];
 
-const CATS: { id: Tab; label: string; heading: string; sub: string; group?: string }[] = [
+const ALL_CATS: { id: Tab; label: string; heading: string; sub: string; group?: string }[] = [
   { id: "profile", label: "Profile", heading: "Profile", sub: "How you appear to your team and on your booking pages." },
   { id: "basic", group: "Booking", label: "Basic", heading: "Basic", sub: "The details visitors see on your booking page." },
   { id: "availability", group: "Booking", label: "Availability", heading: "Availability", sub: "Set the days, hours and time zone people can book you in." },
@@ -41,6 +41,8 @@ const CATS: { id: Tab; label: string; heading: string; sub: string; group?: stri
   { id: "billing", label: "Billing", heading: "Billing", sub: "Your plan, payment method and invoices." },
   { id: "integrations", label: "Integrations", heading: "Integrations", sub: "Connect the tools you already use." },
 ];
+// A self-hosted copy has no plan to pay for.
+const CATS = ALL_CATS.filter((t) => !SELF_HOSTED || t.id !== "billing");
 
 interface EventType {
   id: string;
