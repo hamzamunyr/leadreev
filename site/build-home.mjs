@@ -217,7 +217,7 @@ const renderFooter = (p) => `
       .map((col) => `<div><h3>${esc(col.title)}</h3><ul>${col.links.map((l) => `<li><a href="${esc(hrefFor(l.href, p))}">${esc(l.label)}</a></li>`).join("")}</ul></div>`)
       .join("\n    ")}
   </div>
-  <div class="fb">© <span data-year>2026</span> ${esc(c.footer.copyright)} · Page last updated ${esc(buildDate)}</div>
+  <div class="fb">© <span data-year>2026</span> ${esc(c.footer.copyright)} · Page last updated ${esc(buildDate)}${p === "" ? ' · Built by <a href="https://thepixelserve.com">The Pixel Serve</a>' : ""}</div>
 </footer>`;
 
 const sticky = `
