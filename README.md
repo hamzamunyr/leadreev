@@ -110,6 +110,11 @@ Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](C
 [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately, as described in
 [SECURITY.md](SECURITY.md).
 
+## Maintainer
+
+Leadreev is maintained by [Hamza Munir](https://github.com/hamzamunyr), a GTM engineer at
+[The Pixel Serve](https://thepixelserve.com), which builds outbound lead generation systems for marketing agencies.
+
 ## License
 
 [AGPL-3.0](LICENSE). Some bundled material has its own terms, listed in
